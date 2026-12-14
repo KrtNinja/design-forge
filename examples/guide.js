@@ -1,7 +1,13 @@
 import common from './guide.css?raw';
+import web from './web.json';
+
+const units = `.guide {
+  --u: calc(${web.unitRem}rem * var(--scale, 1));
+  --edge: ${web.borderPx}px;
+}`;
 
 export function guide(html, css) {
-  const code = `<style>\n${common}\n${css}</style>\n${html}`;
+  const code = `<style>\n${units}\n${common}\n${css}</style>\n${html}`;
   return {
     parameters: {
       layout: 'fullscreen',

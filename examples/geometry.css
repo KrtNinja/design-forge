@@ -18,7 +18,7 @@
     inline-size: 5.5rem;
     max-inline-size: 100%;
     block-size: 2.75rem;
-    border: 1px solid #486468;
+    border: var(--edge) solid #486468;
     background: #b9e8d8;
   }
   &:has([value="square"]:checked) .sample-stage span { inline-size: 2.75rem; }
@@ -30,7 +30,7 @@
   & .joined-parts i {
     inline-size: 3rem;
     block-size: 2rem;
-    border: 1px solid #486468;
+    border: var(--edge) solid #486468;
     background: #b9e8d8;
   }
   & .joined-parts i:first-child { border-radius: calc(2 * var(--radius-unit)) 0 0 calc(2 * var(--radius-unit)); }

@@ -7,7 +7,7 @@ import html from './geometry.html?raw';
 const steps = scale.map(({ name, units, use }) => {
   const full = units === null;
   const radius = full ? '9999px' : `calc(${units} * var(--radius-unit))`;
-  const size = full ? '½ меньшей стороны' : `${units}U · ${units * 4} px`;
+  const size = full ? '½ меньшей стороны' : `${units}U`;
   return `<li>
     <div class="sample-stage" aria-hidden="true"><span style="border-radius: ${radius}"></span></div>
     <h3>${name}</h3>

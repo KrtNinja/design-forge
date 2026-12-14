@@ -2,27 +2,28 @@
   <!-- header -->
   <section>
     <h2>Стили текста</h2>
-    <p>Для даты события в таблице используйте 14/20, для даты обновления под заголовком — 12/16.</p>
     <table class="scale">
-      <caption>SB Sans Text · U = 4 px · масштаб текста 100 %</caption>
-      <thead><tr><th scope="col">Назначение</th><th scope="col">Кегль / строка, px</th><th scope="col">Насыщен&shy;ность</th></tr></thead>
+      <caption>SB Sans Text · Масштаб текста 100 %</caption>
+      <thead><tr><th scope="col">Назначение</th><th scope="col">Кегль / высота строки</th><th scope="col">Насыщен&shy;ность</th></tr></thead>
       <tbody><!-- scale --></tbody>
     </table>
   </section>
   <section>
     <h2>Масштабирование</h2>
-    <p>Единица текста T = U × масштаб текста. Разделите кегль и высоту строки из таблицы на 4 и умножьте на T. При увеличении текста до 125 % пара 14/20 станет 17,5/25. Отступы сохранятся.</p>
+    <p>Увеличьте текст и сузьте область. Кегль и высота строки вырастут вместе. Текст может занять больше строк, отступы сохранятся.</p>
     <p>В примере используются два начертания SB Sans Text — обычное (400) и полужирное (600). Сохраните межбуквенный интервал шрифта.</p>
     <div class="type-settings">
       <fieldset>
-        <legend>Ширина</legend>
-        <label><input type="radio" name="width" value="880" checked>До 880 px</label>
-        <label><input type="radio" name="width" value="480">До 480 px</label>
+        <legend>Ширина примера</legend>
+        <label><input type="radio" name="width" value="880" checked>Широкая область</label>
+        <label><input type="radio" name="width" value="480">Узкая область</label>
       </fieldset>
       <fieldset>
         <legend>Масштаб текста</legend>
         <label><input type="radio" name="text" value="1" checked>100 %</label>
         <label><input type="radio" name="text" value="1.25">125 %</label>
+        <label><input type="radio" name="text" value="1.5">150 %</label>
+        <label><input type="radio" name="text" value="2">200 %</label>
       </fieldset>
     </div>
     <div class="type-screen type-body">

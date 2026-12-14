@@ -1,23 +1,8 @@
 [
-  {"level": 0, "use": "Обычная панель", "shadows": []},
-  {"level": 1, "use": "Приподнятая карточка", "shadows": [
-    {"offsetY": 1, "blur": 2, "spread": 0, "opacity": 30},
-    {"offsetY": 1, "blur": 3, "spread": 1, "opacity": 15}
-  ]},
-  {"level": 2, "use": "Меню и всплывающая панель", "shadows": [
-    {"offsetY": 1, "blur": 2, "spread": 0, "opacity": 30},
-    {"offsetY": 2, "blur": 6, "spread": 2, "opacity": 15}
-  ]},
-  {"level": 3, "use": "Диалог", "shadows": [
-    {"offsetY": 1, "blur": 3, "spread": 0, "opacity": 30},
-    {"offsetY": 4, "blur": 8, "spread": 3, "opacity": 15}
-  ]},
-  {"level": 4, "use": "Перетаскивание карточки", "shadows": [
-    {"offsetY": 2, "blur": 3, "spread": 0, "opacity": 30},
-    {"offsetY": 6, "blur": 10, "spread": 4, "opacity": 15}
-  ]},
-  {"level": 5, "use": "Наибольший подъём при взаимодействии", "shadows": [
-    {"offsetY": 4, "blur": 4, "spread": 0, "opacity": 30},
-    {"offsetY": 8, "blur": 12, "spread": 6, "opacity": 15}
-  ]}
+  {"level": 0, "use": "Обычная панель"},
+  {"level": 1, "use": "Приподнятая карточка"},
+  {"level": 2, "use": "Меню и всплывающая панель"},
+  {"level": 3, "use": "Диалог"},
+  {"level": 4, "use": "Перетаскивание карточки"},
+  {"level": 5, "use": "Наибольший подъём при взаимодействии"}
 ]
