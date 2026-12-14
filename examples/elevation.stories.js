@@ -25,24 +25,14 @@ const styles = [
   themeStyles(themes, '.depth-example'),
 ];
 
-const scale = levels.map(({ level, use }) => `<label>
+const scale = levels.map(({ level, use }) => `<li>
   <span class="depth-sample" aria-hidden="true" style="box-shadow: ${shadowCSS(web.shadows[level])}"></span>
-  <span><input type="radio" name="depth-shadow" value="level-${level}"${level === panelLevel ? ' checked' : ''}>
-    <strong>${level ? '+' + level : '0'}</strong></span>
+  <strong>${level ? '+' + level : '0'}</strong>
   <span>${use}</span>
-</label>`);
-
-const values = levels.map(({ level }) => {
-  styles.push(`.depth-options:has([value="level-${level}"]:checked) .level-${level} { display: block; }`);
-  const parameters = web.shadows[level].map(({ offsetY, blur, spread, opacity }, index) =>
-    `<p><strong>${index === 0 ? 'Край' : 'Глубина'}</strong> · сдвиг вниз ${offsetY} px · размытие ${blur} px · расширение ${spread} px · непрозрачность ${opacity} %</p>`
-  );
-  return `<div class="level-${level}">${parameters.join('\n') || 'На уровне 0 тени нет.'}</div>`;
-});
+</li>`);
 
 const page = html.replace('<!-- themes -->', themePicker(themes))
-  .replace('<!-- scale -->', scale.join('\n'))
-  .replace('<!-- values -->', values.join('\n'));
+  .replace('<!-- scale -->', scale.join('\n'));
 
 export default { title: 'Стили/Тени и глубина' };
 

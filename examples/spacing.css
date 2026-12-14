@@ -119,15 +119,10 @@
     display: grid;
   }
 
-  & .spacing-table :is(th, td):nth-child(-n+2) {
+  & .spacing-table th:first-child {
     white-space: nowrap;
     font-variant-numeric: tabular-nums;
-  }
-  & .spacing-table th:first-child {
-    inline-size: 3.5rem;
-  }
-  & .spacing-table td:nth-child(2) {
-    inline-size: 7rem;
+    inline-size: 6rem;
   }
   & .spacing-value {
     display: inline-block;

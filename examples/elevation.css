@@ -31,7 +31,6 @@
   & .overlapping i + i { margin: 1rem 0 0 -2rem; box-shadow: var(--panel-shadow); }
 
   & .depth-options { container-type: inline-size; display: block; margin-block: 0.75rem 1.75rem; }
-  & .depth-options legend { float: none; line-height: 1.5; margin-block-end: 0.75rem; }
   & .depth-example > label { margin-block-start: 0.5rem; }
   & .depth-scale {
     display: grid;
@@ -48,7 +47,9 @@
   @container (width < 27.5rem) {
     & .depth-scale { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
-  & .depth-scale label {
+  & .depth-scale li {
+    display: flex;
+    align-items: center;
     flex-direction: column;
     text-align: center;
     font-size: 0.875rem;
@@ -63,9 +64,6 @@
     border-radius: 0.5rem;
     margin-block-end: 1.25rem;
   }
-  & .depth-scale label:has(:checked) { outline: 2px solid var(--link); }
-  & .depth-scale label:has(:focus-visible) { outline: 3px dashed var(--link); }
-  & .depth-scale input { accent-color: var(--link); vertical-align: middle; }
   & .depth-scale span:last-child { color: var(--secondary); }
   & .depth-screen {
     container-type: inline-size;
@@ -106,9 +104,6 @@
   & .depth-example:not(:has([name="show-panel"]:checked)) aside {
     display: none;
   }
-  & .depth-value { margin-block-start: 0.75rem; font-size: 0.875rem; }
-  & .depth-value > div { display: none; }
-  & .depth-value + p { margin-block-start: .5rem; font-size: 0.875rem; color: var(--muted); }
   @media (forced-colors: active) {
     & :is(.depth-diagram i, .depth-sample, table) { outline: 1px solid CanvasText; }
     & aside { border-color: CanvasText; }

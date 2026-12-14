@@ -1,13 +1,28 @@
 .unit-example {
-  & .measures {
-    display: none;
-    grid-template-columns: 3rem 3rem auto;
-    align-items: center;
-    gap: .75rem;
+  &:has([value="text"]:checked) { --text-scale: 1.25; }
+  &:has([value="all"]:checked) { --scale: 1.25; }
+  & .scale th { white-space: nowrap; }
+  & .unit-stage {
     padding: 1.5rem;
     background: var(--plane);
     border-radius: .5rem;
   }
-  & i { width: var(--u); height: 24px; background: var(--accent); }
-  & .six-units { width: calc(6 * var(--u)); }
+  & .unit-row {
+    display: grid;
+    grid-template-columns: var(--icon) auto;
+    inline-size: fit-content;
+    padding: calc(3 * var(--space)) calc(4 * var(--space));
+    border-radius: calc(2 * var(--radius-unit));
+    background: white;
+  }
+  & .unit-row svg {
+    inline-size: var(--icon);
+    block-size: var(--icon);
+    margin-block-start: calc((1lh - var(--icon)) / 2);
+    color: var(--accent);
+  }
+  & .unit-row span {
+    padding-inline-start: calc(2 * var(--space));
+    background: linear-gradient(#b6c8fe 0 0) left top / calc(2 * var(--space)) 100% no-repeat;
+  }
 }

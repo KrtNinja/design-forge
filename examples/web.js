@@ -1,11 +1,6 @@
-import web from './web.json' with { type: 'json' };
-
-export function unitPx(rootPx) {
-  return rootPx * web.unitRem;
+export function iconSize({ units, base }) {
+  return `calc(${units} * var(--${base.toLowerCase()}))`;
 }
-
-// Значения в подписях приведены для корневого кегля 16 px и исходных масштабов.
-export const exampleU = unitPx(16);
 
 export function textStyle({ sizeT, lineT, weight }) {
   return `font-size: calc(${sizeT} * var(--t));

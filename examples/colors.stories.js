@@ -1,3 +1,5 @@
+import type from '../docs/typography-scale.json';
+import { textStyle } from './web.js';
 import { guide, header } from './guide.js';
 import { topics } from './styles.js';
 import palette from '../docs/color-pairs.json';
@@ -9,6 +11,13 @@ import schemes from './color-schemes.html?raw';
 
 const themes = colorThemes(palette);
 const firstTheme = themes[0];
+
+const typography = `
+.color-guide .scheme-screen { ${textStyle(type.body)} }
+.color-guide .scheme-panel strong { ${textStyle(type.section)} }
+.color-guide :is(.scheme-screen p, .color-swatch, .scheme-values table, .scheme-samples) { ${textStyle(type.data)} }
+.color-guide :is(.scheme-screen h3, .scheme-panel summary, .pair-caption h3, .sample-on-action, .sample-on-status) { ${textStyle(type.group)} }
+.color-guide :is(.scheme-status, .pair-values) { ${textStyle(type.caption)} }`;
 
 function pairCard({ label, sample, foreground, background }) {
   const values = themes.map(({ name, colors }) => {
@@ -85,7 +94,7 @@ function colorPage(markup, showSchemes) {
     <a target="_top" href="./?path=/story/${topic.id}"${showSchemes ? '' : ' aria-current="page"'}>Цветовые роли</a>
     <a target="_top" href="./?path=/story/стили-цвет--schemes"${showSchemes ? ' aria-current="page"' : ''}>Цветовые схемы</a>
   </nav>`;
-  return guide(markup.replace('<!-- header -->', header(topic) + tabs), themeStyles(themes, '.color-guide') + css);
+  return guide(markup.replace('<!-- header -->', header(topic) + tabs), themeStyles(themes, '.color-guide') + css + typography);
 }
 
 export default { title: 'Стили/Цвет' };

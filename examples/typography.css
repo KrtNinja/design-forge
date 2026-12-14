@@ -1,4 +1,9 @@
 .typography {
+  & .scale :is(th, td):nth-child(2) { white-space: nowrap; }
+  @media (width < 30rem) {
+    & .scale :is(th, td) { padding-inline: .25rem; }
+    & .scale thead th { overflow-wrap: normal; }
+  }
   & .type-settings { display: flex; flex-wrap: wrap; column-gap: 2rem; margin-block: 1rem; padding-inline: 1rem; background: var(--plane); }
   & .type-screen { max-width: 880px; margin-inline: auto; letter-spacing: normal; font-variant-numeric: tabular-nums; }
   &:has([value="1.25"]:checked) .type-screen { --t: calc(1.25 * var(--u)); }
