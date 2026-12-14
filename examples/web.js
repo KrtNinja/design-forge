@@ -1,9 +1,5 @@
-export function textRem(size) {
-  return size / 16;
-}
-
 function textSize(size) {
-  return `calc(${textRem(size)}rem * var(--scale, 1) * var(--text-scale, 1))`;
+  return `calc(${size / 16}rem * var(--scale, 1) * var(--text-scale, 1))`;
 }
 
 export function iconSize({ size, sizeU }) {
