@@ -1,0 +1,8 @@
+[
+  {"level": 0, "use": "Обычная панель", "shadow": "none"},
+  {"level": 1, "use": "Приподнятая карточка", "shadow": "0 1px 2px rgb(0 0 0 / 30%), 0 1px 3px 1px rgb(0 0 0 / 15%)"},
+  {"level": 2, "use": "Меню и всплывающая панель", "shadow": "0 1px 2px rgb(0 0 0 / 30%), 0 2px 6px 2px rgb(0 0 0 / 15%)"},
+  {"level": 3, "use": "Диалог", "shadow": "0 1px 3px rgb(0 0 0 / 30%), 0 4px 8px 3px rgb(0 0 0 / 15%)"},
+  {"level": 4, "use": "Перетаскивание карточки", "shadow": "0 2px 3px rgb(0 0 0 / 30%), 0 6px 10px 4px rgb(0 0 0 / 15%)"},
+  {"level": 5, "use": "Наибольший подъём при взаимодействии", "shadow": "0 4px 4px rgb(0 0 0 / 30%), 0 8px 12px 6px rgb(0 0 0 / 15%)"}
+]
