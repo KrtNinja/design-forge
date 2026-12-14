@@ -1,11 +1,9 @@
 {
-  "label": { "size": 14, "line": 20, "weight": 600 },
-  "icon": "compact",
-  "gap": 2,
-  "radius": 2,
-  "overlayPercent": { "hover": 8, "pressed": 16 },
-  "densities": {
-    "regular": { "name": "Обычная", "minimum": 10, "side": 4 },
-    "compact": { "name": "Компактная", "minimum": 8, "side": 3 }
-  }
+  "minimumHeightU": 10,
+  "sideU": 4,
+  "gapU": 2,
+  "radiusU": 2,
+  "label": { "sizeT": 3.5, "lineT": 5, "weight": 600 },
+  "iconRole": "compact",
+  "overlayPercent": { "hover": 8, "pressed": 16 }
 }

@@ -9,14 +9,13 @@
   </header>
 
   <section>
-    <h2>Как выбрать оформление</h2>
+    <h2>Варианты оформления</h2>
     <p>Выделите заливкой только одно действие в группе.</p>
     <div class="button-settings">
       <!-- themes -->
       <fieldset>
-        <legend>Размеры в примерах</legend>
-        <label><input type="checkbox" name="compact">Компактная плотность</label>
-        <label><input type="checkbox" name="enlarge">Текст 150 %</label>
+        <legend>Масштаб текста в примерах</legend>
+        <label><input type="checkbox" name="enlarge">Увеличить до 150 %</label>
       </fieldset>
     </div>
     <ul class="button-options">
@@ -33,6 +32,7 @@
         </div>
         <h3>С заливкой</h3>
         <p>Главное действие — подтвердить запись.</p>
+        <p>Фон <code>action</code>, надпись и иконка <code>on-action</code>.</p>
       </li>
       <li>
         <div class="button-stage">
@@ -41,6 +41,7 @@
         </div>
         <h3>С рамкой</h3>
         <p>Альтернатива — выбрать другую дату.</p>
+        <p>Рамка <code>outline</code>, надпись <code>text</code>.</p>
       </li>
       <li>
         <div class="button-stage">
@@ -49,32 +50,42 @@
         </div>
         <h3>Текстовая</h3>
         <p>Вспомогательное действие — посмотреть условия.</p>
+        <p>Надпись <code>text</code>.</p>
       </li>
     </ul>
   </section>
 
   <section>
-    <h2>Состояния</h2>
-    <p>Наложите на фон цвет надписи с непрозрачностью <!-- hover --> % при наведении и <!-- pressed --> % при нажатии.</p>
-    <ul class="button-states">
-      <li><span class="action filled">Выбрать</span>Обычное</li>
-      <li><span class="action filled hover">Выбрать</span>Наведение</li>
-      <li><span class="action filled focus">Выбрать</span>Фокус</li>
-      <li><span class="action filled pressed">Выбрать</span>Нажатие</li>
-      <li><button type="button" class="action filled" disabled>Выбрать</button>Недоступна</li>
-    </ul>
-    <p><strong>Tab</strong> переводит фокус на кнопку. Вокруг неё появляется контур толщиной 2 px с зазором 2 px. <strong>Enter</strong> и <strong>пробел</strong> запускают действие.</p>
-    <p>Tab пропускает недоступные кнопки. Рядом с такой кнопкой укажите причину, например «Нет мест».</p>
+    <h2>Состав и размеры</h2>
+    <p>Ширину кнопки задаёт содержимое. Иконку добавьте перед надписью, если она помогает узнать действие.</p>
+    <figure>
+      <div class="measurements" aria-hidden="true"><!-- diagrams --></div>
+      <figcaption>Размеры при исходном масштабе. U — базовая единица, T — U с учётом масштаба текста.</figcaption>
+    </figure>
+    <table class="scale">
+      <thead><tr><th scope="col">Часть кнопки</th><th scope="col">Размеры</th></tr></thead>
+      <tbody><!-- dimensions --></tbody>
+    </table>
+    <p>Если надпись переносится или текст увеличен, сделайте кнопку выше, сохранив отступы. Иконка растёт вместе с текстом. Её центр остаётся на середине первой строки.</p>
   </section>
 
   <section>
-    <h2>Размеры</h2>
-    <p>Для форм и настроек выберите обычную плотность, для таблиц и журналов — компактную. В группе используйте одну плотность.</p>
-    <table class="scale">
-      <caption>U = 4 px · исходный масштаб · рамка 1 px входит в размер</caption>
-      <!-- sizes -->
-    </table>
-    <p><strong>Надпись</strong> — 14/20 px, насыщенность 600. Радиус — 2U. Ширину задаёт содержимое. При переносе или увеличении текста сделайте кнопку выше, сохранив отступы.</p>
-    <p>Если <strong>иконка</strong> помогает узнать действие, поставьте её перед надписью с промежутком 2U. Совместите центр иконки с серединой первой строки. При масштабе текста 150 % иконка вырастет с 16 до 24 px.</p>
+    <h2>Состояния</h2>
+    <p>Наложите на фон цвет надписи с непрозрачностью <!-- hover --> % при наведении и <!-- pressed --> % при нажатии.</p>
+    <fieldset class="state-picker">
+      <legend>Оформление кнопки</legend>
+      <label><input type="radio" name="appearance" value="filled" checked>С заливкой</label>
+      <label><input type="radio" name="appearance" value="outlined">С рамкой</label>
+      <label><input type="radio" name="appearance" value="text">Текстовая</label>
+    </fieldset>
+    <ul class="button-states">
+      <li><span class="action">Выбрать</span>Обычное</li>
+      <li><span class="action hover">Выбрать</span>Наведение</li>
+      <li><span class="action focus">Выбрать</span>Фокус</li>
+      <li><span class="action pressed">Выбрать</span>Нажатие</li>
+      <li><button type="button" class="action" disabled>Выбрать</button>Недоступна</li>
+    </ul>
+    <p><strong>Tab</strong> переводит фокус на кнопку. Внешний контур фокуса (<code>focus</code>) вдвое толще обычной рамки. Зазор до кнопки равен толщине контура. При нажатии контур остаётся видимым.</p>
+    <p><strong>Enter</strong> и <strong>пробел</strong> запускают действие один раз. Tab пропускает недоступные кнопки. Рядом с такой кнопкой укажите причину, например «Нет мест».</p>
   </section>
 </article>

@@ -1,9 +1,27 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import button from '../docs/button.json' with { type: 'json' };
+import icons from '../docs/icon-scale.json' with { type: 'json' };
+import spacing from '../docs/spacing-scale.json' with { type: 'json' };
+import radii from '../docs/geometry-scale.json' with { type: 'json' };
 import palette from '../docs/color-pairs.json' with { type: 'json' };
 import { aaContrast, contrast } from '../examples/color-contrast.js';
 import { colorThemes } from '../examples/color-palette.js';
+
+test('Иконка масштабируется с надписью и помещается в первую строку', () => {
+  const icon = icons[button.iconRole];
+  assert.equal(icon.base, 'T');
+  assert.ok(icon.units <= button.label.lineT);
+});
+
+test('Отступы и радиус кнопки входят в шкалы Strict', () => {
+  const vertical = (button.minimumHeightU - button.label.lineT) / 2;
+  const steps = [...spacing.layout, ...spacing.detail].map(step => step.units);
+  for (const value of [button.sideU, button.gapU, vertical]) {
+    assert.ok(steps.includes(value), `Отступ ${value}U отсутствует в шкале`);
+  }
+  assert.ok(radii.some(step => step.units === button.radiusU));
+});
 
 function overlay(background, ink, percent) {
   return background.replace(/[0-9a-f]{2}/gi, (channel, index) => {
