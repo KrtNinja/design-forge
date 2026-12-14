@@ -1,0 +1,85 @@
+.button-guide {
+  & header strong { color: var(--accent); font-size: .875rem; }
+  & .button-settings { color-scheme: only light; display: flex; flex-wrap: wrap; column-gap: 2rem; }
+  & .button-options, & .button-states {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    gap: 1rem;
+    font-size: .875rem;
+  }
+  & .button-options li { display: grid; grid-row: span 3; grid-template-rows: subgrid; row-gap: 0; }
+  & .button-options h3 { margin-block: .75rem .25rem; }
+  & .button-options li > p { color: var(--muted); }
+  & .button-stage, & .button-states {
+    display: grid;
+    place-items: center;
+    border-radius: .75rem;
+    padding: 1rem;
+    background: var(--page);
+    color: var(--text);
+  }
+  & .button-stage { min-block-size: 5rem; }
+  & .button-states {
+    margin-block: 1rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+    gap: 1.5rem .5rem;
+  }
+  & .button-states li { display: grid; justify-items: center; gap: .75rem; }
+  & [popover] {
+    max-inline-size: min(20rem, 75vw);
+    padding: 1rem;
+    border: 1px solid var(--outline);
+    border-radius: .5rem;
+    color: var(--text);
+    background: var(--surface);
+  }
+  & [popover] p { margin-block-start: .25rem; }
+  & [popover]::backdrop { background: rgb(0 0 0 / 20%); }
+  &:has([name="enlarge"]:checked) .action { --t: calc(1.5 * var(--u)); }
+  & .action {
+    --base: transparent;
+    --layer: 0%;
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: flex-start;
+    justify-content: center;
+    gap: calc(var(--icon-gap) * var(--space));
+    max-inline-size: 100%;
+    min-inline-size: 0;
+    min-block-size: calc(var(--minimum) * var(--u));
+    padding-inline: calc(var(--side) * var(--space));
+    padding-block: max(0px, calc((var(--minimum) - var(--label-line)) * var(--space) / 2 - 1px));
+    border: 1px solid transparent;
+    border-radius: calc(var(--corner) * var(--radius-unit));
+    background: color-mix(in srgb, currentColor var(--layer), var(--base));
+    color: var(--text);
+    font-family: inherit;
+    font-size: calc(var(--label-size) * var(--t));
+    font-weight: var(--label-weight);
+    line-height: calc(var(--label-line) * var(--t));
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+  & .action svg {
+    flex: none;
+    inline-size: calc(var(--icon-size) * var(--t));
+    block-size: calc(var(--icon-size) * var(--t));
+    margin-block-start: calc((var(--label-line) - var(--icon-size)) * var(--t) / 2);
+  }
+  & .filled { --base: var(--action); color: var(--on-action); }
+  & .outlined { border-color: var(--outline); }
+  & button:enabled { cursor: pointer; }
+  & .action:is(:enabled:hover, .hover) { --layer: var(--hover); }
+  & .action:is(:enabled:active, .pressed) { --layer: var(--pressed); }
+  & .action:is(:focus-visible, .focus) { outline: 2px solid var(--focus); outline-offset: 2px; }
+  & .action:disabled { --base: var(--divider); color: var(--secondary); }
+  @media (forced-colors: active) {
+    & .action { border-color: ButtonText; }
+    & .action:disabled { border-color: GrayText; }
+    & .action:is(:focus-visible, .focus) { outline-color: Highlight; }
+  }
+  @media (width < 32rem) {
+    & .scale { overflow-wrap: normal; }
+    & .scale :is(th, td) { padding-inline: .1875rem; }
+  }
+}

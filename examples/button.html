@@ -1,0 +1,79 @@
+<article class="guide button-guide" lang="ru">
+  <header>
+    <div>
+      <strong>Предложение</strong>
+      <h1>Кнопка</h1>
+      <p>Кнопка запускает действие. Напишите на ней, что произойдёт при нажатии, например «Сохранить черновик». Для перехода по адресу используйте ссылку.</p>
+    </div>
+    <!-- drawing -->
+  </header>
+
+  <section>
+    <h2>Как выбрать оформление</h2>
+    <p>В одной группе выделите заливкой только одно действие.</p>
+    <div class="button-settings">
+      <!-- themes -->
+      <fieldset>
+        <legend>Размеры в примерах</legend>
+        <label><input type="checkbox" name="compact">Компактная плотность</label>
+        <label><input type="checkbox" name="enlarge">Текст 150 %</label>
+      </fieldset>
+    </div>
+    <ul class="button-options">
+      <li>
+        <div class="button-stage">
+          <button type="button" class="action filled" popovertarget="booking">
+            <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+              <rect x="1.75" y="3" width="12.5" height="11" rx="2"/>
+              <path d="M5 1.5v3m6-3v3M2 7h12M6 10.5h4"/>
+            </svg>
+            <span>Записаться на занятие</span>
+          </button>
+          <div popover id="booking"><strong>Вы записаны на занятие</strong><p>Керамика · суббота, 12:00</p></div>
+        </div>
+        <h3>С заливкой</h3>
+        <p>Для главного действия, например подтверждения записи.</p>
+      </li>
+      <li>
+        <div class="button-stage">
+          <button type="button" class="action outlined" popovertarget="dates">Другие даты</button>
+          <div popover id="dates"><strong>Ближайшие занятия</strong><p>Среда, 18:00 · воскресенье, 11:00</p></div>
+        </div>
+        <h3>С рамкой</h3>
+        <p>Для альтернативы, например выбора другой даты.</p>
+      </li>
+      <li>
+        <div class="button-stage">
+          <button type="button" class="action" popovertarget="terms">Условия записи</button>
+          <div popover id="terms"><strong>Условия записи</strong><p>Запись можно отменить за сутки до занятия.</p></div>
+        </div>
+        <h3>Текстовая</h3>
+        <p>Для вспомогательного действия, например просмотра условий.</p>
+      </li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Состояния</h2>
+    <p>Наложите на фон цвет надписи с непрозрачностью <!-- hover --> % при наведении и <!-- pressed --> % при нажатии. Клавиша Tab переводит фокус на кнопку. Вокруг неё появляется контур толщиной 2 px с зазором 2 px.</p>
+    <ul class="button-states">
+      <li><span class="action filled">Выбрать</span>Обычное</li>
+      <li><span class="action filled hover">Выбрать</span>Наведение</li>
+      <li><span class="action filled focus">Выбрать</span>Фокус</li>
+      <li><span class="action filled pressed">Выбрать</span>Нажатие</li>
+      <li><button type="button" class="action filled" disabled>Выбрать</button>Недоступна</li>
+    </ul>
+    <p>Enter и пробел запускают действие. Клавиша Tab пропускает недоступные кнопки. Укажите причину рядом с кнопкой, например «Нет мест».</p>
+  </section>
+
+  <section>
+    <h2>Размеры</h2>
+    <p>Для форм и настроек выберите обычную плотность, для таблиц и журналов — компактную. Сохраняйте одинаковую плотность в пределах группы.</p>
+    <table class="scale">
+      <caption>U = 4 px · исходный масштаб · рамка 1 px входит в размер</caption>
+      <!-- sizes -->
+    </table>
+    <p><strong>Надпись</strong> — 14/20 px, насыщенность 600. Радиус — 2U. Ширину задаёт содержимое. При переносе или увеличении текста сохраните отступы и увеличьте высоту кнопки.</p>
+    <p><strong>Иконку</strong> добавьте, если она помогает узнать действие. Оставьте 2U до надписи. Центр иконки совместите с серединой первой строки. При увеличении текста до 150 % иконка вырастет с 16 до 24 px.</p>
+  </section>
+</article>

@@ -1,0 +1,11 @@
+{
+  "label": { "size": 14, "line": 20, "weight": 600 },
+  "icon": "compact",
+  "gap": 2,
+  "radius": 2,
+  "overlayPercent": { "hover": 8, "pressed": 16 },
+  "densities": {
+    "regular": { "name": "Обычная", "minimum": 10, "side": 4 },
+    "compact": { "name": "Компактная", "minimum": 8, "side": 3 }
+  }
+}
