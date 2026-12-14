@@ -1,44 +1,50 @@
-<div class="typography" lang="ru">
-  <form>
-    <fieldset>
-      <legend>Ширина</legend>
-      <label><input type="radio" name="width" value="880" checked>До 880 px</label>
-      <label><input type="radio" name="width" value="480">До 480 px</label>
-    </fieldset>
-    <fieldset>
-      <legend>Масштаб текста</legend>
-      <label><input type="radio" name="text" value="1" checked>100 %</label>
-      <label><input type="radio" name="text" value="1.25">125 %</label>
-    </fieldset>
-  </form>
-  <article>
-    <h1>Выдача книг в библиотеках города</h1>
-    <small>Обновлено 10 декабря 2026 в 16:30</small>
-    <h2>С начала года</h2>
-    <p>В сводку входят книги, которые читатели брали домой или открывали в электронной библиотеке.</p>
-    <dl>
-      <div>
-        <dt>Бумажные книги</dt>
-        <dd>1 248 735</dd>
-      </div>
-      <div>
-        <dt>Электронные книги</dt>
-        <dd>32 590</dd>
-      </div>
-    </dl>
-    <h2>Выдача по библиотекам</h2>
-    <h3 id="operations">Данные за 9 и 10 декабря</h3>
-    <div class="records" tabindex="0" role="region" aria-labelledby="operations">
-      <table aria-labelledby="operations">
-        <thead><tr><th>Дата</th><th>Библиотека</th><th>Книги</th></tr></thead>
-        <tbody>
-          <tr><td>10.12.2026</td><td>Центральная городская библиотека иностранной литературы</td><td>1 248</td></tr>
-          <tr><td>10.12.2026</td><td>Детская библиотека на Садовой улице</td><td>325</td></tr>
-          <tr><td>09.12.2026</td><td>Библиотека на площади Мира</td><td>174</td></tr>
-          <tr><td>09.12.2026</td><td>Районная библиотека</td><td>85</td></tr>
-        </tbody>
-      </table>
+<article class="guide typography" lang="ru">
+  <!-- header -->
+  <section>
+    <h2>Стили текста</h2>
+    <p>Для даты события в таблице используйте 14/20, для даты обновления под заголовком — 12/16.</p>
+    <table class="scale">
+      <caption>SB Sans Text · U = 4 px · масштаб текста 100 %</caption>
+      <thead><tr><th scope="col">Назначение</th><th scope="col">Кегль / строка, px</th><th scope="col">Насыщен&shy;ность</th></tr></thead>
+      <tbody><!-- scale --></tbody>
+    </table>
+  </section>
+  <section>
+    <h2>Масштабирование</h2>
+    <p>Единица текста T = U × масштаб текста. Разделите кегль и высоту строки из таблицы на 4 и умножьте на T. При увеличении текста до 125 % пара 14/20 станет 17,5/25. Отступы сохранятся.</p>
+    <p>В примере используются два начертания SB Sans Text — обычное (400) и полужирное (600). Сохраните межбуквенный интервал шрифта.</p>
+    <div class="type-settings">
+      <fieldset>
+        <legend>Ширина</legend>
+        <label><input type="radio" name="width" value="880" checked>До 880 px</label>
+        <label><input type="radio" name="width" value="480">До 480 px</label>
+      </fieldset>
+      <fieldset>
+        <legend>Масштаб текста</legend>
+        <label><input type="radio" name="text" value="1" checked>100 %</label>
+        <label><input type="radio" name="text" value="1.25">125 %</label>
+      </fieldset>
     </div>
-  </article>
-  <footer>Для отображения SB Sans Text установите шрифт на устройстве.</footer>
-</div>
+    <div class="type-screen type-body">
+      <h3 class="type-page">Выдача книг в библиотеках города</h3>
+      <small class="type-caption">Обновлено 10 декабря в 16:30</small>
+      <h4 class="type-section">С начала года</h4>
+      <p>В сводку входят бумажные и электронные книги.</p>
+      <dl class="type-data">
+        <div><dt>Бумажные книги</dt><dd class="type-number">1 248 735</dd></div>
+        <div><dt>Электронные книги</dt><dd class="type-number">32 590</dd></div>
+      </dl>
+      <h4 class="type-section">Выдача по библиотекам</h4>
+      <h5 class="type-group" id="operations">Данные за 10 декабря</h5>
+      <div class="records" tabindex="0" role="region" aria-labelledby="operations">
+        <table class="type-data" aria-labelledby="operations">
+          <thead><tr><th>Дата</th><th>Библиотека</th><th>Книги</th></tr></thead>
+          <tbody>
+            <tr><td>10.12.2026</td><td>Центральная городская библиотека иностранной литературы</td><td>1 248</td></tr>
+            <tr><td>10.12.2026</td><td>Детская библиотека на Садовой улице</td><td>325</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</article>

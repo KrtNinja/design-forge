@@ -2,9 +2,7 @@
 
 Strict задаёт общие правила проектирования интерфейсов для семейства продуктов. Система рассчитана на веб-приложения для компьютеров и планшетов и на нативные приложения для iOS и Android.
 
-Проект находится на этапе проектирования. Первое представление документации и примеров — Storybook.
-
-[Требования к Strict](docs/product-requirements.md) · [Основы веб-приложения](docs/design-system-foundations.md) · [План работ](docs/plan.md)
+[Storybook](https://krtninja.github.io/design-system-strict/) · [Требования к Strict](docs/product-requirements.md) · [Основы веб-приложения](docs/design-system-foundations.md)
 
 ## Цели
 
@@ -42,12 +40,15 @@ npm ci
 npm run storybook
 ```
 
-Откройте [Storybook](http://localhost:6006). В разделе «Основы → Типографика» доступны стили текста и пример экрана. Чтобы увидеть пример в SB Sans Text, установите Regular и Semibold. Для расчёта U откройте «Основы → Единица измерения». Переключите корневой кегль с 16 на 20 px. При общем масштабе 1 ширина полосы U увеличится с 4 до 5 px, а 6U — с 24 до 30 px. Вкладка `Code` показывает HTML и CSS примера.
+Откройте [Storybook](http://localhost:6006).
+
+- **Стили** — обзор, цвет, тени и глубина, иконки, скругления и типографика. В разделе «Цвет» можно выбрать пару для элемента или собрать схему продукта.
+- **Основы** — единицы и масштаб, отступы, размеры и границы.
+
+Для просмотра примеров в SB Sans Text установите Regular и Semibold. Чтобы увидеть HTML и CSS, откройте нижнюю панель Storybook и выберите `Code`.
 
 Команда `npm run build-storybook` создаёт статическую версию в `storybook-static/`. Для просмотра откройте эту папку через локальный HTTP-сервер.
 
 ## Публикация Storybook
 
 [Storybook на GitHub Pages](https://krtninja.github.io/design-system-strict/) обновляется после каждого изменения в `main`. GitHub Actions собирает и публикует только содержимое `storybook-static/`.
-
-Для первой публикации в [настройках Pages](https://github.com/KrtNinja/design-system-strict/settings/pages) выберите `GitHub Actions` в поле `Source`. Повторный запуск доступен на [странице публикации](https://github.com/KrtNinja/design-system-strict/actions/workflows/pages.yml) через `Run workflow` для ветки `main`.

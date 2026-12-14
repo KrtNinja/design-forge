@@ -1,3 +1,4 @@
+import { guide } from './guide.js';
 import css from './spacing.css?raw';
 import html from './spacing.html?raw';
 import scale from '../docs/spacing-scale.json';
@@ -13,19 +14,10 @@ function rows(steps) {
 
 const page = html.replace('<!-- layout -->', rows(scale.layout))
   .replace('<!-- detail -->', rows(scale.detail));
-const code = `<style>\n${css}</style>\n${page}`;
 
-export default {
-  title: 'Основы/Отступы',
-  parameters: {
-    controls: { disable: true },
-    actions: { disable: true },
-    interactions: { disable: true },
-    docs: { source: { code, language: 'html' } },
-  },
-};
+export default { title: 'Основы/Отступы' };
 
 export const Overview = {
-  name: 'Шкала и применение',
-  render: () => code,
+  name: 'Отступы',
+  ...guide(page, css),
 };

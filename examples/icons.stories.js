@@ -1,3 +1,5 @@
+import { guide, header } from './guide.js';
+import { topics } from './styles.js';
 import scale from '../docs/icon-scale.json';
 import css from './icons.css?raw';
 import html from './icons.html?raw';
@@ -17,19 +19,10 @@ const steps = Object.values(scale).map(step => `<li>
 
 const page = html.replace('<!-- scale -->', steps)
   .replace('class="icon-line"', `class="icon-line" style="--inline-icon: ${iconSize(scale.body)}"`);
-const code = `<style>\n${css}</style>\n${page}`;
 
-export default {
-  title: 'Основы/Иконки',
-  parameters: {
-    controls: { disable: true },
-    actions: { disable: true },
-    interactions: { disable: true },
-    docs: { source: { code, language: 'html' } },
-  },
-};
+export default { title: 'Стили/Иконки' };
 
 export const Icons = {
-  name: 'Размер и выравнивание',
-  render: () => code,
+  name: 'Иконки',
+  ...guide(page.replace('<!-- header -->', header(topics.icons)), css),
 };

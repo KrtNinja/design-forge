@@ -1,8 +1,8 @@
-<article class="spacing-guide" lang="ru">
-  <header>
+<article class="guide spacing-guide" lang="ru">
+  <header><div>
     <h1>Отступы</h1>
     <p>Располагайте элементы одной группы ближе друг к другу и оставляйте больше места между группами.</p>
-  </header>
+  </div></header>
 
   <section aria-labelledby="spacing-parts">
     <h2 id="spacing-parts">Где измерять расстояние</h2>
@@ -27,23 +27,23 @@
         </div>
       </div>
       <div class="spacing-readout">
-        <p data-part="padding"><strong>4U</strong><span>От рамки карточки до содержимого. Задайте <code>padding</code> у карточки.</span></p>
-        <p data-part="gap"><strong>2U</strong><span>Между соседними строками. Задайте <code>gap</code> у общего контейнера.</span></p>
-        <p data-part="margin"><strong>6U</strong><span>От края области до рамки карточки. Здесь поле задаёт <code>margin-inline</code> карточки.</span></p>
+        <p data-part="padding"><strong>4U</strong><span>От рамки карточки до содержимого.</span></p>
+        <p data-part="gap"><strong>2U</strong><span>Между соседними строками.</span></p>
+        <p data-part="margin"><strong>6U</strong><span>От края области до рамки карточки.</span></p>
       </div>
     </fieldset>
   </section>
 
   <section aria-labelledby="spacing-scale">
     <h2 id="spacing-scale">Шкала</h2>
-    <p>Начните с основной шкалы. Значения указаны для U = 4 px при корневом кегле 16 px и масштабе 100 %. При других настройках умножайте шаг на текущее значение U.</p>
-    <p>Чтобы уместить больше элементов в одной области, выберите меньший промежуток по шкале. Сохраните размер текста, высоту строки и отступы в соседних областях.</p>
-    <table class="spacing-table">
+    <p>Расстояние = шаг × U × коэффициент отступов. В таблицах U = 4 px, масштаб отступов — 100 %.</p>
+    <p>Для компактной области уменьшите промежутки внутри неё. Сохраните кегль, высоту строки и отступы соседних областей.</p>
+    <table class="spacing-table scale">
       <caption>Основная шкала</caption>
       <thead><tr><th scope="col">Шаг</th><th scope="col">Размер</th><th scope="col">Пример применения</th></tr></thead>
       <tbody><!-- layout --></tbody>
     </table>
-    <table class="spacing-table">
+    <table class="spacing-table scale">
       <caption>Точная настройка внутри компонента</caption>
       <thead><tr><th scope="col">Шаг</th><th scope="col">Размер</th><th scope="col">Пример применения</th></tr></thead>
       <tbody><!-- detail --></tbody>

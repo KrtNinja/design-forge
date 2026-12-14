@@ -1,0 +1,18 @@
+.guide .topics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  gap: .75rem;
+  max-inline-size: 62rem;
+  margin: clamp(2rem, 5vw, 4rem) auto;
+
+  & a { background: var(--plane); color: inherit; text-decoration: none; border-radius: 1rem; }
+  & a:is(:hover, :focus-visible) { background: #d6ede5; }
+  & .diagram { block-size: auto; }
+  @media (min-width: 47rem) {
+    & a:last-child:nth-child(odd) { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; align-content: center; }
+    & a:last-child:nth-child(odd) .diagram { grid-row: span 2; }
+    & a:last-child:nth-child(odd) h2 { align-self: end; }
+  }
+  & h2 { margin: 1rem 1.25rem .375rem; }
+  & p { margin: 0 1.25rem 1.5rem; color: var(--muted); }
+}

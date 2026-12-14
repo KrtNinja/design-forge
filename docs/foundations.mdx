@@ -1,9 +1,0 @@
-import { Markdown, Meta } from '@storybook/addon-docs/blocks';
-import { markdownOptions } from './markdown.js';
-import foundations from './design-system-foundations.md?raw';
-
-<Meta title="Основы/Документация" />
-
-<Markdown options={markdownOptions}>{foundations.split('<!-- internal -->')[0]
-  .replace('](color-pairs.json)', '](./?path=/story/основы-цвет--schemes)')
-  .replace('](elevation-scale.json)', '](./?path=/story/основы-тени-и-глубина--elevation)')}</Markdown>
