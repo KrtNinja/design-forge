@@ -1,7 +1,7 @@
 import { guide, header } from './guide.js';
 import { topics } from './styles.js';
 import palette from '../docs/color-pairs.json';
-import { contrast } from './color-contrast.js';
+import { aaContrast, contrast, formatContrast } from './color-contrast.js';
 import { actionInks, colorThemes, themePicker, themeStyles } from './color-palette.js';
 import css from './colors.css?raw';
 import html from './colors.html?raw';
@@ -9,10 +9,6 @@ import schemes from './color-schemes.html?raw';
 
 const themes = colorThemes(palette);
 const firstTheme = themes[0];
-
-function formatContrast(ratio) {
-  return ratio.toLocaleString('ru-RU', { maximumFractionDigits: 2 }) + ':1';
-}
 
 function pairCard({ label, sample, foreground, background }) {
   const values = themes.map(({ name, colors }) => {
@@ -38,7 +34,7 @@ function actionComparison({ colors }, caption) {
   const fill = colors.action;
   const samples = actionInks(colors).map(ink => {
     const ratio = contrast(ink, fill);
-    const verdict = ratio >= 4.5 ? 'Подходит' : 'Контраст ниже 4,5:1';
+    const verdict = ratio >= aaContrast.text ? 'Подходит для обычного текста' : 'Недостаточно для обычного текста';
     return `<li>
       <div class="color-swatch" style="--swatch-bg: ${fill}; --swatch-fg: ${ink}" aria-hidden="true">Сохранить</div>
       <div class="pair-caption">Текст <code>${ink}</code> · <strong>${formatContrast(ratio)}</strong><br>${verdict}</div>

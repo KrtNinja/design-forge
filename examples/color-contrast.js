@@ -1,3 +1,12 @@
+export const aaContrast = { text: 4.5, largeText: 3, nonText: 3 };
+
+export function formatContrast(ratio) {
+  const rounded = Number(ratio.toFixed(2));
+  // Округление не должно скрывать нехватку контраста у порога AA.
+  const below = Object.values(aaContrast).some(min => ratio < min && rounded === min);
+  return (below ? 'менее ' : '') + rounded.toLocaleString('ru-RU') + ':1';
+}
+
 export function isOpaqueHex(hex) {
   return typeof hex === 'string' && /^#[0-9a-f]{6}$/i.test(hex);
 }
