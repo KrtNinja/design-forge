@@ -1,16 +1,14 @@
+import { guide, header } from './guide.js';
+import { topics } from './styles.js';
 import palette from '../docs/color-pairs.json';
 import { contrast } from './color-contrast.js';
-import { actionInks, colorThemes } from './color-palette.js';
+import { actionInks, colorThemes, themePicker, themeStyles } from './color-palette.js';
 import css from './colors.css?raw';
 import html from './colors.html?raw';
 import schemes from './color-schemes.html?raw';
 
 const themes = colorThemes(palette);
 const firstTheme = themes[0];
-
-function properties(colors) {
-  return Object.entries(colors).map(([role, hex]) => `  --${role}: ${hex};`).join('\n');
-}
 
 function formatContrast(ratio) {
   return ratio.toLocaleString('ru-RU', { maximumFractionDigits: 2 }) + ':1';
@@ -40,7 +38,7 @@ function actionComparison({ colors }, caption) {
   const fill = colors.action;
   const samples = actionInks(colors).map(ink => {
     const ratio = contrast(ink, fill);
-    const verdict = ratio >= 4.5 ? 'Подходит для обычного текста' : 'Ниже порога для обычного текста';
+    const verdict = ratio >= 4.5 ? 'Подходит' : 'Контраст ниже 4,5:1';
     return `<li>
       <div class="color-swatch" style="--swatch-bg: ${fill}; --swatch-fg: ${ink}" aria-hidden="true">Сохранить</div>
       <div class="pair-caption">Текст <code>${ink}</code> · <strong>${formatContrast(ratio)}</strong><br>${verdict}</div>
@@ -50,19 +48,7 @@ function actionComparison({ colors }, caption) {
     <ul class="color-pairs scheme-samples">${samples.join('\n')}</ul>`;
 }
 
-const themeCss = themes.map(({ name, colors }, index) => {
-  const guide = index === 0 ? '.color-guide' : `.color-guide:has([value="${name}"]:checked)`;
-  return `${guide}, .scheme-screen[data-scheme="${name}"] {\n  color-scheme: ${name};\n${properties(colors)}\n}`;
-}).join('\n');
-
-function themePicker() {
-  if (themes.length === 1) return `<p>${firstTheme.label}</p>`;
-  const radios = themes.map(({ name, label }, index) =>
-    `<label><input type="radio" name="color-scheme" value="${name}"${index === 0 ? ' checked' : ''}> ${label}</label>`);
-  return `<fieldset class="scheme-picker"><legend>Тема оформления</legend>\n${radios.join('\n')}</fieldset>`;
-}
-
-let page = html.replace('<!-- theme picker -->', themePicker());
+let page = html.replace('<!-- theme picker -->', themePicker(themes));
 for (const [name, pairs] of Object.entries(palette.groups)) {
   page = page.replace(`<!-- ${name} -->`, pairs.map(pairCard).join('\n'));
 }
@@ -94,22 +80,19 @@ function schemeRow([role, label]) {
   return `<tr><th scope="row">${label}</th>${values}</tr>`;
 }
 
-function story(markup) {
-  const code = `<style>\n${themeCss}\n${css}</style>\n${markup}`;
-  return {
-    parameters: { docs: { source: { code, language: 'html' } } },
-    render: () => code,
-  };
+function colorPage(markup, showSchemes) {
+  const topic = showSchemes ? {
+    ...topics.color,
+    description: 'Цветовая схема задаёт цвета всех ролей для одной темы. Начните с палитры продукта или возьмите за основу схему Strict.',
+  } : topics.color;
+  const tabs = `<nav class="sections" aria-label="Цвет">
+    <a target="_top" href="./?path=/story/${topic.id}"${showSchemes ? '' : ' aria-current="page"'}>Цветовые роли</a>
+    <a target="_top" href="./?path=/story/styles-цвет--schemes"${showSchemes ? ' aria-current="page"' : ''}>Цветовые схемы</a>
+  </nav>`;
+  return guide(markup.replace('<!-- header -->', header(topic) + tabs), themeStyles(themes, '.color-guide') + css);
 }
 
-export default {
-  title: 'Основы/Цвет',
-  parameters: {
-    controls: { disable: true },
-    actions: { disable: true },
-    interactions: { disable: true },
-  },
-};
+export default { title: 'Styles/Цвет' };
 
 const sameAction = themes.every(({ colors }) =>
   colors.action === firstTheme.colors.action && colors['on-action'] === firstTheme.colors['on-action']);
@@ -123,12 +106,12 @@ const schemePage = schemes
   .replace('<!-- theme headers -->', themes.map(({ label }) => `<th scope="col">${label}</th>`).join(''))
   .replace('<!-- scheme rows -->', Object.entries(palette.roleNames).map(schemeRow).join('\n'));
 
-export const Schemes = {
-  name: 'Цветовые схемы',
-  ...story(schemePage),
-};
-
 export const Color = {
   name: 'Цветовые роли',
-  ...story(page),
+  ...colorPage(page, false),
+};
+
+export const Schemes = {
+  name: 'Цветовые схемы',
+  ...colorPage(schemePage, true),
 };

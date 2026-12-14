@@ -1,5 +1,11 @@
 export default {
   framework: '@storybook/html-vite',
   addons: ['@storybook/addon-docs'],
-  stories: ['../docs/*.mdx', '../examples/*.stories.js'],
+  stories: ['../examples/*.stories.js'],
+  storySorts: [{
+    order: [
+      'Styles', ['Обзор', 'Цвет', 'Тени и глубина', 'Иконки', 'Скругления', 'Типографика'],
+      'Основы', ['Единицы и масштаб', 'Отступы', 'Размеры и границы'],
+    ],
+  }],
 };

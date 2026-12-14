@@ -1,23 +1,4 @@
 .sizing-guide {
-  max-inline-size: 55rem;
-  margin-inline: auto;
-  padding: clamp(1rem, 3vw, 2rem);
-  font: 400 1rem/1.5 "SB Sans Text", system-ui, sans-serif;
-  color: #1d2735;
-  overflow-wrap: anywhere;
-
-  & :is(h1, h2, p, figure) { margin: 0; }
-  & h1 { font-size: 1.25rem; line-height: 1.4; }
-  & h2 { font-size: 1rem; }
-  & :is(h1, h2) { font-weight: 600; }
-  & section { margin-block-start: 1.75rem; }
-  & p { max-inline-size: 68ch; }
-  & :is(h1, h2, p, figure) + p { margin-block-start: 0.5rem; }
-  & figure { margin-block: 1rem; max-inline-size: 38rem; }
-  & figcaption { padding: 0; font-size: 0.875rem; color: #455369; }
-  & label { display: inline-flex; align-items: center; gap: 0.375rem; min-block-size: 2rem; cursor: pointer; }
-  & input { margin: 0; accent-color: #354fa7; }
-  & label:has(:focus-visible) { outline: 2px solid #354fa7; outline-offset: 2px; }
   & .sizing-stage {
     display: flex;
     align-items: stretch;
@@ -33,7 +14,6 @@
     border-inline-start: 0;
   }
   & .sizing-sample {
-    --u: calc(0.25rem * var(--scale, 1));
     --line: calc(5 * var(--u));
     --minimum: calc(8 * var(--u));
     --edge: 1px;
@@ -42,10 +22,10 @@
     min-inline-size: 0;
     min-block-size: var(--minimum);
     padding-block: max(0px, calc((var(--minimum) - var(--line)) / 2 - var(--edge)));
-    padding-inline: calc(3 * var(--u));
+    padding-inline: calc(3 * var(--space));
     border: var(--edge) solid #374b6b;
     background: #bccfea;
-    font-size: calc(3.5 * var(--u) * var(--text-scale, 1));
+    font-size: calc(3.5 * var(--t));
     line-height: calc(var(--line) * var(--text-scale, 1));
   }
   & .sizing-sample span { display: block; background: #f9fbfe; }

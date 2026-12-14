@@ -1,3 +1,5 @@
+import { guide, header } from './guide.js';
+import { topics } from './styles.js';
 import scale from '../docs/geometry-scale.json';
 import css from './geometry.css?raw';
 import html from './geometry.html?raw';
@@ -15,19 +17,10 @@ const steps = scale.map(({ name, units, use }) => {
 }).join('\n');
 
 const page = html.replace('<!-- steps -->', steps);
-const code = `<style>\n${css}</style>\n${page}`;
 
-export default {
-  title: 'Основы/Скругления',
-  parameters: {
-    controls: { disable: true },
-    actions: { disable: true },
-    interactions: { disable: true },
-    docs: { source: { code, language: 'html' } },
-  },
-};
+export default { title: 'Styles/Скругления' };
 
 export const Geometry = {
-  name: 'Шкала радиусов',
-  render: () => code,
+  name: 'Скругления',
+  ...guide(page.replace('<!-- header -->', header(topics.geometry)), css),
 };

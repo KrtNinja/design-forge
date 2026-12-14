@@ -1,46 +1,19 @@
-html:has(.unit-example) {
-  font-size: 16px;
-}
-
-html:has(.unit-example input[value="20"]:checked) {
-  font-size: 20px;
-}
-
 .unit-example {
-  --unit: 0.25rem;
-  font: 16px/1.5 system-ui, sans-serif;
-}
-
-.unit-example h1 {
-  font-size: 20px;
-}
-
-.unit-example fieldset {
-  width: fit-content;
-}
-
-.unit-example label {
-  padding: 4px 8px;
-  cursor: pointer;
-}
-
-.unit-example p:has(.unit, .six-units) {
-  display: grid;
-  grid-template-columns: 110px 48px auto;
-  align-items: center;
-}
-
-.unit-example :is(.unit, .six-units) {
-  width: var(--unit);
-  height: 24px;
-  background: currentColor;
-}
-
-.unit-example .six-units {
-  width: calc(6 * var(--unit));
-}
-
-.unit-example:has(input[value="16"]:checked) .large,
-.unit-example:has(input[value="20"]:checked) .small {
-  display: none;
+  & .measures {
+    /* Имитируем настройку браузера только внутри примера. */
+    --root-size: 16px;
+    --unit: calc(var(--root-size) / 4);
+    display: grid;
+    grid-template-columns: 3rem 3rem auto;
+    align-items: center;
+    gap: .75rem;
+    padding: 1.5rem;
+    background: var(--plane);
+    border-radius: .5rem;
+  }
+  &:has([value="20"]:checked) .measures { --root-size: 20px; }
+  & i { width: var(--unit); height: 24px; background: var(--accent); }
+  & .six-units { width: calc(6 * var(--unit)); }
+  &:has([value="16"]:checked) .large,
+  &:has([value="20"]:checked) .small { display: none; }
 }

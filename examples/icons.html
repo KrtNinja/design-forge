@@ -1,4 +1,4 @@
-<article class="icon-guide" lang="ru">
+<article class="guide icon-guide" lang="ru">
   <svg class="icon-definitions" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
     <symbol id="strict-clock" viewBox="0 0 24 24">
       <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -12,33 +12,18 @@
     </symbol>
   </svg>
 
-  <header>
-    <h1>Иконки</h1>
-    <p>Размер иконки — сторона квадрата, в котором расположен рисунок. Выбирайте размер по роли иконки и кеглю соседнего текста.</p>
-  </header>
+  <!-- header -->
 
   <section aria-labelledby="icon-size-title">
     <h2 id="icon-size-title">Как выбрать размер</h2>
+    <p>Размер иконки — сторона квадрата с учётом внутренних полей.</p>
     <ul class="icon-scale"><!-- scale --></ul>
-    <p class="note">Значения в пикселях даны при U = 4 px и масштабе текста 100 %. У иконки рядом с текстом размер зависит от T = U × масштаб текста. У самостоятельной иконки — только от U. Размер области нажатия задавайте отдельно. Действию без подписи дайте доступное имя.</p>
-  </section>
-
-  <section aria-labelledby="icon-drawing-title">
-    <h2 id="icon-drawing-title">Границы рисунка</h2>
-    <p>Если у набора есть рисунки для разных размеров, выберите подходящий. Сохраняйте пропорции и внутренние поля иконки. Круг и вытянутый знак могут занимать разную часть одного квадрата.</p>
-    <figure>
-      <div class="icon-diagrams" aria-hidden="true">
-        <div class="icon-grid"><svg viewBox="0 0 24 24"><use href="#strict-clock"/></svg></div>
-        <div class="icon-grid"><svg viewBox="0 0 24 24"><use href="#strict-envelope"/></svg></div>
-      </div>
-      <figcaption>Оба квадрата увеличены. При стороне 24 px часы занимают 20 × 20 px, конверт — 20 × 16 px с учётом штриха. Пунктир отмечает границы рисунка.</figcaption>
-    </figure>
-    <p>Если отдельный знак кажется смещённым, сравните его с соседними иконками того же размера. При необходимости поправьте положение рисунка внутри его квадрата. Сохраните положение квадрата и отступ до текста.</p>
+    <p class="note">В примерах U = 4 px, T = U × масштаб текста. При масштабе 100 % T равна U. Размер области нажатия задавайте отдельно. Действию без подписи дайте доступное имя.</p>
   </section>
 
   <section aria-labelledby="icon-line-title">
     <h2 id="icon-line-title">Выравнивание с текстом</h2>
-    <p>Совместите центр квадрата иконки с серединой первой строки текста. Сохраняйте это выравнивание при переносе подписи.</p>
+    <p>Совместите центр квадрата иконки с серединой первой строки, даже если подпись переносится.</p>
     <figure class="icon-alignment">
       <label><input type="checkbox" name="enlarge-text">Увеличить текст до 150 %</label>
       <div class="icon-line-stage">
@@ -49,5 +34,18 @@
       </div>
       <figcaption>Полоса отмечает высоту первой строки. Вместе с текстом растёт и примыкающая к нему иконка.</figcaption>
     </figure>
+  </section>
+
+  <section aria-labelledby="icon-drawing-title">
+    <h2 id="icon-drawing-title">Границы рисунка</h2>
+    <p>Выберите рисунок нужного размера. Сохраните пропорции и внутренние поля.</p>
+    <figure>
+      <div class="icon-diagrams" aria-hidden="true">
+        <div class="icon-grid"><svg viewBox="0 0 24 24"><use href="#strict-clock"/></svg></div>
+        <div class="icon-grid"><svg viewBox="0 0 24 24"><use href="#strict-envelope"/></svg></div>
+      </div>
+      <figcaption>Оба квадрата увеличены. При стороне 24 px часы занимают 20 × 20 px, конверт — 20 × 16 px с учётом штриха. Пунктир отмечает границы рисунка.</figcaption>
+    </figure>
+    <p>Если знак кажется смещённым, поправьте рисунок внутри квадрата. Сохраните отступ до текста.</p>
   </section>
 </article>

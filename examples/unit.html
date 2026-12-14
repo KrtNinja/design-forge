@@ -1,11 +1,31 @@
-<section class="unit-example">
-  <h1>Единица измерения</h1>
-  <p>При общем масштабе 1 единица U равна четверти корневого кегля.</p>
-  <fieldset>
-    <legend>Корневой кегль</legend>
-    <label><input type="radio" name="size" value="16" checked> 16 px</label>
-    <label><input type="radio" name="size" value="20"> 20 px</label>
-  </fieldset>
-  <p>U = 0.25rem <span class="unit"></span> <span class="small">4 px</span><span class="large">5 px</span></p>
-  <p>6U = 1.5rem <span class="six-units"></span> <span class="small">24 px</span><span class="large">30 px</span></p>
-</section>
+<article class="guide unit-example" lang="ru">
+  <header><div>
+    <h1>Единицы и масштаб</h1>
+    <p>Единица U связывает размеры в макете с настройками браузера. При общем масштабе 100 % она равна четверти корневого кегля.</p>
+  </div></header>
+  <section>
+    <h2>U = 0,25rem × общий масштаб</h2>
+    <p>Учитывайте размер шрифта пользователя. Сохраняйте дробные значения. Например, при 18 px и масштабе 100 % единица U равна 4,5 px.</p>
+    <fieldset>
+      <legend>Корневой кегль в примере при масштабе 100 %</legend>
+      <label><input type="radio" name="size" value="16" checked>16 px</label>
+      <label><input type="radio" name="size" value="20">20 px</label>
+      <div class="measures">
+        <span>U</span><i class="unit"></i><span class="small">4 px</span><span class="large">5 px</span>
+        <span>6U</span><i class="six-units"></i><span class="small">24 px</span><span class="large">30 px</span>
+      </div>
+    </fieldset>
+  </section>
+  <section>
+    <h2>Что меняется при масштабировании</h2>
+    <table class="scale">
+      <thead><tr><th scope="col">Масштаб</th><th scope="col">Что меняется</th><th scope="col">Что сохраняется</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Общий</th><td>U и все зависящие от неё размеры</td><td>Пропорции</td></tr>
+        <tr><th scope="row">Текста</th><td>Кегль, высота строки, иконка рядом с текстом</td><td>Самостоятельные иконки, отступы и радиусы</td></tr>
+        <tr><th scope="row">Отступов</th><td>Расстояния по шкале отступов</td><td>Кегль и радиусы</td></tr>
+        <tr><th scope="row">Скруглений</th><td>Числовые радиусы</td><td>Текст и расстояния</td></tr>
+      </tbody>
+    </table>
+  </section>
+</article>

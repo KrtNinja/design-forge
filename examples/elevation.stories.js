@@ -1,6 +1,8 @@
+import { guide, header } from './guide.js';
+import { topics } from './styles.js';
 import levels from '../docs/elevation-scale.json';
 import palette from '../docs/color-pairs.json';
-import { colorThemes } from './color-palette.js';
+import { colorThemes, themePicker, themeStyles } from './color-palette.js';
 import css from './elevation.css?raw';
 import html from './elevation.html?raw';
 
@@ -8,25 +10,10 @@ const themes = colorThemes(palette);
 const panelLevel = 2;
 const panelShadow = levels.find(item => item.level === panelLevel).shadow;
 
-const themePicker = themes.length === 1 ? '' : `<fieldset>
-  <legend>Оформление</legend>
-  ${themes.map(({ name, label }, i) =>
-    `<label><input type="radio" name="depth-theme" value="${name}"${i === 0 ? ' checked' : ''}>${label}</label>`
-  ).join('\n')}
-</fieldset>`;
-
-const styles = [`.depth-guide { --panel-shadow: ${panelShadow}; }`];
-for (const { name, colors } of themes) {
-  const selector = themes.length === 1 ? '.depth-example' : `.depth-example:has([value="${name}"]:checked)`;
-  styles.push(`${selector} {
-  --page: ${colors.page};
-  --surface: ${colors.surface};
-  --text: ${colors.text};
-  --link: ${colors.link};
-  --secondary: ${colors.secondary};
-  --divider: ${colors.divider};
-}`);
-}
+const styles = [
+  `.depth-guide { --panel-shadow: ${panelShadow}; }`,
+  themeStyles(themes, '.depth-example'),
+];
 
 const scale = levels.map(({ level, use, shadow }) => `<label>
   <span class="depth-sample" aria-hidden="true" style="box-shadow: ${shadow}"></span>
@@ -40,22 +27,13 @@ const values = levels.map(({ level, shadow }) => {
   return `<code class="level-${level}">box-shadow: ${shadow};</code>`;
 });
 
-const page = html.replace('<!-- themes -->', themePicker)
+const page = html.replace('<!-- themes -->', themePicker(themes))
   .replace('<!-- scale -->', scale.join('\n'))
   .replace('<!-- values -->', values.join('\n'));
-const code = `<style>\n${css}\n${styles.join('\n')}</style>\n${page}`;
 
-export default {
-  title: 'Основы/Тени и глубина',
-  parameters: {
-    controls: { disable: true },
-    actions: { disable: true },
-    interactions: { disable: true },
-    docs: { source: { code, language: 'html' } },
-  },
-};
+export default { title: 'Styles/Тени и глубина' };
 
 export const Elevation = {
-  name: 'Фон, разделитель и тень',
-  render: () => code,
+  name: 'Тени и глубина',
+  ...guide(page.replace('<!-- header -->', header(topics.elevation)), css + styles.join('\n')),
 };
