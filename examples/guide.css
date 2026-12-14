@@ -1,3 +1,8 @@
+html:has(.guide) {
+  color-scheme: only light;
+  background-color: #fff;
+}
+
 .guide {
   --u: calc(.25rem * var(--scale, 1));
   --t: calc(var(--u) * var(--text-scale, 1));
@@ -13,6 +18,7 @@
   padding: clamp(.75rem, 2vw, 2rem);
   font: 400 1rem/1.5 "SB Sans Text", system-ui, sans-serif;
   color: var(--ink);
+  background-color: #fff;
   overflow-wrap: anywhere;
 
   & :where(h1, h2, h3, ul, p, fieldset, legend, figure) { margin: 0; padding: 0; }
