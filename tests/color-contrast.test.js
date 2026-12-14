@@ -1,8 +1,20 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import palette from '../docs/color-pairs.json' with { type: 'json' };
-import { contrast, isOpaqueHex } from '../examples/color-contrast.js';
+import { aaContrast, contrast, formatContrast, isOpaqueHex } from '../examples/color-contrast.js';
 import { actionInks, colorThemes } from '../examples/color-palette.js';
+
+test('WCAG 2.2 AA — пороги контраста текста и значимых деталей', () => {
+  assert.deepEqual(aaContrast, { text: 4.5, largeText: 3, nonText: 3 });
+});
+
+test('Округление до двух знаков не скрывает контраст ниже порогов AA', () => {
+  assert.equal(formatContrast(contrast('#168760', '#FFFFFF')), 'менее 4,5:1');
+  assert.equal(formatContrast(contrast('#05AB60', '#FFFFFF')), 'менее 3:1');
+  assert.equal(formatContrast(4.5), '4,5:1');
+  assert.equal(formatContrast(3), '3:1');
+  assert.equal(formatContrast(contrast('#0073E6', '#FFFFFF')), '4,57:1');
+});
 
 test('Контраст чёрного и белого равен 21:1', () => {
   assert.equal(contrast('#000000', '#ffffff'), 21);
@@ -53,7 +65,7 @@ for (const [name, theme] of Object.entries(palette.themes)) {
     const colors = { ...palette.common, ...theme };
     function check(foreground, background) {
       const ratio = contrast(colors[foreground], colors[background]);
-      const minimum = ['outline', 'focus'].includes(foreground) ? 3 : 4.5;
+      const minimum = ['outline', 'focus'].includes(foreground) ? aaContrast.nonText : aaContrast.text;
       assert.ok(ratio >= minimum, `${foreground} / ${background}: ${ratio} < ${minimum}`);
     }
 
