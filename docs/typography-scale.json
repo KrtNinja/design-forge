@@ -1,9 +1,9 @@
 {
-  "body": { "name": "Основной текст, пояснения", "size": 16, "line": 24, "weight": 400 },
-  "data": { "name": "Данные таблицы, названия показателей", "size": 14, "line": 20, "weight": 400 },
-  "caption": { "name": "Второстепенная подпись", "size": 12, "line": 16, "weight": 400 },
-  "page": { "name": "Заголовок страницы", "size": 20, "line": 28, "weight": 600 },
-  "section": { "name": "Заголовок раздела", "size": 16, "line": 24, "weight": 600 },
-  "group": { "name": "Заголовок группы", "size": 14, "line": 20, "weight": 600 },
-  "number": { "name": "Ключевое число", "size": 24, "line": 32, "weight": 600 }
+  "body": {"name": "Основной текст, пояснения", "sizeT": 4, "lineT": 6, "weight": 400},
+  "data": {"name": "Данные таблицы, названия показателей", "sizeT": 3.5, "lineT": 5, "weight": 400},
+  "caption": {"name": "Второстепенная подпись", "sizeT": 3, "lineT": 4, "weight": 400},
+  "page": {"name": "Заголовок страницы", "sizeT": 5, "lineT": 7, "weight": 600},
+  "section": {"name": "Заголовок раздела", "sizeT": 4, "lineT": 6, "weight": 600},
+  "group": {"name": "Заголовок группы", "sizeT": 3.5, "lineT": 5, "weight": 600},
+  "number": {"name": "Ключевое число", "sizeT": 6, "lineT": 8, "weight": 600}
 }

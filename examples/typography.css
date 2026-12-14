@@ -16,7 +16,7 @@
   & dd { margin: var(--space) 0 0; }
   & .records { overflow: auto; margin-top: calc(2 * var(--space)); }
   & .records table { width: 100%; border-spacing: 0; }
-  & .records :is(td, th) { padding: var(--space) calc(2 * var(--space)); vertical-align: top; border-bottom: 1px solid var(--rule); text-align: start; }
+  & .records :is(td, th) { padding: var(--space) calc(2 * var(--space)); vertical-align: top; border-bottom: var(--edge) solid var(--rule); text-align: start; }
   & .records th { background: var(--plane); }
   & .records tr > :last-child { text-align: end; }
   & .records tr > :not(:nth-child(2)) { white-space: nowrap; }

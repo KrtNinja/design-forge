@@ -1,7 +1,16 @@
 import common from './guide.css?raw';
+import web from '../docs/web.json';
+import { exampleU } from './web.js';
+
+const units = `.guide {
+  --u: calc(${web.unitRem}rem * var(--scale, 1));
+  --edge: ${web.borderPx}px;
+}`;
 
 export function guide(html, css) {
-  const code = `<style>\n${common}\n${css}</style>\n${html}`;
+  const page = html.replaceAll('<!-- example-u -->', exampleU.toLocaleString('ru-RU'))
+    .replaceAll('<!-- border -->', web.borderPx);
+  const code = `<style>\n${units}\n${common}\n${css}</style>\n${page}`;
   return {
     parameters: {
       layout: 'fullscreen',

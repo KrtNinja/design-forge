@@ -1,23 +1,11 @@
 <article class="guide unit-example" lang="ru">
   <header><div>
     <h1>Единицы и масштаб</h1>
-    <p>Единица U связывает размеры в макете с настройками браузера. При общем масштабе 100 % она равна четверти размера шрифта корневого элемента.</p>
+    <p><strong>U</strong> — базовая единица для размеров, отступов и скруглений. <strong>T</strong> — единица для текста и иконок рядом с ним. При исходном масштабе T равна U.</p>
   </div></header>
   <section>
-    <h2>U = 0,25rem × общий масштаб</h2>
-    <p>Учитывайте размер шрифта пользователя. Сохраняйте дробные значения. Например, при 18 px и масштабе 100 % единица U равна 4,5 px.</p>
-    <fieldset>
-      <legend>Размер шрифта корневого элемента при масштабе 100 %</legend>
-      <label><input type="radio" name="size" value="16" checked>16 px</label>
-      <label><input type="radio" name="size" value="20">20 px</label>
-      <div class="measures">
-        <span>U</span><i class="unit"></i><span class="small">4 px</span><span class="large">5 px</span>
-        <span>6U</span><i class="six-units"></i><span class="small">24 px</span><span class="large">30 px</span>
-      </div>
-    </fieldset>
-  </section>
-  <section>
     <h2>Что меняется при масштабировании</h2>
+    <p>Если увеличить только текст в списке, соседняя иконка вырастет, а промежуток между ними сохранится.</p>
     <table class="scale">
       <thead><tr><th scope="col">Масштаб</th><th scope="col">Что меняется</th><th scope="col">Что сохраняется</th></tr></thead>
       <tbody>
@@ -27,5 +15,14 @@
         <tr><th scope="row">Скруглений</th><td>Числовые радиусы</td><td>Текст и расстояния</td></tr>
       </tbody>
     </table>
+  </section>
+  <section>
+    <h2>Расчёт для веба</h2>
+    <p><strong>U</strong> = корневой кегль × <!-- factor --> × общий масштаб.<br><strong>T</strong> = U × масштаб текста. Сохраняйте дробные значения.</p>
+    <fieldset>
+      <legend>Корневой кегль при общем масштабе 100 %</legend>
+      <!-- choices -->
+      <!-- measures -->
+    </fieldset>
   </section>
 </article>

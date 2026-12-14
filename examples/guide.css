@@ -4,7 +4,6 @@ html:has(.guide) {
 }
 
 .guide {
-  --u: calc(.25rem * var(--scale, 1));
   --t: calc(var(--u) * var(--text-scale, 1));
   --space: calc(var(--u) * var(--spacing-scale, 1));
   --radius-unit: calc(var(--u) * var(--radius-scale, 1));

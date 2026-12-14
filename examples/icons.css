@@ -32,8 +32,6 @@
     align-items: start;
     gap: calc(2 * var(--space));
     max-inline-size: 19rem;
-    font-size: calc(4 * var(--t));
-    line-height: 1.5;
     background: linear-gradient(to bottom, #d8e3f2 1lh, transparent 1lh);
   }
   & .icon-slot { display: grid; place-items: center; block-size: 1lh; }

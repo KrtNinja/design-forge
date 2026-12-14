@@ -1,9 +1,6 @@
 .unit-example {
   & .measures {
-    /* Имитируем настройку браузера только внутри примера. */
-    --root-size: 16px;
-    --unit: calc(var(--root-size) / 4);
-    display: grid;
+    display: none;
     grid-template-columns: 3rem 3rem auto;
     align-items: center;
     gap: .75rem;
@@ -11,9 +8,6 @@
     background: var(--plane);
     border-radius: .5rem;
   }
-  &:has([value="20"]:checked) .measures { --root-size: 20px; }
-  & i { width: var(--unit); height: 24px; background: var(--accent); }
-  & .six-units { width: calc(6 * var(--unit)); }
-  &:has([value="16"]:checked) .large,
-  &:has([value="20"]:checked) .small { display: none; }
+  & i { width: var(--u); height: 24px; background: var(--accent); }
+  & .six-units { width: calc(6 * var(--u)); }
 }

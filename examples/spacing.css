@@ -36,8 +36,8 @@
   & .spacing-card {
     margin-inline: calc(6 * var(--space));
     padding: calc(4 * var(--space));
-    border: 1px solid #718092;
-    border-radius: 0.5rem;
+    border: var(--edge) solid #718092;
+    border-radius: calc(2 * var(--radius-unit));
     background: white;
   }
   & .spacing-program {
@@ -52,8 +52,6 @@
     display: grid;
     grid-template-columns: auto 1fr;
     column-gap: calc(3 * var(--space));
-    font-size: 0.875rem;
-    line-height: calc(20 / 14);
   }
   & time {
     font-variant-numeric: tabular-nums;

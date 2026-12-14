@@ -12,14 +12,35 @@
     margin-block-start: 1rem;
   }
   & figcaption { margin-block-end: .375rem; font-size: .875rem; font-weight: 600; }
-  & .scheme-screen { padding: 1rem; border-radius: .5rem; color: var(--text); background: var(--page); }
-  & .scheme-date { margin: 0; font-size: .875rem; color: var(--secondary); }
-  & .scheme-panel { margin-block-start: .75rem; padding: 1rem; border-radius: .5rem; background: var(--surface); }
-  & .scheme-caption { font-size: .875rem; color: var(--caption); }
-  & .scheme-status { display: inline-block; margin-block: .5rem .75rem; padding: .125rem .5rem; border-radius: .25rem; font-size: .75rem; background: var(--warning); color: var(--on-status); }
-  & .scheme-panel summary { width: fit-content; padding: .5rem .75rem; border-radius: .5rem; font-size: .875rem; font-weight: 600; background: var(--action); color: var(--on-action); cursor: pointer; }
+  & .scheme-screen, & .scheme-panel {
+    padding: calc(4 * var(--space));
+    border-radius: calc(2 * var(--radius-unit));
+  }
+  & .scheme-screen { font-size: calc(4 * var(--t)); color: var(--text); background: var(--page); }
+  & .scheme-screen :is(h3, p, summary) { font-size: calc(3.5 * var(--t)); }
+  & .scheme-date { margin: 0; color: var(--secondary); }
+  & .scheme-panel { margin-block-start: calc(3 * var(--space)); background: var(--surface); }
+  & .scheme-caption { color: var(--caption); }
+  & .scheme-status {
+    display: inline-block;
+    margin-block: calc(2 * var(--space)) calc(3 * var(--space));
+    padding: calc(.5 * var(--space)) calc(2 * var(--space));
+    border-radius: var(--radius-unit);
+    font-size: calc(3 * var(--t));
+    background: var(--warning);
+    color: var(--on-status);
+  }
+  & .scheme-panel summary {
+    width: fit-content;
+    padding: calc(2 * var(--space)) calc(3 * var(--space));
+    border-radius: calc(2 * var(--radius-unit));
+    font-weight: 600;
+    background: var(--action);
+    color: var(--on-action);
+    cursor: pointer;
+  }
   & .scheme-panel summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-  & .scheme-panel details p { margin-block-start: .5rem; font-size: .875rem; }
+  & .scheme-panel details p { margin-block-start: calc(2 * var(--space)); }
   & .scheme-choices { max-inline-size: 72ch; margin: 0; }
   & .scheme-choices dt { margin-block-start: .75rem; font-weight: 600; }
   & .scheme-choices dd { margin: .125rem 0 0; }
@@ -28,9 +49,9 @@
   & .scheme-values { margin-block-start: 1rem; }
   & .scheme-values summary { width: fit-content; color: var(--accent); text-decoration: underline; cursor: pointer; }
   & .scheme-values table { margin-block-start: .5rem; border-collapse: collapse; width: 100%; font-size: .875rem; }
-  & .scheme-values :is(th, td) { padding: .375rem .25rem; border-block-end: 1px solid var(--divider); text-align: start; }
+  & .scheme-values :is(th, td) { padding: .375rem .25rem; border-block-end: var(--edge) solid var(--divider); text-align: start; }
   & .scheme-values tbody th { font-weight: 400; }
-  & .scheme-values i { display: inline-block; width: .75rem; height: .75rem; margin-inline-end: .375rem; border: 1px solid var(--outline); vertical-align: middle; }
+  & .scheme-values i { display: inline-block; width: .75rem; height: .75rem; margin-inline-end: .375rem; border: var(--edge) solid var(--outline); vertical-align: middle; }
   & .color-pairs {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
@@ -49,10 +70,10 @@
   }
   & :is(.sample-on-action, .sample-on-status) { font-weight: 600; }
   & .sample-link { text-decoration: underline; }
-  & :is(.sample-outline, .sample-focus) { inline-size: 3rem; block-size: 1.25rem; border: 1px solid currentColor; border-radius: .25rem; }
+  & :is(.sample-outline, .sample-focus) { inline-size: 3rem; block-size: 1.25rem; border: var(--edge) solid currentColor; border-radius: .25rem; }
   & .sample-focus { outline: 2px solid currentColor; outline-offset: 2px; }
-  & .sample-divider { inline-size: 70%; border-block-start: 1px solid currentColor; }
-  & .pair-caption { padding: .5rem .75rem .75rem; border-block-start: 1px solid var(--divider); }
+  & .sample-divider { inline-size: 70%; border-block-start: var(--edge) solid currentColor; }
+  & .pair-caption { padding: .5rem .75rem .75rem; border-block-start: var(--edge) solid var(--divider); }
   & .pair-values { display: grid; margin-block-start: .25rem; color: var(--caption); font-size: .75rem; line-height: 1rem; }
   & code { font: inherit; font-family: ui-monospace, monospace; }
   &:has([value="light"]:checked) .pair-dark,

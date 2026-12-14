@@ -26,7 +26,7 @@
   & .adjacent { gap: 0.75rem; }
   & .joined { flex-direction: column; }
   & .joined i { inline-size: min(80%, 10.75rem); block-size: 1.75rem; border-radius: 0.375rem 0.375rem 0 0; }
-  & .joined i + i { border-block-start: 1px solid #71829a; border-radius: 0 0 0.375rem 0.375rem; }
+  & .joined i + i { border-block-start: var(--edge) solid #71829a; border-radius: 0 0 0.375rem 0.375rem; }
   & .overlapping i:first-child { margin-block-end: 1.5rem; }
   & .overlapping i + i { margin: 1rem 0 0 -2rem; box-shadow: var(--panel-shadow); }
 
@@ -75,8 +75,6 @@
     color: var(--text);
     background-color: var(--page);
     border-radius: var(--radius);
-    font-size: calc(3.5 * var(--t));
-    line-height: calc(10 / 7);
     font-variant-numeric: tabular-nums;
   }
   & :is(table, aside) { background: var(--surface); border-radius: var(--radius); }
@@ -87,13 +85,13 @@
   & :is(th, td) { padding: var(--space) calc(4 * var(--space)); font-weight: 400; text-align: start; }
   & thead th { font-weight: 600; }
   & tr > :last-child { text-align: end; }
-  & tbody :is(th, td) { border-block-start: 1px solid var(--divider); }
+  & tbody :is(th, td) { border-block-start: var(--edge) solid var(--divider); }
   & aside {
     place-self: center;
     box-sizing: border-box;
     inline-size: min(18em, 80%);
     margin-block: calc(3 * var(--space));
-    border: 1px solid var(--divider);
+    border: var(--edge) solid var(--divider);
     box-shadow: var(--panel-shadow);
   }
   @container (width < 30em) {
