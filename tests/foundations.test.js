@@ -16,23 +16,25 @@ test('Правила и подписи к примерам не привязан
   }
 });
 
-test('Для каждого стиля кегль и высота строки зависят от T', () => {
+test('Примеры используют кегль, высоту строки и насыщенность каждого стиля', () => {
   for (const style of Object.values(type)) {
-    const { sizeT, lineT, weight } = style;
-    assert.ok(sizeT > 0 && lineT >= sizeT && weight > 0, style.name);
+    const { size, line, weight } = style;
+    assert.ok(size > 0 && line >= size && weight > 0, style.name);
     const css = textStyle(style);
-    assert.ok(css.includes(`${sizeT} * var(--t)`), style.name);
-    assert.ok(css.includes(`${lineT} / ${sizeT}`), style.name);
+    assert.ok(css.includes(`${size / 16}rem * var(--scale, 1) * var(--text-scale, 1)`), style.name);
+    assert.ok(css.includes(`${line} / ${size}`), style.name);
     assert.ok(css.includes(`font-weight: ${weight}`), style.name);
   }
 });
 
 test('Иконки у текста масштабируются вместе со строкой, самостоятельная зависит от U', () => {
-  for (const [icon, style] of [[icons.compact, type.caption], [icons.body, type.body]]) {
-    assert.ok(icon.units > 0 && icon.units <= style.lineT);
-    assert.equal(iconSize(icon), `calc(${icon.units} * var(--t))`);
+  const { compact, body, standalone } = icons;
+  for (const [icon, style] of [[compact, type.caption], [compact, type.data], [body, type.body]]) {
+    assert.ok(icon.size > 0 && icon.size <= style.line, style.name);
+    assert.equal(iconSize(icon), `calc(${icon.size / 16}rem * var(--scale, 1) * var(--text-scale, 1))`);
   }
-  assert.equal(iconSize(icons.standalone), `calc(${icons.standalone.units} * var(--u))`);
+  assert.ok(standalone.sizeU > 0);
+  assert.equal(iconSize(standalone), `calc(${standalone.sizeU} * var(--u))`);
 });
 
 test('Каждому общему уровню глубины соответствуют параметры тени для веба', () => {

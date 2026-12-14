@@ -1,9 +1,17 @@
-export function iconSize({ units, base }) {
-  return `calc(${units} * var(--${base.toLowerCase()}))`;
+export function textRem(size) {
+  return size / 16;
 }
 
-export function textStyle({ sizeT, lineT, weight }) {
-  return `font-size: calc(${sizeT} * var(--t));
-  line-height: calc(${lineT} / ${sizeT});
+function textSize(size) {
+  return `calc(${textRem(size)}rem * var(--scale, 1) * var(--text-scale, 1))`;
+}
+
+export function iconSize({ size, sizeU }) {
+  return sizeU === undefined ? textSize(size) : `calc(${sizeU} * var(--u))`;
+}
+
+export function textStyle({ size, line, weight }) {
+  return `font-size: ${textSize(size)};
+  line-height: calc(${line} / ${size});
   font-weight: ${weight};`;
 }

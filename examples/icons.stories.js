@@ -9,7 +9,7 @@ import html from './icons.html?raw';
 const steps = Object.values(scale).map(step => `<li>
   <div class="scale-sample" style="--size: ${iconSize(step)}">
     <svg aria-hidden="true" viewBox="0 0 24 24"><use href="#strict-clock"/></svg>
-    <strong>${step.units}${step.base}</strong>
+    <strong>${step.size ?? step.sizeU + 'U'}</strong>
   </div>
   <h3>${step.name}</h3>
   <p>${step.use}</p>

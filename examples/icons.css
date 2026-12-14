@@ -36,5 +36,5 @@
   }
   & .icon-slot { display: grid; place-items: center; block-size: 1lh; }
   & .icon-slot svg { inline-size: var(--inline-icon); block-size: var(--inline-icon); }
-  & .icon-alignment:has(:checked) .icon-line { --t: calc(1.5 * var(--u)); }
+  & .icon-alignment:has(:checked) .icon-line { --text-scale: 1.5; }
 }
