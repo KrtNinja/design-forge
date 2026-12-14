@@ -83,16 +83,16 @@ function schemeRow([role, label]) {
 function colorPage(markup, showSchemes) {
   const topic = showSchemes ? {
     ...topics.color,
-    description: 'Цветовая схема задаёт цвета всех ролей для одной темы. Начните с палитры продукта или возьмите за основу схему Strict.',
+    description: 'Цветовая схема задаёт цвета всех ролей для одной темы. Начните с палитры продукта или используйте схему из примера.',
   } : topics.color;
   const tabs = `<nav class="sections" aria-label="Цвет">
     <a target="_top" href="./?path=/story/${topic.id}"${showSchemes ? '' : ' aria-current="page"'}>Цветовые роли</a>
-    <a target="_top" href="./?path=/story/styles-цвет--schemes"${showSchemes ? ' aria-current="page"' : ''}>Цветовые схемы</a>
+    <a target="_top" href="./?path=/story/стили-цвет--schemes"${showSchemes ? ' aria-current="page"' : ''}>Цветовые схемы</a>
   </nav>`;
   return guide(markup.replace('<!-- header -->', header(topic) + tabs), themeStyles(themes, '.color-guide') + css);
 }
 
-export default { title: 'Styles/Цвет' };
+export default { title: 'Стили/Цвет' };
 
 const sameAction = themes.every(({ colors }) =>
   colors.action === firstTheme.colors.action && colors['on-action'] === firstTheme.colors['on-action']);

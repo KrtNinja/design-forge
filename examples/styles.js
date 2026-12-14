@@ -1,6 +1,6 @@
 export const topics = {
   color: {
-    title: 'Цвет', id: 'styles-цвет--color',
+    title: 'Цвет', id: 'стили-цвет--color',
     description: 'Подберите цвет текста, иконки или контура к фону. При смене темы сохраняйте назначение пары.',
     background: '#173e43',
     drawing: `<circle cx="140" cy="106" r="80" fill="#ffb553"/>
@@ -10,7 +10,7 @@ export const topics = {
       <path d="M290 44a80 80 0 0 1 0 124 80 80 0 0 1 0-124" fill="#96f3d9"/>`,
   },
   elevation: {
-    title: 'Тени и глубина', id: 'styles-тени-и-глубина--elevation',
+    title: 'Тени и глубина', id: 'стили-тени-и-глубина--elevation',
     description: 'Отделяйте соседние области фоном или линией. Тень помогает увидеть, какая поверхность находится выше.',
     background: '#d3e6ff',
     drawing: `<g transform="translate(240 145) scale(.93 .39) rotate(45)">
@@ -20,7 +20,7 @@ export const topics = {
     </g>`,
   },
   icons: {
-    title: 'Иконки', id: 'styles-иконки--icons',
+    title: 'Иконки', id: 'стили-иконки--icons',
     description: 'Выбирайте размер по роли иконки. Рядом с текстом выравнивайте её по первой строке.',
     background: '#ffcb83',
     drawing: `<g fill="none" stroke="#173e43" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
@@ -30,7 +30,7 @@ export const topics = {
     </g>`,
   },
   geometry: {
-    title: 'Скругления', id: 'styles-скругления--geometry',
+    title: 'Скругления', id: 'стили-скругления--geometry',
     description: 'Для внешнего контура начните с радиуса 2U. На стыке частей одной группы оставьте прямые углы.',
     background: '#b9f1d8',
     drawing: `<rect x="46" y="50" width="112" height="112" fill="#173e43"/>
@@ -38,7 +38,7 @@ export const topics = {
       <circle cx="378" cy="106" r="56" fill="#fff"/>`,
   },
   typography: {
-    title: 'Типографика', id: 'styles-типографика--screen',
+    title: 'Типографика', id: 'стили-типографика--screen',
     description: 'Выбирайте стиль по роли текста. Кегль, высота строки и насыщенность помогают отличить заголовок от данных и пояснений.',
     background: '#234b60',
     drawing: `<path d="M0 50h480M0 168h480" stroke="#83a6b0" stroke-dasharray="6 6"/>

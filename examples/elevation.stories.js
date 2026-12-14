@@ -31,7 +31,7 @@ const page = html.replace('<!-- themes -->', themePicker(themes))
   .replace('<!-- scale -->', scale.join('\n'))
   .replace('<!-- values -->', values.join('\n'));
 
-export default { title: 'Styles/Тени и глубина' };
+export default { title: 'Стили/Тени и глубина' };
 
 export const Elevation = {
   name: 'Тени и глубина',

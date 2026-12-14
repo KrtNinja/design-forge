@@ -2,11 +2,11 @@ import css from './overview.css?raw';
 import { guide, diagram, header } from './guide.js';
 import { topics } from './styles.js';
 
-export default { title: 'Styles/Обзор' };
+export default { title: 'Стили/Обзор' };
 
 const intro = header({
-  title: 'Styles',
-  description: 'Цвет, глубина, иконки, скругления и типографика задают внешний вид интерфейса Strict.',
+  title: 'Стили',
+  description: 'Цвет, глубина, иконки, скругления и типографика задают внешний вид интерфейса.',
   background: '#123d40',
   drawing: `<path fill="#10bf6a" d="M0 0h160v52a80 80 0 0 1-160 0Z"/>
     <path fill="#8ad2ff" d="M0 212a80 80 0 0 1 160 0Z"/>

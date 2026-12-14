@@ -18,7 +18,7 @@ const steps = scale.map(({ name, units, use }) => {
 
 const page = html.replace('<!-- steps -->', steps);
 
-export default { title: 'Styles/Скругления' };
+export default { title: 'Стили/Скругления' };
 
 export const Geometry = {
   name: 'Скругления',

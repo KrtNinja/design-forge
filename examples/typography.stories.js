@@ -17,7 +17,7 @@ const styles = Object.entries(scale).map(([role, { size, line, weight }]) =>
 const page = html.replace('<!-- header -->', header(topics.typography))
   .replace('<!-- scale -->', rows.join('\n'));
 
-export default { title: 'Styles/Типографика' };
+export default { title: 'Стили/Типографика' };
 
 export const Screen = {
   name: 'Типографика',

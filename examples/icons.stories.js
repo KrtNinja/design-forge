@@ -20,7 +20,7 @@ const steps = Object.values(scale).map(step => `<li>
 const page = html.replace('<!-- scale -->', steps)
   .replace('class="icon-line"', `class="icon-line" style="--inline-icon: ${iconSize(scale.body)}"`);
 
-export default { title: 'Styles/Иконки' };
+export default { title: 'Стили/Иконки' };
 
 export const Icons = {
   name: 'Иконки',
