@@ -3,7 +3,7 @@ import { textStyle } from './web.js';
 import { guide, header } from './guide.js';
 import { topics } from './styles.js';
 import levels from '../docs/elevation-scale.json';
-import web from '../docs/web.json';
+import web from './web.json';
 import palette from '../docs/color-pairs.json';
 import { colorThemes, themePicker, themeStyles } from './color-palette.js';
 import css from './elevation.css?raw';

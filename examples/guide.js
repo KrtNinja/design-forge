@@ -1,5 +1,5 @@
 import common from './guide.css?raw';
-import web from '../docs/web.json';
+import web from './web.json';
 import { exampleU } from './web.js';
 
 const units = `.guide {

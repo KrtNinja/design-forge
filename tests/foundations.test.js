@@ -3,7 +3,7 @@ import test from 'node:test';
 import type from '../docs/typography-scale.json' with { type: 'json' };
 import icons from '../docs/icon-scale.json' with { type: 'json' };
 import levels from '../docs/elevation-scale.json' with { type: 'json' };
-import web from '../docs/web.json' with { type: 'json' };
+import web from '../examples/web.json' with { type: 'json' };
 import { unitPx } from '../examples/web.js';
 
 test('Веб сохраняет дробные размеры при изменении корневого кегля', () => {

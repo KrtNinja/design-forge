@@ -1,6 +1,6 @@
 import { guide } from './guide.js';
 import { unitPx } from './web.js';
-import web from '../docs/web.json';
+import web from './web.json';
 import css from './unit.css?raw';
 import html from './unit.html?raw';
 

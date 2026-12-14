@@ -1,4 +1,4 @@
-import web from '../docs/web.json' with { type: 'json' };
+import web from './web.json' with { type: 'json' };
 
 export function unitPx(rootPx) {
   return rootPx * web.unitRem;

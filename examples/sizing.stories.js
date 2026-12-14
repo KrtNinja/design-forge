@@ -1,7 +1,7 @@
 import { guide } from './guide.js';
 import { exampleU, textStyle } from './web.js';
 import type from '../docs/typography-scale.json';
-import web from '../docs/web.json';
+import web from './web.json';
 import css from './sizing.css?raw';
 import html from './sizing.html?raw';
 
