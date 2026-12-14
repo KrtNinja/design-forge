@@ -109,7 +109,7 @@
     display: none;
   }
   & .depth-value { margin-block-start: 0.75rem; font-size: 0.875rem; }
-  & .depth-value code { display: none; color: var(--muted); font-size: inherit; }
+  & .depth-value > div { display: none; }
   & .depth-value + p { margin-block-start: .5rem; font-size: 0.875rem; color: var(--muted); }
   @media (forced-colors: active) {
     & :is(.depth-diagram i, .depth-sample, table) { outline: 1px solid CanvasText; }
