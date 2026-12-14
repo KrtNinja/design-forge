@@ -44,4 +44,18 @@ export const topics = {
     drawing: `<path d="M0 50h480M0 168h480" stroke="#83a6b0" stroke-dasharray="6 6"/>
       <text x="240" y="168" text-anchor="middle" fill="#c6f7df" font-size="164" font-weight="600">Аа<tspan fill="#ffcb83">Бб</tspan></text>`,
   },
+  spacing: {
+    title: 'Отступы', id: 'стили-отступы--spacing',
+    description: 'Располагайте элементы одной группы ближе друг к другу и оставляйте больше места между группами.',
+    background: '#dce5ff',
+    drawing: `<g fill="#234b60">
+      <rect x="44" y="46" width="72" height="88" rx="14"/>
+      <rect x="136" y="46" width="72" height="88" rx="14"/>
+    </g>
+    <g fill="#4493ea">
+      <rect x="272" y="46" width="72" height="88" rx="14"/>
+      <rect x="364" y="46" width="72" height="88" rx="14"/>
+    </g>
+    <path d="M116 150v18m0-9h20m0-9v18M208 150v18m0-9h64m0-9v18M344 150v18m0-9h20m0-9v18" stroke="#234b60" stroke-width="4"/>`,
+  },
 };

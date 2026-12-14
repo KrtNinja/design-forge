@@ -1,11 +1,9 @@
 <article class="guide spacing-guide" lang="ru">
-  <header><div>
-    <h1>Отступы</h1>
-    <p>Располагайте элементы одной группы ближе друг к другу и оставляйте больше места между группами.</p>
-  </div></header>
+  <!-- header -->
 
   <section aria-labelledby="spacing-parts">
     <h2 id="spacing-parts">Где измерять расстояние</h2>
+    <p>Измеряйте ширину и высоту элемента по внешнему краю рамки. В размер входят содержимое, внутренние отступы и рамка.</p>
     <fieldset class="spacing-inspector">
       <legend>Выберите расстояние на схеме</legend>
       <div class="spacing-options">
@@ -27,15 +25,16 @@
         </div>
       </div>
       <div class="spacing-readout">
-        <p data-part="padding"><strong>4U</strong><span>От рамки карточки до содержимого.</span></p>
+        <p data-part="padding"><strong>4U</strong><span>От внутреннего края рамки до содержимого карточки.</span></p>
         <p data-part="gap"><strong>2U</strong><span>Между соседними строками.</span></p>
-        <p data-part="margin"><strong>6U</strong><span>От края области до рамки карточки.</span></p>
+        <p data-part="margin"><strong>6U</strong><span>От края области до внешнего края рамки карточки.</span></p>
       </div>
     </fieldset>
   </section>
 
   <section aria-labelledby="spacing-scale">
     <h2 id="spacing-scale">Шкала</h2>
+    <p><strong>U</strong> — базовая единица для размеров, отступов и скруглений.</p>
     <p>Расстояние = шаг × U × коэффициент отступов.</p>
     <p>Для компактной области уменьшите промежутки внутри неё. Сохраните кегль, высоту строки и отступы соседних областей.</p>
     <table class="spacing-table scale">
