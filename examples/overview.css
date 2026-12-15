@@ -6,7 +6,7 @@
   margin: clamp(2rem, 5vw, 4rem) auto;
 
   & a { background: var(--plane); color: inherit; text-decoration: none; border-radius: 1rem; }
-  & a:is(:hover, :focus-visible) { background: #d6ede5; }
+  & a:is(:hover, :focus-visible) { background: color-mix(in srgb, var(--action) 18%, var(--paper)); }
   & .diagram { block-size: auto; }
   @media (min-width: 47rem) {
     & a:last-child:nth-child(odd) { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; align-content: center; }

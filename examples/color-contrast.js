@@ -1,9 +1,7 @@
-export const aaContrast = { text: 4.5, largeText: 3, nonText: 3 };
-
-export function formatContrast(ratio) {
+export function formatContrast(ratio, thresholds) {
   const rounded = Number(ratio.toFixed(2));
   // Округление не должно скрывать нехватку контраста у порога AA.
-  const below = Object.values(aaContrast).some(min => ratio < min && rounded === min);
+  const below = Object.values(thresholds).some(min => ratio < min && rounded === min);
   return (below ? 'менее ' : '') + rounded.toLocaleString('ru-RU') + ':1';
 }
 

@@ -1,10 +1,11 @@
 .geometry-guide {
+  --tint: color-mix(in srgb, var(--action) 28%, var(--paper));
   & .radius-scale {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
     gap: 1rem;
-    font-size: 0.875rem;
-    line-height: calc(20 / 14);
+    font-size: var(--data-size);
+    line-height: var(--data-line);
   }
   & .sample-stage {
     display: grid;
@@ -18,8 +19,8 @@
     inline-size: 5.5rem;
     max-inline-size: 100%;
     block-size: 2.75rem;
-    border: var(--edge) solid #486468;
-    background: #b9e8d8;
+    border: var(--edge) solid var(--sample-border);
+    background: var(--tint);
   }
   &:has([value="square"]:checked) .sample-stage span { inline-size: 2.75rem; }
   & .sample-size { margin-block: 0.125rem 0.375rem; color: var(--accent); font-variant-numeric: tabular-nums; }
@@ -30,10 +31,10 @@
   & .joined-parts i {
     inline-size: 3rem;
     block-size: 2rem;
-    border: var(--edge) solid #486468;
-    background: #b9e8d8;
+    border: var(--edge) solid var(--sample-border);
+    background: var(--tint);
   }
-  & .joined-parts i:first-child { border-radius: calc(2 * var(--radius-unit)) 0 0 calc(2 * var(--radius-unit)); }
-  & .joined-parts i:last-child { border-radius: 0 calc(2 * var(--radius-unit)) calc(2 * var(--radius-unit)) 0; border-inline-start: 0; background: white; }
+  & .joined-parts i:first-child { border-radius: var(--radius-medium) var(--radius-joint) var(--radius-joint) var(--radius-medium); }
+  & .joined-parts i:last-child { border-radius: var(--radius-joint) var(--radius-medium) var(--radius-medium) var(--radius-joint); border-inline-start: 0; background: var(--paper); }
   & figcaption { flex: 1 1 17rem; max-inline-size: 55ch; color: var(--muted); }
 }

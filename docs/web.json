@@ -1,0 +1,59 @@
+{
+  "font": "SB Sans Text",
+  "guide": {
+    "paper": "#FFFFFF",
+    "ink": "#132D30",
+    "muted": "#43565B",
+    "accent": "#006653",
+    "plane": "#EFF5F4",
+    "rule": "#CCD9D7",
+    "art-dark": "#173E43",
+    "art-night": "#123D40",
+    "art-gold": "#FFB553",
+    "art-sky": "#8AD2FF",
+    "shadow": "#000000",
+    "art-ice": "#D3E6FF",
+    "art-blue": "#4493EA",
+    "art-sand": "#FFCB83",
+    "art-cream": "#FFF6DA",
+    "art-sea": "#234B60",
+    "art-baseline": "#83A6B0",
+    "art-grid": "#DCE5FF",
+    "measure-line": "#B6C8FE",
+    "measure-fill": "#E9EDFC",
+    "measure-text": "#233979",
+    "measure-area": "#F1F3F7",
+    "measure-border": "#8897AB",
+    "measure-bar": "#6B81C8",
+    "sample-border": "#486468",
+    "icon-ink": "#23395F",
+    "icon-outline": "#71829A",
+    "icon-stroke": "#607BA4",
+    "icon-line": "#D8E3F2"
+  },
+  "unitRem": 0.25,
+  "borderPx": 1,
+  "shadows": {
+    "0": [],
+    "1": [
+      {"offsetY": 1, "blur": 2, "spread": 0, "opacity": 30},
+      {"offsetY": 1, "blur": 3, "spread": 1, "opacity": 15}
+    ],
+    "2": [
+      {"offsetY": 1, "blur": 2, "spread": 0, "opacity": 30},
+      {"offsetY": 2, "blur": 6, "spread": 2, "opacity": 15}
+    ],
+    "3": [
+      {"offsetY": 1, "blur": 3, "spread": 0, "opacity": 30},
+      {"offsetY": 4, "blur": 8, "spread": 3, "opacity": 15}
+    ],
+    "4": [
+      {"offsetY": 2, "blur": 3, "spread": 0, "opacity": 30},
+      {"offsetY": 6, "blur": 10, "spread": 4, "opacity": 15}
+    ],
+    "5": [
+      {"offsetY": 4, "blur": 4, "spread": 0, "opacity": 30},
+      {"offsetY": 8, "blur": 12, "spread": 6, "opacity": 15}
+    ]
+  }
+}

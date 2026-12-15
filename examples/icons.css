@@ -6,33 +6,33 @@
     gap: 1rem;
     margin-block: 0.75rem;
   }
-  & .icon-scale li { border-block-start: 1px solid var(--rule); font-size: 0.875rem; }
+  & .icon-scale li { border-block-start: 1px solid var(--rule); font-size: var(--data-size); }
   & .scale-sample { display: flex; align-items: center; gap: 0.75rem; min-block-size: 3.25rem; }
   & .scale-sample svg { display: block; inline-size: var(--size); block-size: var(--size); }
-  & .scale-sample strong { color: var(--accent); font-weight: 600; font-variant-numeric: tabular-nums; }
+  & .scale-sample strong { color: var(--accent); font-weight: var(--emphasis); font-variant-numeric: tabular-nums; }
   & .icon-scale p, & .note, & figcaption { color: var(--muted); }
-  & .note { font-size: .875rem; }
+  & .note { font-size: var(--data-size); }
   & .icon-diagrams, & .icon-line-stage { background: var(--plane); max-inline-size: 38rem; }
   & .icon-diagrams { display: flex; flex-wrap: wrap; gap: 2rem; padding: 1.25rem; }
   & .icon-grid {
     position: relative;
     inline-size: 6rem;
     aspect-ratio: 1;
-    color: #23395f;
-    background: white;
-    outline: 1px solid #71829a;
+    color: var(--icon-ink);
+    background: var(--paper);
+    outline: 1px solid var(--icon-outline);
   }
   & .icon-grid svg { display: block; inline-size: 100%; block-size: 100%; }
-  & .icon-grid::after { content: ""; position: absolute; inset: calc(100% / 12); border: 1px dashed #607ba4; }
+  & .icon-grid::after { content: ""; position: absolute; inset: calc(100% / 12); border: 1px dashed var(--icon-stroke); }
   & .icon-grid:nth-child(2)::after { inset-block: calc(100% / 6); }
   & .icon-line-stage { padding: 1rem; }
   & .icon-line {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
     align-items: start;
-    gap: calc(2 * var(--space));
+    gap: var(--space-related);
     max-inline-size: 19rem;
-    background: linear-gradient(to bottom, #d8e3f2 1lh, transparent 1lh);
+    background: linear-gradient(to bottom, var(--icon-line) 1lh, transparent 1lh);
   }
   & .icon-slot { display: grid; place-items: center; block-size: 1lh; }
   & .icon-slot svg { inline-size: var(--inline-icon); block-size: var(--inline-icon); }

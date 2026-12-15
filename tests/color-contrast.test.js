@@ -1,8 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import palette from '../docs/color-pairs.json' with { type: 'json' };
-import { aaContrast, contrast, formatContrast, isOpaqueHex } from '../examples/color-contrast.js';
+import { contrast, formatContrast as format, isOpaqueHex } from '../examples/color-contrast.js';
 import { actionInks, colorThemes } from '../examples/color-palette.js';
+
+const aaContrast = palette.contrast;
+const formatContrast = ratio => format(ratio, aaContrast);
 
 test('WCAG 2.2 AA — пороги контраста текста и значимых деталей', () => {
   assert.deepEqual(aaContrast, { text: 4.5, largeText: 3, nonText: 3 });
@@ -27,12 +30,19 @@ test('Оба цвета для расчёта контраста должны и
   }
 });
 
-test('У каждой роли палитры задан непрозрачный цвет #RRGGBB', () => {
-  for (const [group, roles] of Object.entries({ common: palette.common, ...palette.themes })) {
-    for (const [role, value] of Object.entries(roles)) {
-      assert.ok(isOpaqueHex(value), `${group}.${role}: ожидается #RRGGBB, получено ${value}`);
-    }
+test('Все роли ссылаются на именованные цвета палитры', () => {
+  for (const [key, value] of Object.entries(palette.palette)) {
+    assert.ok(isOpaqueHex(value), `${key} — ожидается #RRGGBB, получено ${value}`);
   }
+  for (const roles of [palette.common, ...Object.values(palette.themes)]) {
+    for (const key of Object.values(roles)) assert.ok(Object.hasOwn(palette.palette, key), key);
+  }
+  for (const { role } of Object.values(palette.groups).flat()) assert.ok(palette.roleNames[role], role);
+});
+
+test('Для отсутствующего цвета названы роль и тема', () => {
+  const scheme = { ...palette, common: { ...palette.common, action: 'missing' } };
+  assert.throws(() => colorThemes(scheme), /light.action.*missing/);
 });
 
 test('Палитра с одной темой содержит только эту тему', () => {
@@ -43,10 +53,13 @@ test('Палитра с одной темой содержит только эт
 });
 
 test('Цвета действия из темы имеют приоритет над общими', () => {
-  const common = { action: '#10BF6A', 'on-action': '#131618' };
-  const light = { action: '#1E405A', 'on-action': '#FFFFFF' };
-  const themes = colorThemes({ common, themes: { light, dark: {} } });
-  assert.deepEqual(themes.map(theme => theme.colors), [light, common]);
+  const colors = { a: '#00AA00', b: '#FFFFFF', c: '#000000' };
+  const common = { action: 'a', 'on-action': 'c' };
+  const themes = colorThemes({ palette: colors, common, themes: { light: { action: 'b' }, dark: {} } });
+  assert.deepEqual(themes.map(theme => theme.colors), [
+    { action: colors.b, 'on-action': colors.c },
+    { action: colors.a, 'on-action': colors.c },
+  ]);
 });
 
 test('К светлой и тёмной надписям пример подбирает разные варианты для сравнения', () => {
@@ -55,14 +68,13 @@ test('К светлой и тёмной надписям пример подби
   assert.deepEqual(actionInks({ ...neutrals, 'on-action': '#131618' }), ['#FFFFFF', '#131618']);
 });
 
-for (const [name, theme] of Object.entries(palette.themes)) {
+for (const { name, colors } of colorThemes(palette)) {
   test(`В таблице схем есть значение каждой роли для темы ${name}`, () => {
-    const roles = Object.keys({ ...palette.common, ...theme }).sort();
+    const roles = Object.keys(colors).sort();
     assert.deepEqual(Object.keys(palette.roleNames).sort(), roles);
   });
 
   test(`Контраст цветовых пар в теме ${name}`, () => {
-    const colors = { ...palette.common, ...theme };
     function check(foreground, background) {
       const ratio = contrast(colors[foreground], colors[background]);
       const minimum = ['outline', 'focus'].includes(foreground) ? aaContrast.nonText : aaContrast.text;

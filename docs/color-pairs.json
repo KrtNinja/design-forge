@@ -1,19 +1,40 @@
 {
+  "palette": {
+    "white": "#FFFFFF",
+    "snow": "#F2F3F6",
+    "cloud": "#F2F2F2",
+    "mist": "#EBEBEB",
+    "silver": "#BFC5CA",
+    "steel": "#A0A8B0",
+    "gray": "#737373",
+    "graphite": "#4D4D4D",
+    "slate": "#3A424A",
+    "coal": "#262C31",
+    "ink": "#262626",
+    "night": "#131618",
+    "navy": "#1E405A",
+    "sky": "#1A9CFF",
+    "blue": "#0091FF",
+    "green": "#10BF6A",
+    "orange": "#FF9A32",
+    "red": "#FF5743"
+  },
+  "contrast": { "text": 4.5, "largeText": 3, "nonText": 3 },
   "themes": {
     "light": {
-      "page": "#F2F3F6", "surface": "#FFFFFF", "text": "#262626",
-      "secondary": "#4D4D4D", "caption": "#737373", "link": "#1E405A",
-      "outline": "#737373", "focus": "#737373", "divider": "#EBEBEB"
+      "page": "snow", "surface": "white", "text": "ink",
+      "secondary": "graphite", "caption": "gray", "link": "navy",
+      "outline": "gray", "focus": "gray", "divider": "mist"
     },
     "dark": {
-      "page": "#131618", "surface": "#262C31", "text": "#F2F2F2",
-      "secondary": "#BFC5CA", "caption": "#A0A8B0", "link": "#1A9CFF",
-      "outline": "#BFC5CA", "focus": "#10BF6A", "divider": "#3A424A"
+      "page": "night", "surface": "coal", "text": "cloud",
+      "secondary": "silver", "caption": "steel", "link": "sky",
+      "outline": "silver", "focus": "green", "divider": "slate"
     }
   },
   "common": {
-    "action": "#10BF6A", "on-action": "#131618", "on-status": "#131618",
-    "success": "#10BF6A", "warning": "#FF9A32", "error": "#FF5743", "info": "#0091FF"
+    "action": "green", "on-action": "night", "on-status": "night",
+    "success": "green", "warning": "orange", "error": "red", "info": "blue"
   },
   "roleNames": {
     "page": "Фон страницы",
@@ -35,25 +56,25 @@
   },
   "groups": {
     "accents": [
-      { "label": "Основное действие", "sample": "Сохранить", "foreground": "on-action", "background": "action" },
-      { "label": "Ссылка", "sample": "Условия выдачи", "foreground": "link", "background": "surface" }
+      { "role": "action", "sample": "Сохранить", "foreground": "on-action", "background": "action" },
+      { "role": "link", "sample": "Условия выдачи", "foreground": "link", "background": "surface" }
     ],
     "surfaces": [
-      { "label": "Фон страницы", "sample": "Расписание", "foreground": "text", "background": "page" },
-      { "label": "Фон панели", "sample": "Ближайшие занятия", "foreground": "text", "background": "surface" },
-      { "label": "Пояснение на странице", "sample": "Время местное", "foreground": "secondary", "background": "page" },
-      { "label": "Подпись на панели", "sample": "Начало в 10:00", "foreground": "caption", "background": "surface" }
+      { "role": "page", "sample": "Расписание", "foreground": "text", "background": "page" },
+      { "role": "surface", "sample": "Ближайшие занятия", "foreground": "text", "background": "surface" },
+      { "role": "secondary", "sample": "Время местное", "foreground": "secondary", "background": "page" },
+      { "role": "caption", "sample": "Начало в 10:00", "foreground": "caption", "background": "surface" }
     ],
     "outlines": [
-      { "label": "Граница поля", "foreground": "outline", "background": "surface" },
-      { "label": "Контур фокуса", "foreground": "focus", "background": "surface" },
-      { "label": "Разделитель строк", "foreground": "divider", "background": "surface" }
+      { "role": "outline", "foreground": "outline", "background": "surface" },
+      { "role": "focus", "foreground": "focus", "background": "surface" },
+      { "role": "divider", "foreground": "divider", "background": "surface" }
     ],
     "states": [
-      { "label": "Успех", "sample": "Сохранено", "foreground": "on-status", "background": "success" },
-      { "label": "Предупреждение", "sample": "Срок завтра", "foreground": "on-status", "background": "warning" },
-      { "label": "Ошибка", "sample": "Сбой отправки", "foreground": "on-status", "background": "error" },
-      { "label": "Информация", "sample": "В очереди", "foreground": "on-status", "background": "info" }
+      { "role": "success", "sample": "Сохранено", "foreground": "on-status", "background": "success" },
+      { "role": "warning", "sample": "Срок завтра", "foreground": "on-status", "background": "warning" },
+      { "role": "error", "sample": "Сбой отправки", "foreground": "on-status", "background": "error" },
+      { "role": "info", "sample": "В очереди", "foreground": "on-status", "background": "info" }
     ]
   }
 }

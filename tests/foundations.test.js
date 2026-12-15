@@ -4,7 +4,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import type from '../docs/typography-scale.json' with { type: 'json' };
 import icons from '../docs/icon-scale.json' with { type: 'json' };
 import levels from '../docs/elevation-scale.json' with { type: 'json' };
-import web from '../examples/web.json' with { type: 'json' };
+import web from '../docs/web.json' with { type: 'json' };
 import { iconSize, textStyle } from '../examples/web.js';
 
 test('Правила и подписи к примерам не привязаны к единицам CSS', () => {

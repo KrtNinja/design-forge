@@ -1,7 +1,7 @@
 .color-guide {
   & .sections { display: flex; flex-wrap: wrap; gap: .25rem; margin-block-start: .5rem; background: var(--plane); border-radius: 1rem; padding: .25rem; }
-  & .sections a { flex: 1 1 9rem; padding: .75rem .5rem; text-align: center; color: inherit; border-radius: .875rem; text-decoration: none; font-weight: 600; }
-  & .sections a:is([aria-current], :hover, :focus-visible) { background: #cdeddf; color: #093931; }
+  & .sections a { flex: 1 1 9rem; padding: .75rem .5rem; text-align: center; color: inherit; border-radius: .875rem; text-decoration: none; font-weight: var(--emphasis); }
+  & .sections a:is([aria-current], :hover, :focus-visible) { background: color-mix(in srgb, var(--action) 20%, var(--paper)); color: var(--ink); }
 
   & > .scheme-picker { margin: 1.5rem auto 0; max-inline-size: 55rem; }
   & .color-pairs li, & .scheme-values table { background: var(--surface); color: var(--text); }
@@ -11,36 +11,33 @@
     gap: 1rem;
     margin-block-start: 1rem;
   }
-  & figcaption { margin-block-end: .375rem; font-size: .875rem; font-weight: 600; }
+  & figcaption { margin-block-end: .375rem; font-size: var(--data-size); font-weight: var(--emphasis); }
   & .scheme-screen, & .scheme-panel {
-    padding: calc(4 * var(--space));
-    border-radius: calc(2 * var(--radius-unit));
+    padding: var(--space-card);
+    border-radius: var(--radius-medium);
   }
   & .scheme-screen { color: var(--text); background: var(--page); }
   & .scheme-date { margin: 0; color: var(--secondary); }
-  & .scheme-panel { margin-block-start: calc(3 * var(--space)); background: var(--surface); }
+  & .scheme-panel { margin-block-start: var(--space-item); background: var(--surface); }
   & .scheme-caption { color: var(--caption); }
   & .scheme-status {
     display: inline-block;
-    margin-block: calc(2 * var(--space)) calc(3 * var(--space));
-    padding: calc(.5 * var(--space)) calc(2 * var(--space));
-    border-radius: var(--radius-unit);
+    margin-block: var(--space-related) var(--space-item);
+    padding: var(--space-tag) var(--space-related);
+    border-radius: var(--radius-small);
     background: var(--warning);
     color: var(--on-status);
   }
   & .scheme-panel summary {
     width: fit-content;
-    padding: calc(2 * var(--space)) calc(3 * var(--space));
-    border-radius: calc(2 * var(--radius-unit));
+    padding: var(--space-related) var(--space-item);
+    border-radius: var(--radius-medium);
     background: var(--action);
     color: var(--on-action);
     cursor: pointer;
   }
   & .scheme-panel summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-  & .scheme-panel details p { margin-block-start: calc(2 * var(--space)); }
-  & .scheme-choices { max-inline-size: 72ch; margin: 0; }
-  & .scheme-choices dt { margin-block-start: .75rem; font-weight: 600; }
-  & .scheme-choices dd { margin: .125rem 0 0; }
+  & .scheme-panel details p { margin-block-start: var(--space-related); }
   & .scheme-samples { max-inline-size: 40rem; }
   & .scheme-samples + p { margin-block-start: .75rem; }
   & .scheme-values { margin-block-start: 1rem; }

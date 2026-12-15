@@ -1,37 +1,33 @@
 html:has(.guide) {
   color-scheme: only light;
-  background-color: #fff;
+  background-color: Canvas;
 }
 
 .guide {
   --space: calc(var(--u) * var(--spacing-scale, 1));
   --radius-unit: calc(var(--u) * var(--radius-scale, 1));
-  --ink: #132d30;
-  --muted: #43565b;
-  --accent: #006653;
-  --plane: #eff5f4;
-  --rule: #ccd9d7;
   max-inline-size: 70rem;
   margin-inline: auto;
   padding: clamp(.75rem, 2vw, 2rem);
-  font: 400 1rem/1.5 "SB Sans Text", system-ui, sans-serif;
+  font-family: var(--font);
   color: var(--ink);
-  background-color: #fff;
+  background-color: var(--paper);
   overflow-wrap: anywhere;
 
   & :where(h1, h2, h3, ul, p, fieldset, legend, figure) { margin: 0; padding: 0; }
-  & :where(h1, h2, h3, strong, legend, caption, th) { font-weight: 600; }
+  & :where(h1, h2, h3, strong, legend, caption, th) { font-weight: var(--emphasis); }
   & h2 { font-size: 1.375rem; line-height: 1.3; letter-spacing: -.02em; }
-  & h3 { font-size: .875rem; line-height: calc(20 / 14); }
   & > section { margin: 2rem auto 0; max-inline-size: 55rem; }
   & > section > p { max-inline-size: 72ch; margin-block-start: .5rem; }
   & figure { margin-block-start: .75rem; }
-  & figcaption { margin-block-start: .5rem; font-size: .875rem; color: var(--muted); }
+  & figcaption { margin-block-start: .5rem; font-size: var(--data-size); color: var(--muted); }
+  & section > table { width: 100%; border-collapse: collapse; }
+  & section > table :is(th, td) { text-align: start; padding: .5rem; border-block-end: 1px solid var(--rule); }
   & ul { list-style: none; }
   & a { color: var(--accent); text-underline-offset: .15em; }
   & fieldset { min-inline-size: 0; border: 0; margin-block: .75rem; }
   & .scheme-picker { color-scheme: only light; }
-  & legend { font-size: .875rem; }
+  & legend { font-size: var(--data-size); }
   & label { display: inline-flex; gap: .5rem; align-items: center; min-block-size: 2.5rem; cursor: pointer; }
   & fieldset > label { margin-inline-end: 1rem; }
   & input { margin: 0; accent-color: var(--accent); }
@@ -54,7 +50,7 @@ html:has(.guide) {
   & header p { max-inline-size: 49ch; font-size: 1.125rem; line-height: 1.45; }
   & .diagram { display: block; inline-size: 100%; block-size: 100%; min-block-size: 9rem; border-radius: 1rem; }
 
-  & .scale { hyphens: auto; inline-size: 100%; border-spacing: 0; text-align: start; font-size: .875rem; line-height: calc(20 / 14); margin-block-start: 1rem; }
+  & .scale { hyphens: auto; inline-size: 100%; border-spacing: 0; text-align: start; margin-block-start: 1rem; }
   & .scale :is(th, td) { padding: .625rem .5rem; text-align: start; border-block-end: 1px solid var(--rule); }
   & .scale thead { background: var(--plane); }
   & .scale caption { text-align: start; padding-block-end: .5rem; }
