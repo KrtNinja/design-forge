@@ -108,6 +108,28 @@ test('Каждая страница читает опубликованные д
     assert.equal(color.includes(`<dt><code>${role}</code></dt>`), !Object.hasOwn(active, role), role);
   }
 
+  // Для новой текстовой пары достаточно добавить значения и правило в опубликованные JSON.
+  change('colors/colors.json', ({ palette }) => {
+    for (const theme of Object.values(palette.themes)) {
+      theme['primary-container'] = theme['surface-container'];
+      theme['on-primary-container'] = theme['on-surface'];
+    }
+  });
+  change('colors/colors.rules.json', ({ pairs }) => {
+    pairs['primary-container'] = {
+      foreground: 'on-primary-container', backgrounds: ['primary-container'], contrast: 'text',
+    };
+    pairs.warning.contrast = 'largeText';
+  });
+  const extended = await render(stories.Color);
+  assert.match(extended, /<span class="sample-on-primary-container">[^<\s][^<]*<\/span>/);
+  assert.ok(extended.includes('Текст <code>on-primary-container</code>'));
+  assert.ok(extended.includes('class="sample-on-warning sample-large"'));
+  assert.ok(extended.includes('Линия <code>outline</code>'));
+  assert.ok(extended.includes('Линия <code>outline-variant</code>'));
+  assert.doesNotMatch(extended, /<dt><code>(on-)?primary-container<\/code>/);
+  changes.clear();
+
   // Заголовки, текст, ссылки и порядок разделов задаёт Markdown.
   const index = './docs/colors/color.md';
   changes.set(index, readFileSync(index, 'utf8')

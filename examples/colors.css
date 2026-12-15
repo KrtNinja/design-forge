@@ -53,7 +53,7 @@
   & .scheme-samples { max-inline-size: 40rem; }
   & .scheme-samples + p { margin-block-start: .75rem; }
   & .scheme-values { margin-block-start: 1rem; }
-  & .scheme-values caption { padding: .5rem .25rem; text-align: start; }
+  & .scheme-values caption { padding: .5rem .25rem; text-align: start; color: var(--guide-text); }
   & .scheme-values table { margin-block-start: .5rem; border-collapse: collapse; width: 100%; }
   & .scheme-values :is(th, td) { padding: .375rem .25rem; border-block-end: var(--edge) solid var(--outline-variant); text-align: start; }
   & .scheme-values tbody th { font-weight: inherit; }
@@ -76,7 +76,7 @@
   & .sample-link { text-decoration: underline; }
   & :is(.sample-outline, .sample-focus) { inline-size: 3rem; block-size: 1.25rem; border: var(--edge) solid currentColor; border-radius: .25rem; }
   & .sample-focus { outline: 2px solid currentColor; outline-offset: 2px; }
-  & .sample-outline-variant { inline-size: 70%; border-block-start: var(--edge) solid currentColor; }
+  & .color-swatch > :empty:not(.sample-outline, .sample-focus) { inline-size: 70%; border-block-start: var(--edge) solid currentColor; }
   & .pair-caption { padding: .5rem .75rem .75rem; border-block-start: var(--edge) solid var(--outline-variant); }
   & .pair-values { display: grid; gap: .125rem; margin-block-start: .25rem; color: var(--caption); }
   & .pair-values > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 .5rem; }
@@ -90,6 +90,7 @@
   --match-fill: var(--primary);
   --match-text: var(--on-primary);
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-item);
   margin-block: var(--space-card) var(--space-group);
   padding: var(--space-card);
@@ -102,20 +103,20 @@
     gap: var(--space-item);
   }
   & .match-field label { min-block-size: 0; font-weight: var(--emphasis); cursor: text; }
-  & .match-field > div { display: flex; gap: var(--space-related); margin-block-start: var(--space-note); }
+  & .match-field > div { display: flex; flex-wrap: wrap; gap: var(--space-related); margin-block-start: var(--space-note); }
   & input {
     box-sizing: border-box;
     min-inline-size: 0;
     block-size: calc(11 * var(--u));
-    border: var(--edge) solid var(--outline);
+    border: var(--edge) solid var(--sample-border);
     border-radius: var(--radius-medium);
     color: var(--guide-text);
     background: var(--guide-background);
   }
   & input[type="color"] { inline-size: calc(14 * var(--u)); cursor: pointer; padding: var(--space-note); }
-  & input[type="text"] { flex: 1; padding-inline: var(--space-item); font: inherit; font-family: ui-monospace, monospace; }
+  & input[type="text"] { flex: 1 1 11ch; padding-inline: var(--space-item); font: inherit; font-family: ui-monospace, monospace; }
   & input:focus-visible { outline: calc(2 * var(--edge)) solid var(--accent); outline-offset: var(--edge); }
-  & input[aria-invalid="true"] { border: calc(2 * var(--edge)) solid var(--error); }
+  & input[aria-invalid="true"] { box-shadow: inset 0 0 0 calc(2 * var(--edge)) var(--error); }
   & .match-preview { overflow: hidden; border-radius: var(--radius-medium); background: var(--guide-background); }
   & .match-caption {
     display: flex;

@@ -21,22 +21,23 @@ const samples = {
 };
 
 function pairCard({ themes, scheme }, role) {
-  const sample = samples[role];
-  const { foreground, backgrounds: [background] } = scheme.pairs[role];
+  const { foreground, backgrounds: [background], contrast: kind } = scheme.pairs[role];
+  const isText = kind === 'text' || kind === 'largeText';
+  const sample = isText ? samples[role] ?? 'Начало занятия' : '';
   const values = themes.map(({ name, colors }) => {
     const contentColor = colors[foreground];
     const fill = colors[background];
     const ratio = contrast(contentColor, fill);
     return `<div class="pair-values pair-${name}">
       <div><span>Фон <code>${background}</code></span> <code>${fill}</code></div>
-      <div><span>${sample ? 'Текст' : 'Линия'} <code>${foreground}</code></span> <code>${contentColor}</code></div>
+      <div><span>${isText ? 'Текст' : 'Линия'} <code>${foreground}</code></span> <code>${contentColor}</code></div>
       <div>Контраст <span>${formatContrast(ratio, scheme.contrast)}</span></div>
     </div>`;
   }).join('\n');
 
   return `<li>
     <div class="color-swatch" style="background: var(--${background}); color: var(--${foreground})">
-      <span class="sample-${foreground}">${sample ?? ''}</span>
+      <span class="sample-${foreground}${kind === 'largeText' ? ' sample-large' : ''}">${sample}</span>
     </div>
     <div class="pair-caption"><h3>${scheme.roleNames[role]}</h3>${values}</div>
   </li>`;
@@ -162,6 +163,7 @@ function renderPage(file, docs) {
 .color-guide .scheme-panel strong { ${textStyle(type.section)} }
 .color-guide :is(.scheme-screen p, .color-swatch, .scheme-values table, .scheme-samples, strict-color-match) { ${textStyle(type.data)} }
 .color-guide :is(.scheme-screen h3, .scheme-panel summary, .pair-caption h3, .sample-on-primary, .sample-on-error, .sample-on-success, .sample-on-warning, .sample-on-info) { ${textStyle(type.group)} }
+.color-guide .color-swatch .sample-large { ${textStyle(type.number)} }
 .color-guide :is(.scheme-status, .pair-values) { ${textStyle(type.caption)} }`;
 
   return {
