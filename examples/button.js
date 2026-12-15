@@ -2,7 +2,7 @@ import spec from '../docs/button.json' with { type: 'json' };
 
 export const looks = spec.looks;
 export const states = {
-  rest: 'Обычное', hover: 'Наведение', focus: 'Фокус', pressed: 'Нажатие', disabled: 'Недоступна',
+  rest: 'Доступна', disabled: 'Недоступна', hover: 'Наведение', focus: 'В фокусе', pressed: 'Нажата',
 };
 
 // Наложение цвета с заданной долей в sRGB.

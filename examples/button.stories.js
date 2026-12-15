@@ -20,11 +20,11 @@ const label = typography[spec.label];
 const icon = icons[spec.icon];
 const height = label.line / (web.unitRem * 16) + 2 * spec.paddingBlock;
 const unit = value => value.toLocaleString('ru-RU') + 'U';
-const modes = { action: 'Обычная кнопка', off: 'Переключатель выключен', on: 'Переключатель включён' };
+const entries = Object.entries(looks);
 
 const intro = header({
   title: 'Кнопка',
-  description: 'Кнопка запускает действие или меняет выбор. Для перехода на другую страницу используйте ссылку.',
+  description: 'Обычная кнопка запускает действие. Кнопка-переключатель сохраняет выбор до повторного нажатия.',
   background: '#173e43',
   drawing: `<g transform="translate(30 0)"><rect x="96" y="66" width="256" height="80" rx="${spec.radius * 8}" fill="${themes[0].colors.action}"/>
     <g fill="${themes[0].colors['on-action']}">
@@ -69,9 +69,9 @@ function symbol(name) {
 const action = `<span class="sign">${symbol('calendar')}</span><span>Показать даты</span>`;
 const choice = `<span class="sign">${symbol('star')}</span><span>Избранное</span>`;
 
-const trials = Object.entries(looks).map(([look, { name, use, off }]) => `
+const trials = entries.map(([look, { name, off }]) => `
   <div class="trial" role="group" aria-labelledby="look-${look}">
-    <div><h3 id="look-${look}">${name}</h3><p>${use}</p></div>
+    <h3 id="look-${look}">${name}</h3>
     <button type="button" class="example ${look}" popovertarget="dates">${action}</button>
     ${off ? `<strict-toggle><button type="button" class="example ${look}" aria-pressed="false">${choice}</button></strict-toggle>`
       : '<span>Без переключателя</span>'}
@@ -97,50 +97,81 @@ const styles = `.button-guide {
   --icon: ${iconSize(icon)};
 }`;
 
-const options = [];
 const rules = [];
 const selectors = { action: ':not([aria-pressed])', off: '[aria-pressed="false"]', on: '[aria-pressed="true"]' };
-for (const [look, variant] of Object.entries(looks)) {
-  for (const [mode, title] of Object.entries(modes)) {
+for (const [look, variant] of entries) {
+  for (const [mode, selector] of Object.entries(selectors)) {
     if (!variant[mode]) continue;
     const [fill, ink] = variant[mode];
-    const selector = { action: ':not([aria-pressed])', off: '[aria-pressed="false"]', on: '[aria-pressed="true"]' }[mode];
-    rules.push(`.button-trials .${look}${selectors[mode]} { --fill: ${fill ? `var(--${fill})` : 'transparent'}; --ink-color: var(--${ink}); }`);
-    options.push(`<option value="${look}-${mode}">${variant.name} · ${title.toLowerCase()}</option>`);
+    rules.push(`.button-trials .${look}${selector} { --fill: ${fill ? `var(--${fill})` : 'transparent'}; --ink-color: var(--${ink}); }`);
   }
 }
 
-function stateRows(colors, look, mode) {
-  function swatch(hex) {
-    return hex ? `<span class="hex"><i style="background:${hex}"></i>${hex}</span>` : 'Нет';
-  }
-  return Object.entries(states).map(([state, name]) => {
-    const { foreground, background, border, level } = appearance(colors, look, mode, state);
-    const sample = mode === 'action' ? action : choice;
-    const contours = [border && swatch(border), state === 'focus' && `Фокус ${swatch(colors.focus)}`].filter(Boolean);
-    return `<tr>
-      <th scope="row">${name}</th>
-      <td><span class="example ${look} ${state} ${mode}" aria-hidden="true"
-        style="--fill:${background ?? 'transparent'}; --ink-color:${foreground}">${sample}</span></td>
-      <td data-label="Заливка">${swatch(background)}</td><td data-label="Текст и иконка">${swatch(foreground)}</td>
-      <td data-label="Контуры">${contours.join('<br>') || 'Нет'}</td><td data-label="Глубина">${level ? '+' + level : 0}</td>
-    </tr>`;
-  }).join('\n');
+const links = entries.map(([look, { name }]) => `<a target="_self" href="#states-${look}">${name}</a>`);
+const columns = Object.entries(states);
+const positions = { off: ['A', 'Не выбрана'], on: ['B', 'Выбрана'] };
+
+function sample(colors, look, mode, state, name) {
+  const { foreground, background, border, level } = appearance(colors, look, mode, state);
+  const values = [
+    ['Фон', background ?? 'Нет'], ['Текст', foreground],
+    [mode === 'on' ? 'Выбор' : 'Рамка', border],
+    ['Фокус', state === 'focus' && colors.focus], ['Глубина', level ? '+' + level : '0'],
+  ].filter(([, value]) => value).map(([key, value]) =>
+    `<div><dt>${key}</dt><dd>${value}</dd></div>`).join('');
+  return `<td>
+    <span class="example ${look} ${state} ${mode}"
+      style="--fill:${background ?? 'transparent'}; --ink-color:${foreground}; --stroke:${border ?? 'transparent'}">${name}</span>
+    <dl>${values}</dl>
+  </td>`;
 }
 
-const themeOptions = themes.map(({ name, label }) => `<option value="${name}">${label}</option>`);
-const notes = `<p>При наведении наложите на фон цвет надписи с непрозрачностью ${spec.hoverPercent} %, при нажатии — ${spec.pressedPercent} %. Контур фокуса сохраняется в обоих состояниях.</p>`;
+function comparison(look, toggle) {
+  const title = toggle ? 'Кнопка-переключатель' : 'Обычная кнопка';
+  const modes = toggle ? ['off', 'on'] : ['action'];
+  const legend = toggle ? Object.values(positions).map(([letter, text]) =>
+    `<span><b>${letter}</b> — ${text.toLowerCase()}</span>`).join('') : '';
+  const headers = columns.map(([, name], i) =>
+    `<th scope="col" aria-label="${name}"><b>${i + 1}</b></th>`).join('');
+  const tables = themes.map(({ label, colors }) => {
+    const rows = modes.map(mode => {
+      const row = positions[mode];
+      const heading = row ? `<th scope="row" aria-label="${row[1]}"><b>${row[0]}</b></th>` : '';
+      return `<tr>${heading}${columns.map(([state, name]) =>
+        sample(colors, look, mode, state, name)).join('')}</tr>`;
+    });
+    return `<table aria-label="${looks[look].name} · ${title} · ${label}"
+      style="--page:${colors.page}; --text:${colors.text}; --focus:${colors.focus}">
+      <thead><tr>${toggle ? '<td></td>' : ''}${headers}</tr></thead>
+      <tbody>${rows.join('')}</tbody>
+    </table>`;
+  });
+  return `<div class="comparison${toggle ? ' toggle' : ''}">
+    <div class="comparison-title"><h4>${title}</h4>${legend}</div>
+    <div class="state-pair">${tables.join('')}</div>
+  </div>`;
+}
+
+const comparisons = entries.map(([look, { name, use, off }]) => `
+  <section class="button-look" aria-labelledby="states-${look}">
+    <h3 id="states-${look}">${name} <span lang="en">${look[0].toUpperCase() + look.slice(1)}</span></h3>
+    <p>${use}${off ? '' : ' У текстовой кнопки нет режима переключателя.'}</p>
+    <label><input type="checkbox" name="values-${look}">Показать цвета и глубину</label>
+    ${comparison(look, false)}
+    ${off ? comparison(look, true) : ''}
+  </section>`);
+
+const notes = `<p>При наведении наложите на фон цвет надписи с непрозрачностью ${spec.hoverPercent} %, при нажатии — ${spec.pressedPercent} %. Слои не складываются. Иконка повторяет цвет надписи.</p>`;
 
 const demo = examples.replace('<!-- themes -->', themePicker(themes)).replace('<!-- trials -->', trials);
 const page = html.replace('<!-- header -->', intro)
   .replace('<!-- demo -->', demo)
   .replace('<!-- measures -->', measures)
-  .replace('<!-- variants -->', options.join('\n'))
-  .replace('<!-- table themes -->', themeOptions.join('\n'))
-  .replace('<!-- states -->', stateRows(themes[0].colors, 'filled', 'action'))
+  .replace('<!-- links -->', links.join('\n'))
+  .replace('<!-- comparisons -->', comparisons.join('\n'))
   .replace('<!-- rules -->', notes);
 
-const sheet = [themeStyles(themes, '.button-guide'), styles, ...rules, css].join('\n');
+const sheet = [themeStyles(themes, '.button-demo'), styles, ...rules, css].join('\n');
 const story = guide(page, sheet);
 
 // В Code оставляем работающие примеры кнопок без справочных таблиц.
@@ -150,22 +181,5 @@ const code = guide(`<article class="guide button-guide" lang="ru">\n${demo}</art
 export const Button = {
   name: 'Кнопка',
   parameters: code.parameters,
-  render() {
-    const root = document.createElement('div');
-    root.innerHTML = story.render();
-    const picker = root.querySelector('[name="table-theme"]');
-    const variant = root.querySelector('[name="button-kind"]');
-    const radios = root.querySelectorAll('[name="color-scheme"]');
-    root.addEventListener('change', ({ target }) => {
-      if (target.type === 'checkbox') return;
-      if (target.name === 'color-scheme') picker.value = target.value;
-      if (target === picker) {
-        for (const radio of radios) radio.checked = radio.value === picker.value;
-      }
-      const { colors } = themes.find(item => item.name === picker.value);
-      const [look, mode] = variant.value.split('-');
-      root.querySelector('.button-states tbody').innerHTML = stateRows(colors, look, mode);
-    });
-    return root;
-  },
+  render: story.render,
 };

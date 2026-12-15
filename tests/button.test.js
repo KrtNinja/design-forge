@@ -30,6 +30,16 @@ test('У пяти оформлений есть действие, у четыр�
   assert.ok(spec.selectionWidth > spec.outlineWidth);
 });
 
+test('Глубина приподнятой кнопки зависит от состояния и сохраняется при выборе', () => {
+  const colors = buttonColors(colorThemes(palette)[0].colors);
+  const order = Object.keys(states);
+  assert.deepEqual(order, ['rest', 'disabled', 'hover', 'focus', 'pressed']);
+  for (const mode of ['action', 'off', 'on']) {
+    const levels = order.map(state => appearance(colors, 'elevated', mode, state).level);
+    assert.deepEqual(levels, [1, 0, 2, 1, 1]);
+  }
+});
+
 for (const theme of colorThemes(palette)) {
   test(`Контраст надписей, выбора и фокуса · ${theme.label}`, () => {
     const colors = buttonColors(theme.colors);

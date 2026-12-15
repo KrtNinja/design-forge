@@ -15,6 +15,13 @@
   "neutralPercent": 12,
   "tonalPercent": 16,
   "looks": {
+    "elevated": {
+      "name": "Приподнятая",
+      "use": "Действие над неоднородным фоном.",
+      "action": ["surface", "text"],
+      "off": ["surface", "text"],
+      "on": ["action", "on-action"]
+    },
     "filled": {
       "name": "С заливкой",
       "use": "Главное действие в группе.",
@@ -35,13 +42,6 @@
       "action": [null, "text"],
       "off": [null, "text"],
       "on": ["text", "surface"]
-    },
-    "elevated": {
-      "name": "С тенью",
-      "use": "Действие над неоднородным фоном.",
-      "action": ["surface", "text"],
-      "off": ["surface", "text"],
-      "on": ["action", "on-action"]
     },
     "text": {
       "name": "Текстовая",
