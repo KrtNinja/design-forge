@@ -1,9 +1,16 @@
 .color-guide {
-  & .sections { display: flex; flex-wrap: wrap; gap: .25rem; margin-block-start: .5rem; background: var(--plane); border-radius: 1rem; padding: .25rem; }
-  & .sections a { flex: 1 1 9rem; padding: .75rem .5rem; text-align: center; color: inherit; border-radius: .875rem; text-decoration: none; font-weight: var(--emphasis); }
-  & .sections a:is([aria-current], :hover, :focus-visible) { background: color-mix(in srgb, var(--primary) 20%, var(--guide-background)); color: var(--guide-text); }
-
-  & > .scheme-picker { margin: 1.5rem auto 0; max-inline-size: 55rem; }
+  & .sections { margin-block-start: .5rem; background: var(--plane); border-radius: 1rem; padding: .25rem; }
+  & .sections ul, & .sections li { display: flex; align-items: center; flex-wrap: wrap; gap: .25rem; }
+  & .sections :is(li, ul ul) { flex: 1 1 auto; }
+  & .sections > ul > li + li { padding-inline: .75rem .125rem; gap: .75rem; color: var(--muted); font-size: var(--data-size); }
+  & .sections a { flex: 1; padding: .75rem .5rem; text-align: center; color: var(--guide-text); font-size: 1rem; border-radius: .875rem; text-decoration: none; font-weight: var(--emphasis); }
+  & .sections a:is([aria-current], :hover, :focus-visible) { background: color-mix(in srgb, var(--primary) 20%, var(--guide-background)); }
+  & > section > h2:not(:first-child) { margin-block-start: 2rem; }
+  & > section > table, & .scheme-picker { margin-block-start: 1rem; }
+  & .pending { margin-block-start: .75rem; padding: .75rem 1rem; background: var(--plane); border-radius: .5rem; font-size: var(--data-size); }
+  & .pending p { font-weight: var(--emphasis); }
+  & .pending dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: .75rem 1rem; margin: .5rem 0 0; }
+  & .pending dd { margin: .125rem 0 0; color: var(--muted); }
   & .color-pairs li, & .scheme-values table { background: var(--surface-container); color: var(--on-surface); }
   & .scheme-comparison {
     display: grid;
@@ -41,7 +48,6 @@
   & .scheme-samples { max-inline-size: 40rem; }
   & .scheme-samples + p { margin-block-start: .75rem; }
   & .scheme-values { margin-block-start: 1rem; }
-  & .scheme-values summary { width: fit-content; color: var(--accent); text-decoration: underline; cursor: pointer; }
   & .scheme-values caption { padding: .5rem .25rem; text-align: start; }
   & .scheme-values table { margin-block-start: .5rem; border-collapse: collapse; width: 100%; }
   & .scheme-values :is(th, td) { padding: .375rem .25rem; border-block-end: var(--edge) solid var(--outline-variant); text-align: start; }
@@ -61,8 +67,6 @@
     place-items: center;
     min-block-size: 3.75rem;
     padding: .25rem .75rem;
-    background: var(--swatch-bg);
-    color: var(--swatch-fg);
   }
   & .sample-link { text-decoration: underline; }
   & :is(.sample-outline, .sample-focus) { inline-size: 3rem; block-size: 1.25rem; border: var(--edge) solid currentColor; border-radius: .25rem; }

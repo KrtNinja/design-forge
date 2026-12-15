@@ -26,7 +26,7 @@ ${variables(dimensions(radii, 'radius-unit'), 'radius-')}
 .guide h3 { ${textStyle(type.group)} }`;
 }
 
-export function documented(createPage) {
+export function documented(createPage, pagePath) {
   return {
     parameters: {
       layout: 'fullscreen',
@@ -35,7 +35,7 @@ export function documented(createPage) {
       interactions: { disable: true },
       docs: { source: { type: 'dynamic', language: 'html' } },
     },
-    loaders: [async () => ({ docs: await loadDocuments() })],
+    loaders: [async () => ({ docs: await loadDocuments(pagePath) })],
     render: (_, { loaded: { docs } }) => {
       const { html, css } = createPage(docs);
       const content = html.replace(/<!-- rule:([\w-]+) -->/g, (_, key) => {

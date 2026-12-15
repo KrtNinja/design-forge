@@ -16,15 +16,15 @@ const intro = header({
     <path fill="var(--primary)" d="M320 212a106 106 0 0 1 106-106h54v106Z"/>`,
 });
 
-const cards = Object.values(topics).map(topic => `<a target="_top" href="./?path=/story/${topic.id}">
+const cards = colorTitle => Object.values(topics).map(topic => `<a target="_top" href="./?path=/story/${topic.id}">
   ${diagram(topic)}
-  <h2>${topic.title}</h2>
+  <h2>${topic === topics.color ? colorTitle : topic.title}</h2>
   <!-- rule:${topic.rule} -->
 </a>`).join('\n');
 
 export const Overview = {
   name: 'Обзор',
-  ...documented(() => ({ html: `<main class="guide" lang="ru">${intro}
-  <nav class="topics" aria-label="Стили интерфейса">${cards}</nav>
+  ...documented(({ colorTitle }) => ({ html: `<main class="guide" lang="ru">${intro}
+  <nav class="topics" aria-label="Стили интерфейса">${cards(colorTitle)}</nav>
 </main>`, css })),
 };

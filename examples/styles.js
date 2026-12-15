@@ -1,6 +1,6 @@
 export const topics = {
   color: {
-    title: 'Цвет', id: 'стили-цвет--color',
+    id: 'стили-цвет--color',
     rule: 'color',
     background: 'var(--art-foreground)',
     drawing: `<circle cx="140" cy="106" r="80" fill="var(--art-left)"/>

@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import colorsFile from '../docs/colors/colors.json' with { type: 'json' };
+import roles from '../docs/colors/color-roles.json' with { type: 'json' };
 import rules from '../docs/colors/colors.rules.json' with { type: 'json' };
 import { contrast, contrastIssues, formatContrast as format } from '../examples/color-contrast.js';
-import { primaryTextRoles, colorThemes } from '../examples/color-palette.js';
+import { primaryTextRoles, colorScheme, colorThemes } from '../examples/color-palette.js';
 
-const scheme = { ...rules, palette: colorsFile.palette };
+const scheme = colorScheme(colorsFile.palette, roles, rules);
 const aaContrast = rules.contrast;
 const formatContrast = ratio => format(ratio, aaContrast);
 
@@ -38,16 +39,25 @@ test('В файле палитры только описание и значен
   assert.ok(scheme.palette.description.trim());
 });
 
-test('Каждая роль участвует в паре, все фоны и пороги известны', () => {
-  const roles = new Set();
+test('Список ролей Material 3 отделён от дополнений Strict и значений палитры', () => {
+  const { strict, ...material } = roles;
+  const entries = Object.values(material).flatMap(group => Object.entries(group));
+  assert.equal(entries.length, 45);
+  const all = [...entries, ...Object.entries(strict)];
+  assert.equal(new Set(all.map(([id]) => id)).size, all.length);
+  for (const [id, label] of all) assert.ok(label.trim(), id);
+});
+
+test('Для каждой пары известны роли, фоны и порог контраста', () => {
+  const active = new Set();
   for (const [role, pair] of Object.entries(rules.pairs)) {
-    assert.ok(rules.roleNames[role], role);
+    assert.ok(scheme.roleNames[role], role);
     assert.ok(pair.backgrounds.length > 0, role);
     assert.ok(Object.hasOwn(aaContrast, pair.contrast) || (role === 'outline-variant' && pair.contrast === null), role);
-    roles.add(pair.foreground);
-    for (const background of pair.backgrounds) roles.add(background);
+    active.add(pair.foreground);
+    for (const background of pair.backgrounds) active.add(background);
   }
-  assert.deepEqual(roles, new Set(Object.keys(rules.roleNames)));
+  assert.deepEqual(active, new Set(Object.keys(Object.values(colorsFile.palette.themes)[0])));
 });
 
 test('У основного действия и каждого состояния своя роль для надписи на заливке', () => {

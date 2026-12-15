@@ -1,25 +1,4 @@
 {
-  "roleNames": {
-    "primary": "Основное действие",
-    "on-primary": "Текст и иконка на заливке основного действия",
-    "surface": "Фон страницы",
-    "surface-container": "Фон панели",
-    "on-surface": "Основной текст на странице и панели",
-    "on-surface-variant": "Пояснение",
-    "caption": "Подпись на панели",
-    "link": "Ссылка",
-    "outline": "Граница поля",
-    "focus": "Контур фокуса",
-    "outline-variant": "Декоративный разделитель строк",
-    "success": "Успех",
-    "on-success": "Текст и иконка сообщения об успехе",
-    "warning": "Предупреждение",
-    "on-warning": "Текст и иконка предупреждения",
-    "error": "Ошибка",
-    "on-error": "Текст и иконка сообщения об ошибке",
-    "info": "Информация",
-    "on-info": "Текст и иконка информационного сообщения"
-  },
   "contrast": { "text": 4.5, "largeText": 3, "nonText": 3 },
   "pairs": {
     "primary": { "foreground": "on-primary", "backgrounds": ["primary"], "contrast": "text" },

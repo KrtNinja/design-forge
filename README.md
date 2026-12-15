@@ -35,7 +35,7 @@ Strict задаёт общие правила проектирования ин�
 
 Все правила Strict для разработчиков, дизайнеров и ИИ-агентов собраны в [docs](docs/). Начните с [основ](docs/design-system-foundations.md). Ссылки в тексте ведут к шкалам и палитре. В `examples/` находятся демонстрации для Storybook.
 
-Дизайнер [подбирает цвета](docs/colors/colors.md) и записывает их в [палитру продукта](docs/colors/colors.json). Проверьте её командой `node --test tests/color-contrast.test.js`. Результат проверки контраста также виден в Storybook на странице «Стили → Цвет → Цветовые схемы».
+В разделе [«Цвет»](docs/colors/color.md) выберите [роль](docs/colors/color-roles.md), примените [базовую схему](docs/colors/baseline.md) или [подберите свою](docs/colors/custom-brand.md). Дизайнер сохраняет результат в [colors.json](docs/colors/colors.json). Проверьте палитру командой `node --test tests/color-contrast.test.js`. В Storybook результат проверки контраста виден на обеих страницах «Стили → Цвет → Цветовая схема».
 
 ## Запуск Storybook
 

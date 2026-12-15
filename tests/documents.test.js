@@ -37,7 +37,7 @@ test('Каждая страница читает опубликованные д
       stories[name] = story;
       const result = await render(story);
       assert.equal(await render(story), result, file);
-      assert.doesNotMatch(result, /<!--|undefined|NaN|\b(?:roleNames|contrast|type)\.[\w-]+\b/, file);
+      assert.doesNotMatch(result, /<!--|undefined|NaN|(?<![\w-])(?:roleNames|contrast|type)\.[\w-]+\b/, file);
       const declarations = new Set([...result.matchAll(/--([\w-]+)\s*:/g)].map(m => m[1]));
       for (const [, id] of result.matchAll(/var\(--([\w-]+)\)/g)) {
         assert.ok(declarations.has(id), `В ${file} нет значения --${id}`);
@@ -53,7 +53,7 @@ test('Каждая страница читает опубликованные д
     changes.set(path, JSON.stringify(value));
   }
 
-  assert.match(await render(stories.Schemes), /Все проверенные пары соответствуют/);
+  assert.match(await render(stories.Baseline), /Все проверенные пары соответствуют/);
   change('colors/colors.json', scheme => {
     scheme.palette.description = 'Палитра расписания';
     const [theme] = Object.values(scheme.palette.themes);
@@ -62,31 +62,52 @@ test('Каждая страница читает опубликованные д
       dark: { ...theme, primary: '#FFCCBB', focus: '#BBDDCC' },
     };
   });
-  change('colors/colors.rules.json', scheme => {
-    scheme.roleNames.primary = 'Тестовое действие';
+  change('colors/color-roles.json', roles => {
+    roles.primary.primary = 'Тестовое действие';
   });
   const color = await render(stories.Color);
   assert.ok(color.includes('--primary: #AABBCC;'));
   assert.ok(color.includes('--primary: #FFCCBB;'));
   assert.ok(color.includes('--success: #BBDDCC;'));
   assert.ok(color.includes('--focus: #BBDDCC;'));
-  assert.ok(color.includes('--swatch-bg: var(--primary);'));
+  assert.ok(color.includes('background: var(--primary); color: var(--on-primary)'));
   assert.ok(color.includes('Фон <code>primary</code></span> <code>#AABBCC</code>'));
   assert.ok(color.includes('Фон <code>primary</code></span> <code>#FFCCBB</code>'));
   assert.ok(color.includes('Текст <code>on-error</code></span> <code>#123456</code>'));
   assert.ok(color.includes('Текст <code>on-warning</code></span> <code>#102030</code>'));
   assert.match(color, /<h3>Тестовое действие<\/h3>/);
-  const schemes = await render(stories.Schemes);
+  const schemes = await render(stories.Baseline);
   assert.match(schemes, /light · on-primary на primary — 1:1, минимум 4,5:1/);
-  assert.match(schemes, /для роли «Тестовое действие»/);
+  assert.match(schemes, /Тестовое действие<code>primary<\/code>/);
   assert.match(schemes, /<caption>Палитра расписания<\/caption>/);
   assert.match(schemes, /<code>primary<\/code>/);
   assert.match(await render(stories.Overview), /--primary: #AABBCC;/);
 
-  const colorsPath = './docs/colors/colors.md';
-  changes.set(colorsPath, readFileSync(colorsPath, 'utf8').replace('<!-- rule:color -->', '<!-- rule:color -->\n\nВыберите фон.'));
-  for (const story of [stories.Color, stories.Overview]) {
-    assert.match(await render(story), /<p>Выберите фон\.<\/p>/);
+  // Каждая роль видна в справочнике. В таблицу схемы входят только роли со значениями.
+  const groups = JSON.parse(readFileSync('docs/colors/color-roles.json'));
+  const { palette } = JSON.parse(readFileSync('docs/colors/colors.json'));
+  const active = Object.values(palette.themes)[0];
+  for (const role of Object.values(groups).flatMap(group => Object.keys(group))) {
+    assert.ok(color.includes(`<code>${role}</code>`), role);
+    assert.equal(schemes.includes(`<code>${role}</code>`), Object.hasOwn(active, role), role);
+    assert.equal(color.includes(`<dt><code>${role}</code></dt>`), !Object.hasOwn(active, role), role);
+  }
+
+  // Заголовки, текст, ссылки и порядок разделов задаёт Markdown.
+  const index = './docs/colors/color.md';
+  changes.set(index, readFileSync(index, 'utf8')
+    .replace('# Цвет', '# Палитра')
+    .replace('[Основа]', '[Готовая схема]'));
+  assert.match(await render(stories.Overview), /<h2>Палитра<\/h2>/);
+  for (const [file, story] of [['color-roles', stories.Color], ['baseline', stories.Baseline], ['custom-brand', stories.CustomBrand]]) {
+    const path = `./docs/colors/${file}.md`;
+    const source = readFileSync(path, 'utf8');
+    changes.set(path, source.replace(/^# .+/m, '# Другая страница') + '\n## Новый раздел\n\nИспользуйте **пару**.\n');
+    const page = await render(story);
+    assert.match(page, /<h1>Другая страница<\/h1>/);
+    assert.match(page, />Готовая схема<\/a>/);
+    assert.match(page, /<h2>Новый раздел<\/h2>\s*<p>Используйте <strong>пару<\/strong>\.<\/p>/);
+    assert.equal(page.match(/aria-current="page"/g)?.length, 1);
   }
 
   change('spacing-scale.json', scale => { scale.layout.find(x => x.id === 'card').units = 7; });
