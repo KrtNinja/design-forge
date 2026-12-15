@@ -4,6 +4,7 @@ import { documented, diagram } from './guide.js';
 import { topics } from './styles.js';
 import { contrast, contrastIssues, formatContrast } from './color-contrast.js';
 import { primaryTextRoles, themePicker, themeStyles } from './color-palette.js';
+import { colorPicker } from './color-picker.js';
 import css from './colors.css?raw';
 
 const stories = {
@@ -127,6 +128,7 @@ const demos = {
   roles: roleGroup,
   palette: paletteTable,
   preview: ({ themes }) => `<div class="scheme-comparison">${themes.map(schemePreview).join('\n')}</div>`,
+  match: docs => colorPicker(docs, samples.primary),
   comparison,
   report,
 };
@@ -158,7 +160,7 @@ function renderPage(file, docs) {
   const typography = `
 .color-guide .scheme-screen { ${textStyle(type.body)} }
 .color-guide .scheme-panel strong { ${textStyle(type.section)} }
-.color-guide :is(.scheme-screen p, .color-swatch, .scheme-values table, .scheme-samples) { ${textStyle(type.data)} }
+.color-guide :is(.scheme-screen p, .color-swatch, .scheme-values table, .scheme-samples, strict-color-match) { ${textStyle(type.data)} }
 .color-guide :is(.scheme-screen h3, .scheme-panel summary, .pair-caption h3, .sample-on-primary, .sample-on-error, .sample-on-success, .sample-on-warning, .sample-on-info) { ${textStyle(type.group)} }
 .color-guide :is(.scheme-status, .pair-values) { ${textStyle(type.caption)} }`;
 

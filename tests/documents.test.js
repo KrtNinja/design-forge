@@ -83,6 +83,21 @@ test('Каждая страница читает опубликованные д
   assert.match(schemes, /<code>primary<\/code>/);
   assert.match(await render(stories.Overview), /--primary: #AABBCC;/);
 
+  // Поля и порог подбора меняются вместе с документами, без повторной сборки.
+  change('colors/colors.json', ({ palette }) => {
+    palette.themes = { dark: { ...palette.themes.dark, primary: '#123456', 'on-primary': '#FEDCBA' } };
+  });
+  change('colors/colors.rules.json', rules => { rules.contrast.text = 5; });
+  const custom = await render(stories.CustomBrand);
+  assert.match(custom, /<strict-color-match data-minimum="5">/);
+  assert.match(custom, /id="match-fill" value="#123456"/);
+  assert.match(custom, /id="match-text" value="#FEDCBA"/);
+  assert.match(custom, /не ниже 5:1/);
+  assert.doesNotMatch(custom, /data-scheme="light"/);
+  const customPath = './docs/colors/custom-brand.md';
+  changes.set(customPath, readFileSync(customPath, 'utf8').replace('<!-- demo:match -->', ''));
+  assert.doesNotMatch(await render(stories.CustomBrand), /<strict-color-match/);
+
   // Каждая роль видна в справочнике. В таблицу схемы входят только роли со значениями.
   const groups = JSON.parse(readFileSync('docs/colors/color-roles.json'));
   const { palette } = JSON.parse(readFileSync('docs/colors/colors.json'));

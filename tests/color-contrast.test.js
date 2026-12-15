@@ -4,6 +4,7 @@ import colorsFile from '../docs/colors/colors.json' with { type: 'json' };
 import roles from '../docs/colors/color-roles.json' with { type: 'json' };
 import rules from '../docs/colors/colors.rules.json' with { type: 'json' };
 import { contrast, contrastIssues, formatContrast as format } from '../examples/color-contrast.js';
+import { nearestFill } from '../examples/color-match.js';
 import { primaryTextRoles, colorScheme, colorThemes } from '../examples/color-palette.js';
 
 const scheme = colorScheme(colorsFile.palette, roles, rules);
@@ -24,6 +25,37 @@ test('Округление до двух знаков не скрывает ко
 
 test('Контраст чёрного и белого равен 21:1', () => {
   assert.equal(contrast('#000000', '#ffffff'), 21);
+});
+
+test('Подбор сохраняет заливку при достаточном контрасте, включая точное равенство порогу', () => {
+  const fill = '#148F2B';
+  const original = { fill, distance: 0 };
+  assert.deepEqual(nearestFill(fill, '#FFFFFF', aaContrast.largeText), original);
+  assert.deepEqual(nearestFill(fill, '#FFFFFF', contrast(fill, '#FFFFFF')), original);
+  assert.deepEqual(nearestFill(fill, '#000000', aaContrast.text), original);
+});
+
+test('Ближайшая к фирменному цвету заливка по ΔEOK проходит проверку без округления', () => {
+  const white = '#FFFFFF';
+  const result = nearestFill('#148F2B', white, aaContrast.text);
+  assert.equal(result.fill, '#038A25');
+  assert.ok(Math.abs(result.distance - 0.01648934248) < 1e-8);
+  const ratio = contrast(white, result.fill);
+  assert.ok(ratio >= aaContrast.text);
+  assert.equal(format(ratio, aaContrast, 4), '4,5007:1');
+});
+
+test('Подбор учитывает нехватку контраста, даже когда округление даёт значение порога', () => {
+  const { fill } = nearestFill('#168760', '#FFFFFF', aaContrast.text);
+  assert.equal(fill, '#158760');
+  assert.ok(contrast(fill, '#FFFFFF') >= aaContrast.text);
+});
+
+test('Подбор осветляет фон под тёмный текст и не предлагает цвет при недостижимом пороге', () => {
+  const { fill } = nearestFill('#123456', '#000000', aaContrast.text);
+  assert.equal(fill, '#357C9A');
+  assert.ok(contrast(fill, '#000000') >= aaContrast.text);
+  assert.equal(nearestFill('#123456', '#777777', 7), null);
 });
 
 test('Оба цвета для расчёта контраста должны иметь формат #RRGGBB', () => {
