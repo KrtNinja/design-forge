@@ -13,9 +13,9 @@ function pairCard({ themes, scheme }, { role, sample, foreground, background }) 
     const fill = colors[background];
     const ratio = contrast(contentColor, fill);
     return `<div class="pair-values pair-${name}">
-      <span>${sample ? 'Текст' : 'Линия'} <code>${contentColor}</code></span>
-      <span>Фон <code>${fill}</code></span>
-      <span>Контраст ${formatContrast(ratio, scheme.contrast)}</span>
+      <div><span>Фон <code>${background}</code></span> <code>${fill}</code></div>
+      <div><span>${sample ? 'Текст' : 'Линия'} <code>${foreground}</code></span> <code>${contentColor}</code></div>
+      <div>Контраст <span>${formatContrast(ratio, scheme.contrast)}</span></div>
     </div>`;
   }).join('\n');
 
@@ -35,10 +35,10 @@ function primaryComparison({ colors, name }, caption, thresholds) {
     const verdict = ratio >= thresholds.text ? 'Подходит для обычного текста' : 'Недостаточно для обычного текста';
     return `<li>
       <div class="color-swatch" data-scheme="${name}" style="--swatch-bg: var(--primary); --swatch-fg: var(--${role})" aria-hidden="true">Сохранить</div>
-      <div class="pair-caption">Текст <code>${contentColor}</code> · <strong>${formatContrast(ratio, thresholds)}</strong><br>${verdict}</div>
+      <div class="pair-caption">${role === 'on-primary' ? 'Текст <code>on-primary</code>' : 'Для сравнения'} · <code>${contentColor}</code><br><strong>${formatContrast(ratio, thresholds)}</strong> · ${verdict}</div>
     </li>`;
   });
-  return `<p>${caption} <code>${fill}</code></p>
+  return `<p>${caption} <code>primary</code> · <code>${fill}</code></p>
     <ul class="color-pairs scheme-samples">${samples.join('\n')}</ul>`;
 }
 
@@ -74,7 +74,7 @@ function colorPage({ themes, type }, markup, showSchemes) {
 .color-guide .scheme-screen { ${textStyle(type.body)} }
 .color-guide .scheme-panel strong { ${textStyle(type.section)} }
 .color-guide :is(.scheme-screen p, .color-swatch, .scheme-values table, .scheme-samples) { ${textStyle(type.data)} }
-.color-guide :is(.scheme-screen h3, .scheme-panel summary, .pair-caption h3, .sample-on-primary, .sample-on-status) { ${textStyle(type.group)} }
+.color-guide :is(.scheme-screen h3, .scheme-panel summary, .pair-caption h3, .sample-on-primary, .state-samples .color-swatch) { ${textStyle(type.group)} }
 .color-guide :is(.scheme-status, .pair-values) { ${textStyle(type.caption)} }`;
 
   const topic = showSchemes ? {

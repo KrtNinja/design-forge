@@ -36,8 +36,8 @@
     display: grid;
     grid-template-columns: repeat(6, minmax(0, 1fr));
     gap: 0.5rem;
-    color: var(--text);
-    background-color: var(--page);
+    color: var(--on-surface);
+    background-color: var(--surface);
     border-radius: 0.5rem;
     padding: 0.5rem;
   }
@@ -60,22 +60,22 @@
   & .depth-sample {
     inline-size: min(4.5rem, 80%);
     block-size: 2.75rem;
-    background-color: var(--surface);
+    background-color: var(--surface-container);
     border-radius: 0.5rem;
     margin-block-end: 1.25rem;
   }
-  & .depth-scale span:last-child { color: var(--text-secondary); }
+  & .depth-scale span:last-child { color: var(--on-surface-variant); }
   & .depth-screen {
     container-type: inline-size;
     --radius: var(--radius-medium);
     margin-block-start: 0.75rem;
     padding: var(--space-card);
-    color: var(--text);
-    background-color: var(--page);
+    color: var(--on-surface);
+    background-color: var(--surface);
     border-radius: var(--radius);
     font-variant-numeric: tabular-nums;
   }
-  & :is(table, aside) { background: var(--surface); border-radius: var(--radius); }
+  & :is(table, aside) { background: var(--surface-container); border-radius: var(--radius); }
   & aside { padding: var(--space-card); }
   & .depth-stack { display: grid; }
   & table, & aside { grid-area: 1 / 1; }
@@ -83,13 +83,13 @@
   & :is(th, td) { padding: var(--space-note) var(--space-card); font-weight: inherit; text-align: start; }
 
   & tr > :last-child { text-align: end; }
-  & tbody :is(th, td) { border-block-start: var(--edge) solid var(--divider); }
+  & tbody :is(th, td) { border-block-start: var(--edge) solid var(--outline-variant); }
   & aside {
     place-self: center;
     box-sizing: border-box;
     inline-size: min(18em, 80%);
     margin-block: var(--space-item);
-    border: var(--edge) solid var(--divider);
+    border: var(--edge) solid var(--outline-variant);
     box-shadow: var(--panel-shadow);
   }
   @container (width < 30em) {

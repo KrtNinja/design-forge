@@ -57,7 +57,7 @@ test('Каждая страница читает опубликованные д
     scheme.palette.description = 'Палитра расписания';
     const [theme] = Object.values(scheme.palette.themes);
     scheme.palette.themes = {
-      light: { ...theme, primary: '#AABBCC', success: '#BBDDCC' },
+      light: { ...theme, primary: '#AABBCC', success: '#BBDDCC', 'on-error': '#123456', 'on-warning': '#102030' },
       dark: { ...theme, primary: '#FFCCBB', focus: '#BBDDCC' },
     };
     scheme.roleNames.primary = 'Тестовое действие';
@@ -68,8 +68,10 @@ test('Каждая страница читает опубликованные д
   assert.ok(color.includes('--success: #BBDDCC;'));
   assert.ok(color.includes('--focus: #BBDDCC;'));
   assert.ok(color.includes('--swatch-bg: var(--primary);'));
-  assert.match(color, /Фон <code>#AABBCC<\/code>/);
-  assert.match(color, /Фон <code>#FFCCBB<\/code>/);
+  assert.ok(color.includes('Фон <code>primary</code></span> <code>#AABBCC</code>'));
+  assert.ok(color.includes('Фон <code>primary</code></span> <code>#FFCCBB</code>'));
+  assert.ok(color.includes('Текст <code>on-error</code></span> <code>#123456</code>'));
+  assert.ok(color.includes('Текст <code>on-warning</code></span> <code>#102030</code>'));
   assert.match(color, /<h3>Тестовое действие<\/h3>/);
   const schemes = await render(stories.Schemes);
   assert.match(schemes, /для роли «Тестовое действие»/);

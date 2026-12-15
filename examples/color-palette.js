@@ -19,7 +19,7 @@ export function colorThemes({ palette, roleNames }) {
 
 export function primaryTextRoles(colors) {
   const ratio = role => contrast(colors['on-primary'], colors[role]);
-  const alternative = ['surface', 'page', 'text'].reduce((best, role) =>
+  const alternative = ['surface-container', 'surface', 'on-surface'].reduce((best, role) =>
     ratio(role) > ratio(best) ? role : best);
   return [alternative, 'on-primary'];
 }

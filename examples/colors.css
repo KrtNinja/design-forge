@@ -4,7 +4,7 @@
   & .sections a:is([aria-current], :hover, :focus-visible) { background: color-mix(in srgb, var(--primary) 20%, var(--guide-background)); color: var(--guide-text); }
 
   & > .scheme-picker { margin: 1.5rem auto 0; max-inline-size: 55rem; }
-  & .color-pairs li, & .scheme-values table { background: var(--surface); color: var(--text); }
+  & .color-pairs li, & .scheme-values table { background: var(--surface-container); color: var(--on-surface); }
   & .scheme-comparison {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
@@ -16,9 +16,9 @@
     padding: var(--space-card);
     border-radius: var(--radius-medium);
   }
-  & .scheme-screen { color: var(--text); background: var(--page); }
-  & .scheme-date { margin: 0; color: var(--text-secondary); }
-  & .scheme-panel { margin-block-start: var(--space-item); background: var(--surface); }
+  & .scheme-screen { color: var(--on-surface); background: var(--surface); }
+  & .scheme-date { margin: 0; color: var(--on-surface-variant); }
+  & .scheme-panel { margin-block-start: var(--space-item); background: var(--surface-container); }
   & .scheme-caption { color: var(--caption); }
   & .scheme-status {
     display: inline-block;
@@ -26,7 +26,7 @@
     padding: var(--space-tag) var(--space-related);
     border-radius: var(--radius-small);
     background: var(--warning);
-    color: var(--on-status);
+    color: var(--on-warning);
   }
   & .scheme-panel summary {
     width: fit-content;
@@ -44,16 +44,17 @@
   & .scheme-values summary { width: fit-content; color: var(--accent); text-decoration: underline; cursor: pointer; }
   & .scheme-values caption { padding: .5rem .25rem; text-align: start; }
   & .scheme-values table { margin-block-start: .5rem; border-collapse: collapse; width: 100%; }
-  & .scheme-values :is(th, td) { padding: .375rem .25rem; border-block-end: var(--edge) solid var(--divider); text-align: start; }
+  & .scheme-values :is(th, td) { padding: .375rem .25rem; border-block-end: var(--edge) solid var(--outline-variant); text-align: start; }
   & .scheme-values tbody th { font-weight: inherit; }
   & .scheme-values th code { display: block; color: var(--caption); }
   & .scheme-values i { display: inline-block; width: .75rem; height: .75rem; margin-inline-end: .375rem; border: var(--edge) solid var(--outline); vertical-align: middle; }
   & .color-pairs {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
     gap: .75rem;
     margin-block-start: .75rem;
   }
+  & .color-pairs:has(.sample-outline) { grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); }
   & .color-pairs li { overflow: hidden; border: 1px solid var(--rule); border-radius: .5rem; }
   & .color-swatch {
     display: grid;
@@ -66,9 +67,11 @@
   & .sample-link { text-decoration: underline; }
   & :is(.sample-outline, .sample-focus) { inline-size: 3rem; block-size: 1.25rem; border: var(--edge) solid currentColor; border-radius: .25rem; }
   & .sample-focus { outline: 2px solid currentColor; outline-offset: 2px; }
-  & .sample-divider { inline-size: 70%; border-block-start: var(--edge) solid currentColor; }
-  & .pair-caption { padding: .5rem .75rem .75rem; border-block-start: var(--edge) solid var(--divider); }
-  & .pair-values { display: grid; margin-block-start: .25rem; color: var(--caption); }
+  & .sample-outline-variant { inline-size: 70%; border-block-start: var(--edge) solid currentColor; }
+  & .pair-caption { padding: .5rem .75rem .75rem; border-block-start: var(--edge) solid var(--outline-variant); }
+  & .pair-values { display: grid; gap: .125rem; margin-block-start: .25rem; color: var(--caption); }
+  & .pair-values > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 .5rem; }
+  & .pair-values span code { color: var(--on-surface); }
   & code { font: inherit; font-family: ui-monospace, monospace; }
   &:has([value="light"]:checked) .pair-dark,
   &:has([value="dark"]:checked) .pair-light { display: none; }

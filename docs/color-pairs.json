@@ -5,38 +5,44 @@
       "light": {
         "primary": "#10BF6A",
         "on-primary": "#131618",
-        "page": "#F2F3F6",
-        "surface": "#FFFFFF",
-        "text": "#262626",
-        "text-secondary": "#4D4D4D",
+        "surface": "#F2F3F6",
+        "surface-container": "#FFFFFF",
+        "on-surface": "#262626",
+        "on-surface-variant": "#4D4D4D",
         "caption": "#737373",
         "link": "#1E405A",
         "outline": "#737373",
         "focus": "#737373",
-        "divider": "#EBEBEB",
+        "outline-variant": "#EBEBEB",
         "success": "#10BF6A",
+        "on-success": "#131618",
         "warning": "#FF9A32",
+        "on-warning": "#131618",
         "error": "#FF5743",
+        "on-error": "#131618",
         "info": "#0091FF",
-        "on-status": "#131618"
+        "on-info": "#131618"
       },
       "dark": {
         "primary": "#10BF6A",
         "on-primary": "#131618",
-        "page": "#131618",
-        "surface": "#262C31",
-        "text": "#F2F2F2",
-        "text-secondary": "#BFC5CA",
+        "surface": "#131618",
+        "surface-container": "#262C31",
+        "on-surface": "#F2F2F2",
+        "on-surface-variant": "#BFC5CA",
         "caption": "#A0A8B0",
         "link": "#1A9CFF",
         "outline": "#BFC5CA",
         "focus": "#10BF6A",
-        "divider": "#3A424A",
+        "outline-variant": "#3A424A",
         "success": "#10BF6A",
+        "on-success": "#131618",
         "warning": "#FF9A32",
+        "on-warning": "#131618",
         "error": "#FF5743",
+        "on-error": "#131618",
         "info": "#0091FF",
-        "on-status": "#131618"
+        "on-info": "#131618"
       }
     }
   },
@@ -44,42 +50,45 @@
   "roleNames": {
     "primary": "Основное действие",
     "on-primary": "Текст и иконка на заливке основного действия",
-    "page": "Фон страницы",
-    "surface": "Фон панели",
-    "text": "Основной текст",
-    "text-secondary": "Пояснение на странице",
+    "surface": "Фон страницы",
+    "surface-container": "Фон панели",
+    "on-surface": "Основной текст на странице и панели",
+    "on-surface-variant": "Пояснение",
     "caption": "Подпись на панели",
     "link": "Ссылка",
     "outline": "Граница поля",
     "focus": "Контур фокуса",
-    "divider": "Разделитель строк",
+    "outline-variant": "Декоративный разделитель строк",
     "success": "Успех",
+    "on-success": "Текст и иконка сообщения об успехе",
     "warning": "Предупреждение",
+    "on-warning": "Текст и иконка предупреждения",
     "error": "Ошибка",
+    "on-error": "Текст и иконка сообщения об ошибке",
     "info": "Информация",
-    "on-status": "Текст на заливке состояния"
+    "on-info": "Текст и иконка информационного сообщения"
   },
   "groups": {
     "accents": [
       { "role": "primary", "sample": "Сохранить", "foreground": "on-primary", "background": "primary" },
-      { "role": "link", "sample": "Условия выдачи", "foreground": "link", "background": "surface" }
+      { "role": "link", "sample": "Условия выдачи", "foreground": "link", "background": "surface-container" }
     ],
     "surfaces": [
-      { "role": "page", "sample": "Расписание", "foreground": "text", "background": "page" },
-      { "role": "surface", "sample": "Ближайшие занятия", "foreground": "text", "background": "surface" },
-      { "role": "text-secondary", "sample": "Время местное", "foreground": "text-secondary", "background": "page" },
-      { "role": "caption", "sample": "Начало в 10:00", "foreground": "caption", "background": "surface" }
+      { "role": "surface", "sample": "Расписание", "foreground": "on-surface", "background": "surface" },
+      { "role": "surface-container", "sample": "Ближайшие занятия", "foreground": "on-surface", "background": "surface-container" },
+      { "role": "on-surface-variant", "sample": "Время местное", "foreground": "on-surface-variant", "background": "surface" },
+      { "role": "caption", "sample": "Начало в 10:00", "foreground": "caption", "background": "surface-container" }
     ],
     "outlines": [
-      { "role": "outline", "foreground": "outline", "background": "surface" },
-      { "role": "focus", "foreground": "focus", "background": "surface" },
-      { "role": "divider", "foreground": "divider", "background": "surface" }
+      { "role": "outline", "foreground": "outline", "background": "surface-container" },
+      { "role": "focus", "foreground": "focus", "background": "surface-container" },
+      { "role": "outline-variant", "foreground": "outline-variant", "background": "surface-container" }
     ],
     "states": [
-      { "role": "success", "sample": "Сохранено", "foreground": "on-status", "background": "success" },
-      { "role": "warning", "sample": "Срок завтра", "foreground": "on-status", "background": "warning" },
-      { "role": "error", "sample": "Сбой отправки", "foreground": "on-status", "background": "error" },
-      { "role": "info", "sample": "В очереди", "foreground": "on-status", "background": "info" }
+      { "role": "success", "sample": "Сохранено", "foreground": "on-success", "background": "success" },
+      { "role": "warning", "sample": "Срок завтра", "foreground": "on-warning", "background": "warning" },
+      { "role": "error", "sample": "Сбой отправки", "foreground": "on-error", "background": "error" },
+      { "role": "info", "sample": "В очереди", "foreground": "on-info", "background": "info" }
     ]
   }
 }

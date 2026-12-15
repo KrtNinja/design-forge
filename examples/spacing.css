@@ -34,20 +34,20 @@
     border-inline: 1px dashed var(--measure-border);
   }
   & .spacing-card {
-    color: var(--text);
+    color: var(--on-surface);
     margin-inline: var(--space-group);
     padding: var(--space-card);
     border: var(--edge) solid var(--outline);
     border-radius: var(--radius-medium);
-    background: var(--surface);
+    background: var(--surface-container);
   }
   & .spacing-program {
     display: grid;
     gap: var(--space-related);
-    background: var(--surface);
+    background: var(--surface-container);
   }
   & .spacing-program > * {
-    background: var(--surface);
+    background: var(--surface-container);
   }
   & .spacing-program p {
     display: grid;
@@ -56,7 +56,7 @@
   }
   & time {
     font-variant-numeric: tabular-nums;
-    color: var(--text-secondary);
+    color: var(--on-surface-variant);
   }
   &:has([value="padding"]:checked) .spacing-card,
   &:has([value="gap"]:checked) .spacing-program,

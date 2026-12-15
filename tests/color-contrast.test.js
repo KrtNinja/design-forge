@@ -45,6 +45,15 @@ test('Палитра содержит описание и полные темы 
   }
 });
 
+test('У основного действия и каждого состояния своя роль для надписи на заливке', () => {
+  const { accents, states } = scheme.groups;
+  const primary = accents.find(pair => pair.role === 'primary');
+  for (const { role, foreground, background } of [primary, ...states]) {
+    assert.equal(background, role);
+    assert.equal(foreground, `on-${background}`);
+  }
+});
+
 test('Отсутствующую роль нельзя взять из другой темы или заменить названием оттенка', () => {
   const copy = structuredClone(scheme);
   const [name, colors] = Object.entries(copy.palette.themes)[0];
@@ -68,9 +77,9 @@ test('Без темы палитра неполна', () => {
 });
 
 test('К светлой и тёмной надписям пример подбирает разные варианты для сравнения', () => {
-  const neutrals = { surface: '#FFFFFF', page: '#F2F3F6', text: '#262626' };
-  assert.deepEqual(primaryTextRoles({ ...neutrals, 'on-primary': '#FFFFFF' }), ['text', 'on-primary']);
-  assert.deepEqual(primaryTextRoles({ ...neutrals, 'on-primary': '#131618' }), ['surface', 'on-primary']);
+  const neutrals = { 'surface-container': '#FFFFFF', surface: '#F2F3F6', 'on-surface': '#262626' };
+  assert.deepEqual(primaryTextRoles({ ...neutrals, 'on-primary': '#FFFFFF' }), ['on-surface', 'on-primary']);
+  assert.deepEqual(primaryTextRoles({ ...neutrals, 'on-primary': '#131618' }), ['surface-container', 'on-primary']);
 });
 
 for (const { name, colors } of colorThemes(scheme)) {
@@ -87,9 +96,9 @@ for (const { name, colors } of colorThemes(scheme)) {
     }
 
     for (const { foreground, background } of Object.values(scheme.groups).flat()) {
-      if (foreground !== 'divider') check(foreground, background);
+      if (foreground !== 'outline-variant') check(foreground, background);
     }
-    for (const foreground of ['text', 'link', 'outline', 'focus']) check(foreground, 'page');
-    check('text-secondary', 'surface');
+    for (const foreground of ['on-surface', 'link', 'outline', 'focus']) check(foreground, 'surface');
+    check('on-surface-variant', 'surface-container');
   });
 }
