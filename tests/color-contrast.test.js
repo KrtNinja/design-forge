@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import colorsFile from '../docs/colors.json' with { type: 'json' };
-import rules from '../docs/colors.rules.json' with { type: 'json' };
+import colorsFile from '../docs/colors/colors.json' with { type: 'json' };
+import rules from '../docs/colors/colors.rules.json' with { type: 'json' };
 import { contrast, contrastIssues, formatContrast as format } from '../examples/color-contrast.js';
 import { primaryTextRoles, colorThemes } from '../examples/color-palette.js';
 

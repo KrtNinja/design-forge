@@ -19,7 +19,7 @@ test('Каждая страница читает опубликованные д
 
   const changes = new Map();
   t.mock.method(globalThis, 'fetch', async (path, options) => {
-    assert.match(path, /^\.\/docs\/[\w-]+(?:\.rules)?\.(md|json)$/);
+    assert.match(path, /^\.\/docs\/(?:[\w-]+\/)*[\w-]+(?:\.rules)?\.(md|json)$/);
     assert.equal(options.cache, 'no-store');
     return new Response(changes.get(path) ?? readFileSync(path));
   });
@@ -54,7 +54,7 @@ test('Каждая страница читает опубликованные д
   }
 
   assert.match(await render(stories.Schemes), /Все проверенные пары соответствуют/);
-  change('colors.json', scheme => {
+  change('colors/colors.json', scheme => {
     scheme.palette.description = 'Палитра расписания';
     const [theme] = Object.values(scheme.palette.themes);
     scheme.palette.themes = {
@@ -62,7 +62,7 @@ test('Каждая страница читает опубликованные д
       dark: { ...theme, primary: '#FFCCBB', focus: '#BBDDCC' },
     };
   });
-  change('colors.rules.json', scheme => {
+  change('colors/colors.rules.json', scheme => {
     scheme.roleNames.primary = 'Тестовое действие';
   });
   const color = await render(stories.Color);
@@ -83,7 +83,7 @@ test('Каждая страница читает опубликованные д
   assert.match(schemes, /<code>primary<\/code>/);
   assert.match(await render(stories.Overview), /--primary: #AABBCC;/);
 
-  const colorsPath = './docs/colors.md';
+  const colorsPath = './docs/colors/colors.md';
   changes.set(colorsPath, readFileSync(colorsPath, 'utf8').replace('<!-- rule:color -->', '<!-- rule:color -->\n\nВыберите фон.'));
   for (const story of [stories.Color, stories.Overview]) {
     assert.match(await render(story), /<p>Выберите фон\.<\/p>/);

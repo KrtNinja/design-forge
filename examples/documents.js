@@ -45,7 +45,7 @@ async function read(path) {
 
 export async function loadDocuments() {
   const [source, colorGuide, { palette }, colorRules, type, icons, spacing, geometry, levels, web] = await Promise.all([
-    read('design-system-foundations.md'), read('colors.md'), read('colors.json'), read('colors.rules.json'),
+    read('design-system-foundations.md'), read('colors/colors.md'), read('colors/colors.json'), read('colors/colors.rules.json'),
     read('typography-scale.json'),
     read('icon-scale.json'), read('spacing-scale.json'), read('geometry-scale.json'),
     read('elevation-scale.json'), read('web.json'),

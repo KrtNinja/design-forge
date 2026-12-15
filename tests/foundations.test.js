@@ -9,7 +9,7 @@ import { iconSize, textStyle } from '../examples/web.js';
 
 test('Правила и подписи к примерам не привязаны к единицам CSS', () => {
   const pages = readdirSync('examples').filter(name => name.endsWith('.html'));
-  const files = ['docs/design-system-foundations.md', 'docs/colors.md', ...pages.map(name => 'examples/' + name)];
+  const files = ['docs/design-system-foundations.md', 'docs/colors/colors.md', ...pages.map(name => 'examples/' + name)];
   for (const file of files) {
     const text = readFileSync(file, 'utf8').replace(/<[^>]*>/g, '');
     assert.doesNotMatch(text, /\b(?:px|rem)\b|\d(?:px|rem)\b|корнев\S* кегл/iu, file);
