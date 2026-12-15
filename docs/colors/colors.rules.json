@@ -1,0 +1,18 @@
+{
+  "contrast": { "text": 4.5, "largeText": 3, "nonText": 3 },
+  "pairs": {
+    "primary": { "foreground": "on-primary", "backgrounds": ["primary"], "contrast": "text" },
+    "link": { "foreground": "link", "backgrounds": ["surface-container", "surface"], "contrast": "text" },
+    "surface": { "foreground": "on-surface", "backgrounds": ["surface"], "contrast": "text" },
+    "surface-container": { "foreground": "on-surface", "backgrounds": ["surface-container"], "contrast": "text" },
+    "on-surface-variant": { "foreground": "on-surface-variant", "backgrounds": ["surface", "surface-container"], "contrast": "text" },
+    "caption": { "foreground": "caption", "backgrounds": ["surface-container"], "contrast": "text" },
+    "outline": { "foreground": "outline", "backgrounds": ["surface-container", "surface"], "contrast": "nonText" },
+    "focus": { "foreground": "focus", "backgrounds": ["surface-container", "surface"], "contrast": "nonText" },
+    "outline-variant": { "foreground": "outline-variant", "backgrounds": ["surface-container"], "contrast": null },
+    "success": { "foreground": "on-success", "backgrounds": ["success"], "contrast": "text" },
+    "warning": { "foreground": "on-warning", "backgrounds": ["warning"], "contrast": "text" },
+    "error": { "foreground": "on-error", "backgrounds": ["error"], "contrast": "text" },
+    "info": { "foreground": "on-info", "backgrounds": ["info"], "contrast": "text" }
+  }
+}

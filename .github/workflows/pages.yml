@@ -25,7 +25,18 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: npm run build-storybook
+      - uses: actions/cache@v6
+        id: storybook
+        with:
+          path: storybook-static
+          key: storybook-${{ hashFiles('.storybook/**', 'examples/**', 'package.json', 'package-lock.json') }}
+      - if: steps.storybook.outputs.cache-hit != 'true'
+        run: npm run build-storybook
+      - if: steps.storybook.outputs.cache-hit == 'true'
+        run: |
+          node --test
+          rm -rf storybook-static/docs
+          cp -R docs storybook-static/docs
       - uses: actions/upload-pages-artifact@v4
         with:
           path: storybook-static

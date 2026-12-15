@@ -3,7 +3,7 @@
 
   <section aria-labelledby="spacing-parts">
     <h2 id="spacing-parts">Где измерять расстояние</h2>
-    <p>Измеряйте ширину и высоту элемента по внешнему краю рамки. В размер входят содержимое, внутренние отступы и рамка.</p>
+    <!-- rule:measure -->
     <fieldset class="spacing-inspector">
       <legend>Выберите расстояние на схеме</legend>
       <div class="spacing-options">
@@ -13,11 +13,11 @@
       </div>
       <div class="spacing-stage">
         <div class="spacing-boundary">
-          <span class="spacing-bracket margin-bracket" aria-hidden="true">6U</span>
+          <span class="spacing-bracket margin-bracket" aria-hidden="true"><!-- space:group --></span>
           <div class="spacing-card">
-            <span class="spacing-bracket padding-bracket" aria-hidden="true">4U</span>
+            <span class="spacing-bracket padding-bracket" aria-hidden="true"><!-- space:card --></span>
             <div class="spacing-program">
-              <h3>Субботние мастерские<span class="spacing-bracket gap-bracket" aria-hidden="true">2U</span></h3>
+              <h3>Субботние мастерские<span class="spacing-bracket gap-bracket" aria-hidden="true"><!-- space:related --></span></h3>
               <p><time>11:00</time> Бумага и переплёт</p>
               <p><time>14:00</time> Печать на ткани</p>
             </div>
@@ -25,18 +25,18 @@
         </div>
       </div>
       <div class="spacing-readout">
-        <p data-part="padding"><strong>4U</strong><span>От внутреннего края рамки до содержимого карточки.</span></p>
-        <p data-part="gap"><strong>2U</strong><span>Между соседними строками.</span></p>
-        <p data-part="margin"><strong>6U</strong><span>От края области до внешнего края рамки карточки.</span></p>
+        <div data-part="padding"><strong><!-- space:card --></strong><!-- rule:padding --></div>
+        <div data-part="gap"><strong><!-- space:related --></strong><!-- rule:gap --></div>
+        <div data-part="margin"><strong><!-- space:group --></strong><!-- rule:margin --></div>
       </div>
     </fieldset>
   </section>
 
   <section aria-labelledby="spacing-scale">
     <h2 id="spacing-scale">Шкала</h2>
-    <p><strong>U</strong> — базовая единица для размеров, отступов и скруглений.</p>
-    <p>Расстояние = шаг × U × коэффициент отступов.</p>
-    <p>Для компактной области уменьшите промежутки внутри неё. Сохраните кегль, высоту строки и отступы соседних областей.</p>
+    <!-- rule:unit -->
+    <!-- rule:distance -->
+    <!-- rule:density -->
     <table class="spacing-table scale">
       <caption>Основная шкала</caption>
       <thead><tr><th scope="col">Шаг</th><th scope="col">Пример применения</th></tr></thead>
@@ -47,6 +47,6 @@
       <thead><tr><th scope="col">Шаг</th><th scope="col">Пример применения</th></tr></thead>
       <tbody><!-- detail --></tbody>
     </table>
-    <p class="spacing-formula">Если высота блока уже задана, вычислите внутренние отступы по высоте строки и толщине рамки. Получившееся значение может лежать между ступенями шкалы.</p>
+    <!-- rule:fixed-height -->
   </section>
 </article>

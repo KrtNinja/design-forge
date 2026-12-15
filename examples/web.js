@@ -1,3 +1,7 @@
+export function variables(values, prefix = '') {
+  return Object.entries(values).map(([name, value]) => `  --${prefix}${name}: ${value};`).join('\n');
+}
+
 function textSize(size) {
   return `calc(${size / 16}rem * var(--scale, 1) * var(--text-scale, 1))`;
 }

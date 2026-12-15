@@ -1,8 +1,15 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import palette from '../docs/color-pairs.json' with { type: 'json' };
-import { aaContrast, contrast, formatContrast, isOpaqueHex } from '../examples/color-contrast.js';
-import { actionInks, colorThemes } from '../examples/color-palette.js';
+import colorsFile from '../docs/colors/colors.json' with { type: 'json' };
+import roles from '../docs/colors/color-roles.json' with { type: 'json' };
+import rules from '../docs/colors/colors.rules.json' with { type: 'json' };
+import { contrast, contrastIssues, formatContrast as format } from '../examples/color-contrast.js';
+import { nearestFill } from '../examples/color-match.js';
+import { primaryTextRoles, colorScheme, colorThemes } from '../examples/color-palette.js';
+
+const scheme = colorScheme(colorsFile.palette, roles, rules);
+const aaContrast = rules.contrast;
+const formatContrast = ratio => format(ratio, aaContrast);
 
 test('WCAG 2.2 AA — пороги контраста текста и значимых деталей', () => {
   assert.deepEqual(aaContrast, { text: 4.5, largeText: 3, nonText: 3 });
@@ -20,6 +27,37 @@ test('Контраст чёрного и белого равен 21:1', () => {
   assert.equal(contrast('#000000', '#ffffff'), 21);
 });
 
+test('Подбор сохраняет заливку при достаточном контрасте, включая точное равенство порогу', () => {
+  const fill = '#148F2B';
+  const original = { fill, distance: 0 };
+  assert.deepEqual(nearestFill(fill, '#FFFFFF', aaContrast.largeText), original);
+  assert.deepEqual(nearestFill(fill, '#FFFFFF', contrast(fill, '#FFFFFF')), original);
+  assert.deepEqual(nearestFill(fill, '#000000', aaContrast.text), original);
+});
+
+test('Ближайшая к фирменному цвету заливка по ΔEOK проходит проверку без округления', () => {
+  const white = '#FFFFFF';
+  const result = nearestFill('#148F2B', white, aaContrast.text);
+  assert.equal(result.fill, '#038A25');
+  assert.ok(Math.abs(result.distance - 0.01648934248) < 1e-8);
+  const ratio = contrast(white, result.fill);
+  assert.ok(ratio >= aaContrast.text);
+  assert.equal(format(ratio, aaContrast, 4), '4,5007:1');
+});
+
+test('Подбор учитывает нехватку контраста, даже когда округление даёт значение порога', () => {
+  const { fill } = nearestFill('#168760', '#FFFFFF', aaContrast.text);
+  assert.equal(fill, '#158760');
+  assert.ok(contrast(fill, '#FFFFFF') >= aaContrast.text);
+});
+
+test('Подбор осветляет фон под тёмный текст и не предлагает цвет при недостижимом пороге', () => {
+  const { fill } = nearestFill('#123456', '#000000', aaContrast.text);
+  assert.equal(fill, '#357C9A');
+  assert.ok(contrast(fill, '#000000') >= aaContrast.text);
+  assert.equal(nearestFill('#123456', '#777777', 7), null);
+});
+
 test('Оба цвета для расчёта контраста должны иметь формат #RRGGBB', () => {
   for (const invalid of ['#26262600', '#26262680', '#FFF', '#12345Z', '262626']) {
     assert.throws(() => contrast(invalid, '#FFFFFF'), /#RRGGBB/);
@@ -27,52 +65,92 @@ test('Оба цвета для расчёта контраста должны и
   }
 });
 
-test('У каждой роли палитры задан непрозрачный цвет #RRGGBB', () => {
-  for (const [group, roles] of Object.entries({ common: palette.common, ...palette.themes })) {
-    for (const [role, value] of Object.entries(roles)) {
-      assert.ok(isOpaqueHex(value), `${group}.${role}: ожидается #RRGGBB, получено ${value}`);
-    }
+test('В файле палитры только описание и значения тем', () => {
+  assert.deepEqual(Object.keys(colorsFile), ['palette']);
+  assert.deepEqual(Object.keys(scheme.palette).sort(), ['description', 'themes']);
+  assert.ok(scheme.palette.description.trim());
+});
+
+test('Список ролей Material 3 отделён от дополнений Strict и значений палитры', () => {
+  const { strict, ...material } = roles;
+  const entries = Object.values(material).flatMap(group => Object.entries(group));
+  assert.equal(entries.length, 45);
+  const all = [...entries, ...Object.entries(strict)];
+  assert.equal(new Set(all.map(([id]) => id)).size, all.length);
+  for (const [id, label] of all) assert.ok(label.trim(), id);
+});
+
+test('Для каждой пары известны роли, фоны и порог контраста', () => {
+  const active = new Set();
+  for (const [role, pair] of Object.entries(rules.pairs)) {
+    assert.ok(scheme.roleNames[role], role);
+    assert.ok(pair.backgrounds.length > 0, role);
+    assert.ok(Object.hasOwn(aaContrast, pair.contrast) || (role === 'outline-variant' && pair.contrast === null), role);
+    active.add(pair.foreground);
+    for (const background of pair.backgrounds) active.add(background);
+  }
+  assert.deepEqual(active, new Set(Object.keys(Object.values(colorsFile.palette.themes)[0])));
+});
+
+test('У основного действия и каждого состояния своя роль для надписи на заливке', () => {
+  for (const role of ['primary', 'success', 'warning', 'error', 'info']) {
+    assert.equal(rules.pairs[role].foreground, `on-${role}`);
+    assert.deepEqual(rules.pairs[role].backgrounds, [role]);
   }
 });
 
-test('Палитра с одной темой содержит только эту тему', () => {
-  for (const name of ['light', 'dark']) {
-    const themes = colorThemes({ common: {}, themes: { [name]: {} } });
-    assert.deepEqual(themes.map(theme => theme.name), [name]);
+test('Неизвестные темы и роли не проходят проверку', () => {
+  const copy = structuredClone(scheme);
+  const [name, colors] = Object.entries(copy.palette.themes)[0];
+  colors.other = colors.primary;
+  assert.throws(() => colorThemes(copy), err => err.message.includes(`palette.themes.${name}.other`));
+  copy.palette.themes = { unknown: colors };
+  assert.throws(() => colorThemes(copy), /palette.themes.unknown/);
+});
+
+test('Отсутствующую роль нельзя взять из другой темы или заменить названием оттенка', () => {
+  const copy = structuredClone(scheme);
+  const [name, colors] = Object.entries(copy.palette.themes)[0];
+  const check = () => assert.throws(() => colorThemes(copy), err =>
+    err.message.includes(`palette.themes.${name}.primary`));
+  delete colors.primary;
+  check();
+  colors.primary = 'green';
+  check();
+});
+
+test('Для одной темы достаточно её значений', () => {
+  for (const [name, colors] of Object.entries(scheme.palette.themes)) {
+    const single = { ...scheme, palette: { ...scheme.palette, themes: { [name]: colors } } };
+    assert.deepEqual(colorThemes(single).map(theme => theme.name), [name]);
   }
 });
 
-test('Цвета действия из темы имеют приоритет над общими', () => {
-  const common = { action: '#10BF6A', 'on-action': '#131618' };
-  const light = { action: '#1E405A', 'on-action': '#FFFFFF' };
-  const themes = colorThemes({ common, themes: { light, dark: {} } });
-  assert.deepEqual(themes.map(theme => theme.colors), [light, common]);
+test('Без темы палитра неполна', () => {
+  assert.throws(() => colorThemes({ ...scheme, palette: { themes: {} } }), /хотя бы одна тема/);
 });
 
 test('К светлой и тёмной надписям пример подбирает разные варианты для сравнения', () => {
-  const neutrals = { surface: '#FFFFFF', page: '#F2F3F6', text: '#262626' };
-  assert.deepEqual(actionInks({ ...neutrals, 'on-action': '#FFFFFF' }), ['#262626', '#FFFFFF']);
-  assert.deepEqual(actionInks({ ...neutrals, 'on-action': '#131618' }), ['#FFFFFF', '#131618']);
+  const neutrals = { 'surface-container': '#FFFFFF', surface: '#F2F3F6', 'on-surface': '#262626' };
+  assert.deepEqual(primaryTextRoles({ ...neutrals, 'on-primary': '#FFFFFF' }), ['on-surface', 'on-primary']);
+  assert.deepEqual(primaryTextRoles({ ...neutrals, 'on-primary': '#131618' }), ['surface-container', 'on-primary']);
 });
 
-for (const [name, theme] of Object.entries(palette.themes)) {
-  test(`В таблице схем есть значение каждой роли для темы ${name}`, () => {
-    const roles = Object.keys({ ...palette.common, ...theme }).sort();
-    assert.deepEqual(Object.keys(palette.roleNames).sort(), roles);
-  });
+test('Проверка находит все нарушения, в том числе на втором фоне, и сохраняет цвета', () => {
+  const theme = {
+    name: 'light',
+    colors: { ...colorThemes(scheme)[0].colors, primary: '#6750A4', 'on-primary': '#131618',
+      link: '#737373', surface: '#F2F3F6', 'surface-container': '#FFFFFF' },
+  };
+  const before = structuredClone(theme);
+  const issues = contrastIssues(theme, rules);
+  assert.ok(issues.some(issue => issue.includes('light · on-primary на primary — 2,82:1, минимум 4,5:1')));
+  assert.ok(issues.some(issue => issue.includes('link на surface — 4,27:1')));
+  assert.ok(!issues.some(issue => issue.includes('link на surface-container')));
+  assert.deepEqual(theme, before);
+});
 
-  test(`Контраст цветовых пар в теме ${name}`, () => {
-    const colors = { ...palette.common, ...theme };
-    function check(foreground, background) {
-      const ratio = contrast(colors[foreground], colors[background]);
-      const minimum = ['outline', 'focus'].includes(foreground) ? aaContrast.nonText : aaContrast.text;
-      assert.ok(ratio >= minimum, `${foreground} / ${background}: ${ratio} < ${minimum}`);
-    }
-
-    for (const { foreground, background } of Object.values(palette.groups).flat()) {
-      if (foreground !== 'divider') check(foreground, background);
-    }
-    for (const foreground of ['text', 'link', 'outline', 'focus']) check(foreground, 'page');
-    check('secondary', 'surface');
-  });
-}
+test('Контраст всех обязательных сочетаний во всех темах', () => {
+  const issues = colorThemes(scheme).flatMap(theme => contrastIssues(theme, rules));
+  assert.equal(issues.length, 0, issues.join('\n'));
+});

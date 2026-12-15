@@ -4,12 +4,13 @@ import { readFileSync, readdirSync } from 'node:fs';
 import type from '../docs/typography-scale.json' with { type: 'json' };
 import icons from '../docs/icon-scale.json' with { type: 'json' };
 import levels from '../docs/elevation-scale.json' with { type: 'json' };
-import web from '../examples/web.json' with { type: 'json' };
+import web from '../docs/web.json' with { type: 'json' };
 import { iconSize, textStyle } from '../examples/web.js';
 
 test('Правила и подписи к примерам не привязаны к единицам CSS', () => {
   const pages = readdirSync('examples').filter(name => name.endsWith('.html'));
-  const files = ['docs/design-system-foundations.md', ...pages.map(name => 'examples/' + name)];
+  const docs = readdirSync('docs', { recursive: true }).filter(name => name.endsWith('.md'));
+  const files = [...docs.map(name => 'docs/' + name), ...pages.map(name => 'examples/' + name)];
   for (const file of files) {
     const text = readFileSync(file, 'utf8').replace(/<[^>]*>/g, '');
     assert.doesNotMatch(text, /\b(?:px|rem)\b|\d(?:px|rem)\b|корнев\S* кегл/iu, file);

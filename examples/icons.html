@@ -16,14 +16,14 @@
 
   <section aria-labelledby="icon-size-title">
     <h2 id="icon-size-title">Как выбрать размер</h2>
-    <p>Размер иконки — сторона квадрата с учётом внутренних полей. Размеры иконок рядом с текстом указаны при масштабе текста 100 %. Размер самостоятельной иконки задавайте в U.</p>
+    <!-- rule:icon-size -->
     <ul class="icon-scale"><!-- scale --></ul>
-    <p class="note">Размер области нажатия задавайте отдельно. Если у действия нет видимой подписи, задайте ему имя для программы чтения с экрана.</p>
+    <!-- rule:icon-name -->
   </section>
 
   <section aria-labelledby="icon-line-title">
     <h2 id="icon-line-title">Выравнивание с текстом</h2>
-    <p>Совместите центр квадрата иконки с серединой первой строки, даже если подпись переносится.</p>
+    <!-- rule:icon-line -->
     <figure class="icon-alignment">
       <label><input type="checkbox" name="enlarge-text">Увеличить текст до 150 %</label>
       <div class="icon-line-stage">
@@ -32,13 +32,13 @@
           <span>Запись на вечерние мастерские открыта до пятницы</span>
         </div>
       </div>
-      <figcaption>Полоса отмечает высоту первой строки. Иконка растёт вместе с текстом, а расстояние между ними сохраняется.</figcaption>
+      <figcaption>Полоса отмечает высоту первой строки.</figcaption>
     </figure>
   </section>
 
   <section aria-labelledby="icon-drawing-title">
     <h2 id="icon-drawing-title">Границы рисунка</h2>
-    <p>Выберите рисунок нужного размера. Сохраните пропорции и внутренние поля.</p>
+    <!-- rule:icon-drawing -->
     <figure>
       <div class="icon-diagrams" aria-hidden="true">
         <div class="icon-grid"><svg viewBox="0 0 24 24"><use href="#strict-clock"/></svg></div>
@@ -46,6 +46,6 @@
       </div>
       <figcaption>При одинаковом размере иконок конверт ниже часов. Пунктир показывает границы рисунка с учётом штриха.</figcaption>
     </figure>
-    <p>Если знак кажется смещённым, поправьте рисунок внутри квадрата. Сохраните отступ до текста.</p>
+    <!-- rule:icon-align -->
   </section>
 </article>

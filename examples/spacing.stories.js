@@ -1,10 +1,8 @@
-import type from '../docs/typography-scale.json';
 import { textStyle } from './web.js';
-import { guide, header } from './guide.js';
+import { documented, header } from './guide.js';
 import { topics } from './styles.js';
 import css from './spacing.css?raw';
 import html from './spacing.html?raw';
-import scale from '../docs/spacing-scale.json';
 
 function rows(steps) {
   return steps.map(({ units, use }) => `
@@ -14,16 +12,19 @@ function rows(steps) {
     </tr>`).join('');
 }
 
-const page = html.replace('<!-- header -->', header(topics.spacing))
-  .replace('<!-- layout -->', rows(scale.layout))
-  .replace('<!-- detail -->', rows(scale.detail));
-
-const styles = `.spacing-guide .spacing-program h3 { ${textStyle(type.group)} }
-.spacing-guide .spacing-program p { ${textStyle(type.data)} }`;
-
 export default { title: 'Стили/Отступы' };
 
 export const Spacing = {
   name: 'Отступы',
-  ...guide(page, css + styles),
+  ...documented(({ spacing: scale, type, distances }) => {
+    const page = html.replace('<!-- header -->', header(topics.spacing))
+      .replace(/<!-- space:(\w+) -->/g, (_, key) => distances[key].toLocaleString('ru-RU') + 'U')
+      .replace('<!-- layout -->', rows(scale.layout))
+      .replace('<!-- detail -->', rows(scale.detail));
+
+    const styles = `.spacing-guide .spacing-program h3 { ${textStyle(type.group)} }
+    .spacing-guide .spacing-program p { ${textStyle(type.data)} }`;
+
+    return { html: page, css: css + styles };
+  }),
 };
