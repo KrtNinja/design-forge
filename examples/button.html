@@ -1,0 +1,44 @@
+<article class="guide button-guide" lang="ru">
+  <!-- header -->
+  <nav aria-label="На странице">
+    <a href="#button-variants">Оформление и поведение</a>
+    <a href="#button-size">Размеры и состав</a>
+    <a href="#button-states">Состояния и цвета</a>
+  </nav>
+
+  <!-- demo -->
+
+  <section aria-labelledby="button-size">
+    <h2 id="button-size">Размеры и состав</h2>
+    <table class="scale dimensions">
+      <caption>Базовый размер при масштабе текста 100 %</caption>
+      <thead><tr><th scope="col">Параметр</th><th scope="col">Значение</th><th scope="col">Как измерять</th></tr></thead>
+      <tbody><!-- measures --></tbody>
+    </table>
+    <p>Если места мало, перенесите надпись и увеличьте высоту кнопки. При увеличении текста вместе с ним растут строка и иконка. Отступы, промежуток и радиус сохраняются.</p>
+    <p>Вся кнопка реагирует на нажатие. Проверьте, что контур фокуса виден целиком и не сдвигает соседние элементы.</p>
+  </section>
+
+  <section aria-labelledby="button-states">
+    <h2 id="button-states">Состояния и цвета</h2>
+    <p>При нажатии заливка меняется до тех пор, пока вы удерживаете кнопку. Внутренняя обводка показывает выбор, внешний контур — фокус.</p>
+    <div class="button-settings">
+      <label class="button-picker">Вариант
+        <select name="button-kind"><!-- variants --></select>
+      </label>
+      <label class="button-picker">Тема
+        <select name="table-theme"><!-- table themes --></select>
+      </label>
+    </div>
+    <div class="button-states">
+      <table class="scale" aria-labelledby="button-states">
+        <thead><tr><th scope="col">Состояние</th><th scope="col">Пример</th>
+          <th scope="col">Заливка</th><th scope="col">Текст и иконка</th>
+          <th scope="col">Контуры</th><th scope="col">Глубина</th></tr></thead>
+        <tbody><!-- states --></tbody>
+      </table>
+    </div>
+    <!-- rules -->
+    <p>Недоступная кнопка не получает фокус и не реагирует на нажатие. Если причина неочевидна, объясните её рядом.</p>
+  </section>
+</article>

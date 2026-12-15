@@ -11,3 +11,9 @@ export function textStyle({ size, line, weight }) {
   line-height: calc(${line} / ${size});
   font-weight: ${weight};`;
 }
+
+export function shadowCSS(shadows) {
+  return shadows.map(({ offsetY, blur, spread, opacity }) =>
+    `0 ${offsetY}px ${blur}px ${spread}px rgb(0 0 0 / ${opacity}%)`
+  ).join(', ') || 'none';
+}

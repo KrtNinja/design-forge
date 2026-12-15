@@ -1,5 +1,5 @@
 import type from '../docs/typography-scale.json';
-import { textStyle } from './web.js';
+import { shadowCSS, textStyle } from './web.js';
 import { guide, header } from './guide.js';
 import { topics } from './styles.js';
 import levels from '../docs/elevation-scale.json';
@@ -11,12 +11,6 @@ import html from './elevation.html?raw';
 
 const themes = colorThemes(palette);
 const panelLevel = 2;
-function shadowCSS(shadows) {
-  return shadows.map(({ offsetY, blur, spread, opacity }) =>
-    `0 ${offsetY}px ${blur}px ${spread}px rgb(0 0 0 / ${opacity}%)`
-  ).join(', ') || 'none';
-}
-
 const panelShadow = shadowCSS(web.shadows[panelLevel]);
 
 const styles = [

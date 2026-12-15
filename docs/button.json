@@ -1,0 +1,52 @@
+{
+  "label": "group",
+  "icon": "compact",
+  "paddingInline": 4,
+  "paddingBlock": 2.5,
+  "gap": 2,
+  "radius": 2,
+  "outlineWidth": 0.25,
+  "selectionWidth": 0.5,
+  "selectionInkPercent": 70,
+  "focusWidth": 0.5,
+  "focusOffset": 0.5,
+  "hoverPercent": 8,
+  "pressedPercent": 16,
+  "neutralPercent": 12,
+  "tonalPercent": 16,
+  "looks": {
+    "filled": {
+      "name": "С заливкой",
+      "use": "Главное действие в группе.",
+      "action": ["action", "on-action"],
+      "off": ["neutral", "text"],
+      "on": ["action", "on-action"]
+    },
+    "tonal": {
+      "name": "С мягкой заливкой",
+      "use": "Заметное действие рядом с главным.",
+      "action": ["tonal", "text"],
+      "off": ["tonal", "text"],
+      "on": ["tonal-selected", "text"]
+    },
+    "outlined": {
+      "name": "С контуром",
+      "use": "Второстепенное действие с чёткой границей.",
+      "action": [null, "text"],
+      "off": [null, "text"],
+      "on": ["text", "surface"]
+    },
+    "elevated": {
+      "name": "С тенью",
+      "use": "Действие над неоднородным фоном.",
+      "action": ["surface", "text"],
+      "off": ["surface", "text"],
+      "on": ["action", "on-action"]
+    },
+    "text": {
+      "name": "Текстовая",
+      "use": "Действие с низким приоритетом, например отмена.",
+      "action": [null, "text"]
+    }
+  }
+}
