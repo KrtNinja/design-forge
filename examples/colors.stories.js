@@ -1,13 +1,24 @@
 import { textStyle } from './web.js';
 import { documented, header } from './guide.js';
 import { topics } from './styles.js';
-import { contrast, formatContrast } from './color-contrast.js';
+import { contrast, contrastIssues, formatContrast } from './color-contrast.js';
 import { primaryTextRoles, themePicker, themeStyles } from './color-palette.js';
 import css from './colors.css?raw';
 import html from './colors.html?raw';
 import schemes from './color-schemes.html?raw';
 
-function pairCard({ themes, scheme }, { role, sample, foreground, background }) {
+const samples = {
+  accents: { primary: 'Сохранить', link: 'Условия выдачи' },
+  surfaces: {
+    surface: 'Расписание', 'surface-container': 'Ближайшие занятия',
+    'on-surface-variant': 'Время местное', caption: 'Начало в 10:00',
+  },
+  outlines: { outline: null, focus: null, 'outline-variant': null },
+  states: { success: 'Сохранено', warning: 'Срок завтра', error: 'Сбой отправки', info: 'В очереди' },
+};
+
+function pairCard({ themes, scheme }, role, sample) {
+  const { foreground, backgrounds: [background] } = scheme.pairs[role];
   const values = themes.map(({ name, colors }) => {
     const contentColor = colors[foreground];
     const fill = colors[background];
@@ -98,8 +109,8 @@ export const Color = {
   ...documented(docs => {
     const { themes, scheme } = docs;
     let page = html.replace('<!-- theme picker -->', themePicker(themes));
-    for (const [name, pairs] of Object.entries(scheme.groups)) {
-      const cards = pairs.map(pair => pairCard(docs, pair));
+    for (const [name, group] of Object.entries(samples)) {
+      const cards = Object.entries(group).map(([role, sample]) => pairCard(docs, role, sample));
       page = page.replace(`<!-- ${name} -->`, cards.join('\n'));
     }
     return colorPage(docs, page, false);
@@ -116,7 +127,12 @@ export const Schemes = {
     const comparison = samePrimary
       ? primaryComparison(first, 'Два варианта надписи на заливке', scheme.contrast)
       : themes.map(theme => primaryComparison(theme, `${theme.label}, заливка`, scheme.contrast)).join('\n');
+    const issues = themes.flatMap(theme => contrastIssues(theme, scheme));
+    const report = issues.length
+      ? `<p><strong>Недостаточный контраст</strong></p><ul>${issues.map(issue => `<li>${issue}</li>`).join('')}</ul>`
+      : '<p>Все проверенные пары соответствуют порогам контраста.</p>';
     const page = schemes
+      .replace('<!-- contrast report -->', report)
       .replace('<!-- description -->', () => scheme.palette.description)
       .replace('<!-- primary comparison -->', comparison)
       .replace('<!-- previews -->', themes.map(schemePreview).join('\n'))

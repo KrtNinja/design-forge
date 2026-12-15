@@ -19,7 +19,7 @@ test('Каждая страница читает опубликованные д
 
   const changes = new Map();
   t.mock.method(globalThis, 'fetch', async (path, options) => {
-    assert.match(path, /^\.\/docs\/[\w-]+\.(md|json)$/);
+    assert.match(path, /^\.\/docs\/[\w-]+(?:\.rules)?\.(md|json)$/);
     assert.equal(options.cache, 'no-store');
     return new Response(changes.get(path) ?? readFileSync(path));
   });
@@ -53,13 +53,16 @@ test('Каждая страница читает опубликованные д
     changes.set(path, JSON.stringify(value));
   }
 
-  change('color-pairs.json', scheme => {
+  assert.match(await render(stories.Schemes), /Все проверенные пары соответствуют/);
+  change('colors.json', scheme => {
     scheme.palette.description = 'Палитра расписания';
     const [theme] = Object.values(scheme.palette.themes);
     scheme.palette.themes = {
-      light: { ...theme, primary: '#AABBCC', success: '#BBDDCC', 'on-error': '#123456', 'on-warning': '#102030' },
+      light: { ...theme, primary: '#AABBCC', 'on-primary': '#AABBCC', success: '#BBDDCC', 'on-error': '#123456', 'on-warning': '#102030' },
       dark: { ...theme, primary: '#FFCCBB', focus: '#BBDDCC' },
     };
+  });
+  change('colors.rules.json', scheme => {
     scheme.roleNames.primary = 'Тестовое действие';
   });
   const color = await render(stories.Color);
@@ -74,10 +77,17 @@ test('Каждая страница читает опубликованные д
   assert.ok(color.includes('Текст <code>on-warning</code></span> <code>#102030</code>'));
   assert.match(color, /<h3>Тестовое действие<\/h3>/);
   const schemes = await render(stories.Schemes);
+  assert.match(schemes, /light · on-primary на primary — 1:1, минимум 4,5:1/);
   assert.match(schemes, /для роли «Тестовое действие»/);
   assert.match(schemes, /<caption>Палитра расписания<\/caption>/);
   assert.match(schemes, /<code>primary<\/code>/);
   assert.match(await render(stories.Overview), /--primary: #AABBCC;/);
+
+  const colorsPath = './docs/colors.md';
+  changes.set(colorsPath, readFileSync(colorsPath, 'utf8').replace('<!-- rule:color -->', '<!-- rule:color -->\n\nВыберите фон.'));
+  for (const story of [stories.Color, stories.Overview]) {
+    assert.match(await render(story), /<p>Выберите фон\.<\/p>/);
+  }
 
   change('spacing-scale.json', scale => { scale.layout.find(x => x.id === 'card').units = 7; });
   const spacing = await render(stories.Spacing);

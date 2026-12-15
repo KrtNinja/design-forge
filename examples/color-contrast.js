@@ -26,3 +26,19 @@ export function contrast(foreground, background) {
   const b = luminance(background);
   return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
 }
+
+export function contrastIssues({ name, colors }, { pairs, contrast: thresholds }) {
+  const issues = [];
+  for (const { foreground, backgrounds, contrast: kind } of Object.values(pairs)) {
+    if (kind === null) continue;
+    const minimum = thresholds[kind];
+    if (!Number.isFinite(minimum)) throw new Error(`Неизвестный порог контраста для ${foreground}`);
+    for (const background of backgrounds) {
+      const ratio = contrast(colors[foreground], colors[background]);
+      if (ratio < minimum) {
+        issues.push(`${name} · ${foreground} на ${background} — ${formatContrast(ratio, thresholds)}, минимум ${formatContrast(minimum, thresholds)}`);
+      }
+    }
+  }
+  return issues;
+}

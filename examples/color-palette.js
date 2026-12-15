@@ -5,11 +5,17 @@ const labels = { light: 'Светлая тема', dark: 'Тёмная тема'
 
 export function colorThemes({ palette, roleNames }) {
   const themes = [];
+  for (const name of Object.keys(palette.themes)) {
+    if (!Object.hasOwn(labels, name)) throw new Error(`Неизвестная тема palette.themes.${name}`);
+  }
   for (const [name, label] of Object.entries(labels)) {
+    if (!Object.hasOwn(palette.themes, name)) continue;
     const colors = palette.themes[name];
-    if (!colors) continue;
     for (const role of Object.keys(roleNames)) {
-      if (!isOpaqueHex(colors[role])) throw new Error(`Укажите цвет palette.themes.${name}.${role} в формате #RRGGBB`);
+      if (!isOpaqueHex(colors?.[role])) throw new Error(`Укажите цвет palette.themes.${name}.${role} в формате #RRGGBB`);
+    }
+    for (const role of Object.keys(colors)) {
+      if (!Object.hasOwn(roleNames, role)) throw new Error(`Неизвестная роль palette.themes.${name}.${role}`);
     }
     themes.push({ name, label, colors });
   }

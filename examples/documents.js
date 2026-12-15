@@ -44,13 +44,15 @@ async function read(path) {
 }
 
 export async function loadDocuments() {
-  const [source, scheme, type, icons, spacing, geometry, levels, web] = await Promise.all([
-    read('design-system-foundations.md'), read('color-pairs.json'), read('typography-scale.json'),
+  const [source, colorGuide, { palette }, colorRules, type, icons, spacing, geometry, levels, web] = await Promise.all([
+    read('design-system-foundations.md'), read('colors.md'), read('colors.json'), read('colors.rules.json'),
+    read('typography-scale.json'),
     read('icon-scale.json'), read('spacing-scale.json'), read('geometry-scale.json'),
     read('elevation-scale.json'), read('web.json'),
   ]);
 
-  const rules = rulesFrom(source, scheme, type);
+  const scheme = { ...colorRules, palette };
+  const rules = rulesFrom(source + '\n' + colorGuide, scheme, type);
   const themes = colorThemes(scheme);
   const steps = [...spacing.layout, ...spacing.detail];
   const distances = Object.fromEntries(steps.map(({ id, units }) => [id, units]));
