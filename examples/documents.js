@@ -14,10 +14,10 @@ const markdown = new Marked({
   },
 });
 
-function rulesFrom(source, palette, type) {
+function rulesFrom(source, scheme, type) {
   const values = {
-    roleNames: palette.roleNames,
-    contrast: Object.fromEntries(Object.entries(palette.contrast)
+    roleNames: scheme.roleNames,
+    contrast: Object.fromEntries(Object.entries(scheme.contrast)
       .map(([key, ratio]) => [key, ratio.toLocaleString('ru-RU') + ':1'])),
     type: Object.fromEntries(Object.entries(type)
       .map(([key, { size, line, weight }]) => [key, `с кеглем ${size}, высотой строки ${line} и насыщенностью ${weight}`])),
@@ -44,17 +44,17 @@ async function read(path) {
 }
 
 export async function loadDocuments() {
-  const [source, palette, type, icons, spacing, geometry, levels, web] = await Promise.all([
+  const [source, scheme, type, icons, spacing, geometry, levels, web] = await Promise.all([
     read('design-system-foundations.md'), read('color-pairs.json'), read('typography-scale.json'),
     read('icon-scale.json'), read('spacing-scale.json'), read('geometry-scale.json'),
     read('elevation-scale.json'), read('web.json'),
   ]);
 
-  const rules = rulesFrom(source, palette, type);
-  const themes = colorThemes(palette);
+  const rules = rulesFrom(source, scheme, type);
+  const themes = colorThemes(scheme);
   const steps = [...spacing.layout, ...spacing.detail];
   const distances = Object.fromEntries(steps.map(({ id, units }) => [id, units]));
   const radii = Object.fromEntries(geometry.map(({ id, units }) => [id, units]));
   const depth = Object.fromEntries(levels.map(({ id, level }) => [id, level]));
-  return { rules, palette, themes, type, icons, spacing, distances, geometry, radii, levels, depth, web };
+  return { rules, scheme, themes, type, icons, spacing, distances, geometry, radii, levels, depth, web };
 }

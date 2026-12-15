@@ -1,53 +1,58 @@
 {
   "palette": {
-    "white": "#FFFFFF",
-    "snow": "#F2F3F6",
-    "cloud": "#F2F2F2",
-    "mist": "#EBEBEB",
-    "silver": "#BFC5CA",
-    "steel": "#A0A8B0",
-    "gray": "#737373",
-    "graphite": "#4D4D4D",
-    "slate": "#3A424A",
-    "coal": "#262C31",
-    "ink": "#262626",
-    "night": "#131618",
-    "navy": "#1E405A",
-    "sky": "#1A9CFF",
-    "blue": "#0091FF",
-    "green": "#10BF6A",
-    "orange": "#FF9A32",
-    "red": "#FF5743"
-  },
-  "contrast": { "text": 4.5, "largeText": 3, "nonText": 3 },
-  "themes": {
-    "light": {
-      "page": "snow", "surface": "white", "text": "ink",
-      "secondary": "graphite", "caption": "gray", "link": "navy",
-      "outline": "gray", "focus": "gray", "divider": "mist"
-    },
-    "dark": {
-      "page": "night", "surface": "coal", "text": "cloud",
-      "secondary": "silver", "caption": "steel", "link": "sky",
-      "outline": "silver", "focus": "green", "divider": "slate"
+    "description": "Базовая палитра Strict для примеров таблиц, форм и сводок.",
+    "themes": {
+      "light": {
+        "primary": "#10BF6A",
+        "on-primary": "#131618",
+        "page": "#F2F3F6",
+        "surface": "#FFFFFF",
+        "text": "#262626",
+        "text-secondary": "#4D4D4D",
+        "caption": "#737373",
+        "link": "#1E405A",
+        "outline": "#737373",
+        "focus": "#737373",
+        "divider": "#EBEBEB",
+        "success": "#10BF6A",
+        "warning": "#FF9A32",
+        "error": "#FF5743",
+        "info": "#0091FF",
+        "on-status": "#131618"
+      },
+      "dark": {
+        "primary": "#10BF6A",
+        "on-primary": "#131618",
+        "page": "#131618",
+        "surface": "#262C31",
+        "text": "#F2F2F2",
+        "text-secondary": "#BFC5CA",
+        "caption": "#A0A8B0",
+        "link": "#1A9CFF",
+        "outline": "#BFC5CA",
+        "focus": "#10BF6A",
+        "divider": "#3A424A",
+        "success": "#10BF6A",
+        "warning": "#FF9A32",
+        "error": "#FF5743",
+        "info": "#0091FF",
+        "on-status": "#131618"
+      }
     }
   },
-  "common": {
-    "action": "green", "on-action": "night", "on-status": "night",
-    "success": "green", "warning": "orange", "error": "red", "info": "blue"
-  },
+  "contrast": { "text": 4.5, "largeText": 3, "nonText": 3 },
   "roleNames": {
+    "primary": "Основное действие",
+    "on-primary": "Текст и иконка на заливке основного действия",
     "page": "Фон страницы",
     "surface": "Фон панели",
     "text": "Основной текст",
-    "secondary": "Пояснение на странице",
+    "text-secondary": "Пояснение на странице",
     "caption": "Подпись на панели",
     "link": "Ссылка",
     "outline": "Граница поля",
     "focus": "Контур фокуса",
     "divider": "Разделитель строк",
-    "action": "Основное действие",
-    "on-action": "Текст и иконка на заливке основного действия",
     "success": "Успех",
     "warning": "Предупреждение",
     "error": "Ошибка",
@@ -56,13 +61,13 @@
   },
   "groups": {
     "accents": [
-      { "role": "action", "sample": "Сохранить", "foreground": "on-action", "background": "action" },
+      { "role": "primary", "sample": "Сохранить", "foreground": "on-primary", "background": "primary" },
       { "role": "link", "sample": "Условия выдачи", "foreground": "link", "background": "surface" }
     ],
     "surfaces": [
       { "role": "page", "sample": "Расписание", "foreground": "text", "background": "page" },
       { "role": "surface", "sample": "Ближайшие занятия", "foreground": "text", "background": "surface" },
-      { "role": "secondary", "sample": "Время местное", "foreground": "secondary", "background": "page" },
+      { "role": "text-secondary", "sample": "Время местное", "foreground": "text-secondary", "background": "page" },
       { "role": "caption", "sample": "Начало в 10:00", "foreground": "caption", "background": "surface" }
     ],
     "outlines": [

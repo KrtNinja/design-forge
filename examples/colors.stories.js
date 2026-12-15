@@ -2,20 +2,20 @@ import { textStyle } from './web.js';
 import { documented, header } from './guide.js';
 import { topics } from './styles.js';
 import { contrast, formatContrast } from './color-contrast.js';
-import { actionInks, themePicker, themeStyles } from './color-palette.js';
+import { primaryTextRoles, themePicker, themeStyles } from './color-palette.js';
 import css from './colors.css?raw';
 import html from './colors.html?raw';
 import schemes from './color-schemes.html?raw';
 
-function pairCard({ themes, palette }, { role, sample, foreground, background }) {
+function pairCard({ themes, scheme }, { role, sample, foreground, background }) {
   const values = themes.map(({ name, colors }) => {
-    const ink = colors[foreground];
+    const contentColor = colors[foreground];
     const fill = colors[background];
-    const ratio = contrast(ink, fill);
+    const ratio = contrast(contentColor, fill);
     return `<div class="pair-values pair-${name}">
-      <span>${sample ? 'Текст' : 'Линия'} <code>${ink}</code></span>
+      <span>${sample ? 'Текст' : 'Линия'} <code>${contentColor}</code></span>
       <span>Фон <code>${fill}</code></span>
-      <span>Контраст ${formatContrast(ratio, palette.contrast)}</span>
+      <span>Контраст ${formatContrast(ratio, scheme.contrast)}</span>
     </div>`;
   }).join('\n');
 
@@ -23,18 +23,19 @@ function pairCard({ themes, palette }, { role, sample, foreground, background })
     <div class="color-swatch" style="--swatch-bg: var(--${background}); --swatch-fg: var(--${foreground})">
       <span class="sample-${foreground}">${sample ?? ''}</span>
     </div>
-    <div class="pair-caption"><h3>${palette.roleNames[role]}</h3>${values}</div>
+    <div class="pair-caption"><h3>${scheme.roleNames[role]}</h3>${values}</div>
   </li>`;
 }
 
-function actionComparison({ colors, name }, caption, thresholds) {
-  const fill = colors.action;
-  const samples = actionInks(colors).map(ink => {
-    const ratio = contrast(ink, fill);
+function primaryComparison({ colors, name }, caption, thresholds) {
+  const fill = colors.primary;
+  const samples = primaryTextRoles(colors).map(role => {
+    const contentColor = colors[role];
+    const ratio = contrast(contentColor, fill);
     const verdict = ratio >= thresholds.text ? 'Подходит для обычного текста' : 'Недостаточно для обычного текста';
     return `<li>
-      <div class="color-swatch" data-scheme="${name}" style="--swatch-bg: var(--action); --swatch-fg: ${ink}" aria-hidden="true">Сохранить</div>
-      <div class="pair-caption">Текст <code>${ink}</code> · <strong>${formatContrast(ratio, thresholds)}</strong><br>${verdict}</div>
+      <div class="color-swatch" data-scheme="${name}" style="--swatch-bg: var(--primary); --swatch-fg: var(--${role})" aria-hidden="true">Сохранить</div>
+      <div class="pair-caption">Текст <code>${contentColor}</code> · <strong>${formatContrast(ratio, thresholds)}</strong><br>${verdict}</div>
     </li>`;
   });
   return `<p>${caption} <code>${fill}</code></p>
@@ -65,7 +66,7 @@ function schemeRow(themes, [role, label]) {
     const hex = colors[role];
     return `<td><i aria-hidden="true" data-scheme="${name}" style="background-color: var(--${role})"></i><code>${hex}</code></td>`;
   }).join('');
-  return `<tr><th scope="row">${label}</th>${values}</tr>`;
+  return `<tr><th scope="row">${label}<code>${role}</code></th>${values}</tr>`;
 }
 
 function colorPage({ themes, type }, markup, showSchemes) {
@@ -73,7 +74,7 @@ function colorPage({ themes, type }, markup, showSchemes) {
 .color-guide .scheme-screen { ${textStyle(type.body)} }
 .color-guide .scheme-panel strong { ${textStyle(type.section)} }
 .color-guide :is(.scheme-screen p, .color-swatch, .scheme-values table, .scheme-samples) { ${textStyle(type.data)} }
-.color-guide :is(.scheme-screen h3, .scheme-panel summary, .pair-caption h3, .sample-on-action, .sample-on-status) { ${textStyle(type.group)} }
+.color-guide :is(.scheme-screen h3, .scheme-panel summary, .pair-caption h3, .sample-on-primary, .sample-on-status) { ${textStyle(type.group)} }
 .color-guide :is(.scheme-status, .pair-values) { ${textStyle(type.caption)} }`;
 
   const topic = showSchemes ? {
@@ -95,9 +96,9 @@ export default { title: 'Стили/Цвет' };
 export const Color = {
   name: 'Цветовые роли',
   ...documented(docs => {
-    const { themes, palette } = docs;
+    const { themes, scheme } = docs;
     let page = html.replace('<!-- theme picker -->', themePicker(themes));
-    for (const [name, pairs] of Object.entries(palette.groups)) {
+    for (const [name, pairs] of Object.entries(scheme.groups)) {
       const cards = pairs.map(pair => pairCard(docs, pair));
       page = page.replace(`<!-- ${name} -->`, cards.join('\n'));
     }
@@ -108,18 +109,19 @@ export const Color = {
 export const Schemes = {
   name: 'Цветовые схемы',
   ...documented(docs => {
-    const { themes, palette } = docs;
+    const { themes, scheme } = docs;
     const [first] = themes;
-    const sameAction = themes.every(({ colors }) =>
-      colors.action === first.colors.action && colors['on-action'] === first.colors['on-action']);
-    const comparison = sameAction
-      ? actionComparison(first, 'Два варианта надписи на заливке', palette.contrast)
-      : themes.map(theme => actionComparison(theme, `${theme.label}, заливка`, palette.contrast)).join('\n');
+    const samePrimary = themes.every(({ colors }) =>
+      colors.primary === first.colors.primary && colors['on-primary'] === first.colors['on-primary']);
+    const comparison = samePrimary
+      ? primaryComparison(first, 'Два варианта надписи на заливке', scheme.contrast)
+      : themes.map(theme => primaryComparison(theme, `${theme.label}, заливка`, scheme.contrast)).join('\n');
     const page = schemes
-      .replace('<!-- action comparison -->', comparison)
+      .replace('<!-- description -->', () => scheme.palette.description)
+      .replace('<!-- primary comparison -->', comparison)
       .replace('<!-- previews -->', themes.map(schemePreview).join('\n'))
       .replace('<!-- theme headers -->', themes.map(({ label }) => `<th scope="col">${label}</th>`).join(''))
-      .replace('<!-- scheme rows -->', Object.entries(palette.roleNames).map(row => schemeRow(themes, row)).join('\n'));
+      .replace('<!-- scheme rows -->', Object.entries(scheme.roleNames).map(row => schemeRow(themes, row)).join('\n'));
     return colorPage(docs, page, true);
   }),
 };

@@ -1,27 +1,27 @@
-import { contrast } from './color-contrast.js';
+import { contrast, isOpaqueHex } from './color-contrast.js';
+import { variables } from './web.js';
 
 const labels = { light: 'Светлая тема', dark: 'Тёмная тема' };
 
-export function colorThemes({ palette, common, themes }) {
-  return Object.entries(labels)
-    .filter(([name]) => Object.hasOwn(themes, name))
-    .map(([name, label]) => {
-      const roles = { ...common, ...themes[name] };
-      const colors = {};
-      for (const [role, key] of Object.entries(roles)) {
-        if (!Object.hasOwn(palette, key)) throw new Error(`У роли ${name}.${role} нет цвета «${key}» в палитре`);
-        colors[role] = palette[key];
-      }
-      return { name, label, roles, colors };
-    });
+export function colorThemes({ palette, roleNames }) {
+  const themes = [];
+  for (const [name, label] of Object.entries(labels)) {
+    const colors = palette.themes[name];
+    if (!colors) continue;
+    for (const role of Object.keys(roleNames)) {
+      if (!isOpaqueHex(colors[role])) throw new Error(`Укажите цвет palette.themes.${name}.${role} в формате #RRGGBB`);
+    }
+    themes.push({ name, label, colors });
+  }
+  if (!themes.length) throw new Error('В палитре нужна хотя бы одна тема');
+  return themes;
 }
 
-export function actionInks(colors) {
-  const ink = colors['on-action'];
-  const neutrals = [colors.surface, colors.page, colors.text];
-  const alternative = neutrals.reduce((best, color) =>
-    contrast(ink, color) > contrast(ink, best) ? color : best);
-  return [alternative, ink];
+export function primaryTextRoles(colors) {
+  const ratio = role => contrast(colors['on-primary'], colors[role]);
+  const alternative = ['surface', 'page', 'text'].reduce((best, role) =>
+    ratio(role) > ratio(best) ? role : best);
+  return [alternative, 'on-primary'];
 }
 
 export function themePicker(themes) {
@@ -31,14 +31,10 @@ export function themePicker(themes) {
   return `<fieldset class="scheme-picker"><legend>Тема оформления</legend>\n${radios.join('\n')}</fieldset>`;
 }
 
-export function roleStyles(roles) {
-  return Object.entries(roles).map(([role, key]) => `  --${role}: var(--color-${key});`).join('\n');
-}
-
 export function themeStyles(themes, selector) {
-  return themes.map(({ name, roles }, index) => {
+  return themes.map(({ name, colors }, index) => {
     const target = index === 0 ? selector : `${selector}:has([value="${name}"]:checked)`;
     const preview = selector === '.color-guide' ? `, [data-scheme="${name}"]` : '';
-    return `${target}${preview} {\n  color-scheme: ${name};\n${roleStyles(roles)}\n}`;
+    return `${target}${preview} {\n  color-scheme: ${name};\n${variables(colors)}\n}`;
   }).join('\n');
 }

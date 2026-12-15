@@ -53,21 +53,29 @@ test('Каждая страница читает опубликованные д
     changes.set(path, JSON.stringify(value));
   }
 
-  change('color-pairs.json', palette => {
-    palette.palette.sample = '#AABBCC';
-    palette.palette.nightSample = '#FFCCBB';
-    palette.common.action = 'sample';
-    palette.themes.dark.action = 'nightSample';
-    palette.roleNames.action = 'Тестовое действие';
+  change('color-pairs.json', scheme => {
+    scheme.palette.description = 'Палитра расписания';
+    const [theme] = Object.values(scheme.palette.themes);
+    scheme.palette.themes = {
+      light: { ...theme, primary: '#AABBCC', success: '#BBDDCC' },
+      dark: { ...theme, primary: '#FFCCBB', focus: '#BBDDCC' },
+    };
+    scheme.roleNames.primary = 'Тестовое действие';
   });
   const color = await render(stories.Color);
-  assert.ok(color.includes('--action: var(--color-sample);'));
-  assert.ok(color.includes('--action: var(--color-nightSample);'));
+  assert.ok(color.includes('--primary: #AABBCC;'));
+  assert.ok(color.includes('--primary: #FFCCBB;'));
+  assert.ok(color.includes('--success: #BBDDCC;'));
+  assert.ok(color.includes('--focus: #BBDDCC;'));
+  assert.ok(color.includes('--swatch-bg: var(--primary);'));
   assert.match(color, /Фон <code>#AABBCC<\/code>/);
   assert.match(color, /Фон <code>#FFCCBB<\/code>/);
   assert.match(color, /<h3>Тестовое действие<\/h3>/);
-  assert.match(await render(stories.Schemes), /для роли «Тестовое действие»/);
-  assert.match(await render(stories.Overview), /--color-sample: #AABBCC;/);
+  const schemes = await render(stories.Schemes);
+  assert.match(schemes, /для роли «Тестовое действие»/);
+  assert.match(schemes, /<caption>Палитра расписания<\/caption>/);
+  assert.match(schemes, /<code>primary<\/code>/);
+  assert.match(await render(stories.Overview), /--primary: #AABBCC;/);
 
   change('spacing-scale.json', scale => { scale.layout.find(x => x.id === 'card').units = 7; });
   const spacing = await render(stories.Spacing);

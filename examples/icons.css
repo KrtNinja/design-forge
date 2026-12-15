@@ -18,8 +18,8 @@
     position: relative;
     inline-size: 6rem;
     aspect-ratio: 1;
-    color: var(--icon-ink);
-    background: var(--paper);
+    color: var(--icon-foreground);
+    background: var(--guide-background);
     outline: 1px solid var(--icon-outline);
   }
   & .icon-grid svg { display: block; inline-size: 100%; block-size: 100%; }

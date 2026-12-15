@@ -1,5 +1,5 @@
 .geometry-guide {
-  --tint: color-mix(in srgb, var(--action) 28%, var(--paper));
+  --tint: color-mix(in srgb, var(--primary) 28%, var(--guide-background));
   & .radius-scale {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
@@ -35,6 +35,6 @@
     background: var(--tint);
   }
   & .joined-parts i:first-child { border-radius: var(--radius-medium) var(--radius-joint) var(--radius-joint) var(--radius-medium); }
-  & .joined-parts i:last-child { border-radius: var(--radius-joint) var(--radius-medium) var(--radius-medium) var(--radius-joint); border-inline-start: 0; background: var(--paper); }
+  & .joined-parts i:last-child { border-radius: var(--radius-joint) var(--radius-medium) var(--radius-medium) var(--radius-joint); border-inline-start: 0; background: var(--guide-background); }
   & figcaption { flex: 1 1 17rem; max-inline-size: 55ch; color: var(--muted); }
 }

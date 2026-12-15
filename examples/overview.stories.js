@@ -7,13 +7,13 @@ export default { title: 'Стили/Обзор' };
 const intro = header({
   title: 'Стили',
   rule: 'overview',
-  background: 'var(--art-night)',
-  drawing: `<path fill="var(--action)" d="M0 0h160v52a80 80 0 0 1-160 0Z"/>
-    <path fill="var(--art-sky)" d="M0 212a80 80 0 0 1 160 0Z"/>
-    <path fill="color-mix(in srgb, var(--action) 28%, var(--paper))" d="M160 0h160a160 160 0 0 1-160 160Z"/>
-    <circle cx="240" cy="212" r="76" fill="var(--art-sand)"/>
-    <rect x="320" y="-50" width="160" height="156" rx="78" fill="var(--art-sand)"/>
-    <path fill="var(--action)" d="M320 212a106 106 0 0 1 106-106h54v106Z"/>`,
+  background: 'var(--overview-background)',
+  drawing: `<path fill="var(--primary)" d="M0 0h160v52a80 80 0 0 1-160 0Z"/>
+    <path fill="var(--art-right)" d="M0 212a80 80 0 0 1 160 0Z"/>
+    <path fill="color-mix(in srgb, var(--primary) 28%, var(--guide-background))" d="M160 0h160a160 160 0 0 1-160 160Z"/>
+    <circle cx="240" cy="212" r="76" fill="var(--art-highlight)"/>
+    <rect x="320" y="-50" width="160" height="156" rx="78" fill="var(--art-highlight)"/>
+    <path fill="var(--primary)" d="M320 212a106 106 0 0 1 106-106h54v106Z"/>`,
 });
 
 const cards = Object.values(topics).map(topic => `<a target="_top" href="./?path=/story/${topic.id}">

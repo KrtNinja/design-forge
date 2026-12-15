@@ -1,11 +1,6 @@
 import common from './guide.css?raw';
 import { loadDocuments } from './documents.js';
-import { roleStyles } from './color-palette.js';
-import { textStyle } from './web.js';
-
-function variables(values, prefix = '') {
-  return Object.entries(values).map(([name, value]) => `  --${prefix}${name}: ${value};`).join('\n');
-}
+import { textStyle, variables } from './web.js';
 
 function dimensions(values, unit) {
   return Object.fromEntries(Object.entries(values)
@@ -13,7 +8,7 @@ function dimensions(values, unit) {
     .map(([name, value]) => [name, `calc(${value} * var(--${unit}))`]));
 }
 
-function baseStyles({ web, palette, themes, type, distances, radii }) {
+function baseStyles({ web, themes, type, distances, radii }) {
   return `.guide {
   --u: calc(${web.unitRem}rem * var(--scale, 1));
   --edge: ${web.borderPx}px;
@@ -22,8 +17,7 @@ function baseStyles({ web, palette, themes, type, distances, radii }) {
   --data-line: calc(${type.data.line} / ${type.data.size});
   --font: ${JSON.stringify(web.font)}, system-ui, sans-serif;
 ${variables(web.guide)}
-${variables(palette.palette, 'color-')}
-${roleStyles(themes[0].roles)}
+${variables(themes[0].colors)}
 ${variables(dimensions(distances, 'space'), 'space-')}
 ${variables(dimensions(radii, 'radius-unit'), 'radius-')}
   ${textStyle(type.body)}

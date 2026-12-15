@@ -56,7 +56,7 @@
   }
   & time {
     font-variant-numeric: tabular-nums;
-    color: var(--secondary);
+    color: var(--text-secondary);
   }
   &:has([value="padding"]:checked) .spacing-card,
   &:has([value="gap"]:checked) .spacing-program,

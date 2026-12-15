@@ -10,8 +10,8 @@ html:has(.guide) {
   margin-inline: auto;
   padding: clamp(.75rem, 2vw, 2rem);
   font-family: var(--font);
-  color: var(--ink);
-  background-color: var(--paper);
+  color: var(--guide-text);
+  background-color: var(--guide-background);
   overflow-wrap: anywhere;
 
   & :where(h1, h2, h3, ul, p, fieldset, legend, figure) { margin: 0; padding: 0; }

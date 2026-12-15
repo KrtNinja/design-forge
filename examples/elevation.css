@@ -21,7 +21,7 @@
     inline-size: min(36%, 5rem);
     block-size: 3.25rem;
     border-radius: 0.375rem;
-    background: var(--paper);
+    background: var(--guide-background);
   }
   & .adjacent { gap: 0.75rem; }
   & .joined { flex-direction: column; }
@@ -64,7 +64,7 @@
     border-radius: 0.5rem;
     margin-block-end: 1.25rem;
   }
-  & .depth-scale span:last-child { color: var(--secondary); }
+  & .depth-scale span:last-child { color: var(--text-secondary); }
   & .depth-screen {
     container-type: inline-size;
     --radius: var(--radius-medium);
