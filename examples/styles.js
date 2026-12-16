@@ -38,7 +38,7 @@ export const topics = {
       <circle cx="378" cy="106" r="56" fill="var(--guide-background)"/>`,
   },
   typography: {
-    title: 'Типографика', id: 'стили-типографика--screen',
+    id: 'стили-типографика--screen',
     rule: 'typography',
     background: 'var(--art-contrast)',
     drawing: `<path d="M0 50h480M0 168h480" stroke="var(--art-baseline)" stroke-dasharray="6 6"/>

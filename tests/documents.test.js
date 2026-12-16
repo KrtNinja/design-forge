@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import test from 'node:test';
 import { createServer } from 'vite';
+import { textStyle } from '../examples/web.js';
 
 const files = readdirSync('examples');
 
@@ -52,6 +53,46 @@ test('Каждая страница читает опубликованные д
     update(value);
     changes.set(path, JSON.stringify(value));
   }
+
+  // Оба варианта шкалы и пример зависят от опубликованных документов.
+  const typePath = './docs/typography/typography.md';
+  const source = readFileSync(typePath, 'utf8');
+  changes.set(typePath, [
+    '# Виды текста\n\nТестовая вводная.\n\n',
+    '## Перенос\n\n<!-- demo:screen -->\n\n',
+    '## Размеры\n\n[Все значения](typography.json)\n\n<!-- demo:scale -->\n',
+  ].join(''));
+  const reordered = await render(stories.Screen);
+  assert.match(reordered, /<h1>Виды текста<\/h1>[\s\S]*<h2>Перенос<\/h2>[\s\S]*type-screen"[\s\S]*<h2>Размеры<\/h2>/);
+  assert.ok(reordered.includes('href="./docs/typography/typography.json"'));
+  assert.match(await render(stories.Overview), /<h2>Виды текста<\/h2>\s*<p>Тестовая вводная\.<\/p>/);
+  changes.set(typePath, source.replace('<!-- demo:screen -->', ''));
+  assert.doesNotMatch(await render(stories.Screen), /<div class="type-screen"/);
+  changes.clear();
+
+  const tokens = JSON.parse(readFileSync('docs/typography/typography.json'));
+  const screen = await render(stories.Screen);
+  assert.match(screen, /href="\.\/docs\/typography\/\.\.\/web\.json"/);
+  for (const [id, style] of Object.entries(tokens)) {
+    assert.ok(screen.includes(`<span data-type="${id}">`), id);
+    assert.ok(screen.includes(`<code>${id}</code>`), id);
+    assert.ok(screen.includes(`[data-type="${id}"] { ${textStyle(style)} }`), id);
+  }
+  for (const [, id] of screen.matchAll(/ data-type="([^"]+)"/g)) assert.ok(tokens[id], id);
+  const id = 'md.sys.typescale.body-medium';
+  const updated = { size: 15, 'line-height': 23, weight: 450, tracking: 0.35 };
+  change('typography/typography.json', values => { values[id] = updated; });
+  change('typography/typography-roles.json', roles => { roles.body.medium = 'Запись в журнале'; });
+  change('typography/typography.rules.json', rules => { rules.variants['md.sys.typescale'] = 'Обычный'; });
+  const changed = await render(stories.Screen);
+  assert.ok(changed.includes(`[data-type="${id}"] { ${textStyle(updated)} }`));
+  assert.ok(changed.includes(`<span data-type="${id}">Запись в журнале</span>`));
+  assert.match(changed, /<td>15 \/ 23<\/td>\s*<td>450<\/td>\s*<td>0,35<\/td>/);
+  assert.match(changed, /Обычный<\/label>/);
+  assert.ok((await render(stories.Elevation)).includes(textStyle(updated)));
+  change('typography/typography.rules.json', rules => { rules.minLineHeightRatio = 2; });
+  await assert.rejects(render(stories.Screen), /typography.rules.json/);
+  changes.clear();
 
   const baseline = await render(stories.Baseline);
   assert.match(baseline, /Все проверенные пары соответствуют/);

@@ -1,6 +1,6 @@
-import { Marked } from 'marked';
+import { markdownPage } from './markdown-page.js';
 import { shadowCSS, textStyle } from './web.js';
-import { documented, diagram } from './guide.js';
+import { documented } from './guide.js';
 import { topics } from './styles.js';
 import { contrast, contrastingLabel, contrastIssues, formatContrast } from './color-contrast.js';
 import { primaryTextRoles, themeDifferences, themePicker, themeStyles } from './color-palette.js';
@@ -299,57 +299,33 @@ const demos = {
   report,
 };
 
-function renderPage(file, docs) {
-  const { type, themes, navigation, content, colorTitle, web, depth } = docs;
-  const markdown = new Marked({
-    renderer: {
-      link({ href, tokens }) {
-        const label = this.parser.parseInline(tokens);
-        if (stories[href]) {
-          const selected = href === file ? ' aria-current="page"' : '';
-          return `<a target="_top" href="./?path=/story/${stories[href]}"${selected}>${label}</a>`;
-        }
-        const url = href.startsWith('https://') ? href : `./docs/colors/${href}`;
-        return `<a href="${url}" target="_blank" rel="noopener">${label}</a>`;
-      },
-    },
+function renderPage(docs) {
+  const { type, themes, navigation, colorTitle, web, depth } = docs;
+  const html = markdownPage(docs, {
+    topic: topics.color, className: 'color-guide', demos, stories, navigation, navLabel: colorTitle,
   });
-  const tokens = markdown.lexer(content);
-  const start = tokens.findIndex(token => token.type === 'heading' && token.depth === 2);
-  const intro = tokens.splice(0, start < 0 ? tokens.length : start);
-  const html = `<article class="guide color-guide" lang="ru">
-    <header><div>${markdown.parser(intro)}</div>${diagram(topics.color)}</header>
-    <nav class="sections" aria-label="${colorTitle}">${markdown.parser(navigation)}</nav>
-    <section>${markdown.parser(tokens)}</section>
-  </article>`;
 
   const styles = `
 .color-guide .effect-preview {
   --dialog-shadow: ${shadowCSS(web.shadows[depth.dialog])};
   --scrim-opacity: ${web.scrimOpacity}%;
 }
-.color-guide .role-palette h3 { ${textStyle(type.section)} }
-.color-guide .palette-row li > div:first-child span { ${textStyle(type.group)} }
+.color-guide .role-palette h3 { ${textStyle(type['md.sys.typescale.title-medium'])} }
+.color-guide .palette-row li > div:first-child span { ${textStyle(type['md.sys.typescale.title-small'])} }
 @container (min-width: 12rem) {
-  .color-guide .palette-row li > div:first-child span { ${textStyle(type.section)} }
+  .color-guide .palette-row li > div:first-child span { ${textStyle(type['md.sys.typescale.title-medium'])} }
 }
-.color-guide :is(.palette-row, .color-swatch, .effect-editor, .scheme-values table, .scheme-samples, strict-color-match) { ${textStyle(type.data)} }
-.color-guide .color-swatch > span { ${textStyle(type.group)} }
-.color-guide .color-swatch .sample-large { ${textStyle(type.number)} }
-.color-guide .fixed-samples .color-swatch { ${textStyle(type.body)} }
-.color-guide .fixed-samples .color-swatch > div:first-child span { ${textStyle(type.section)} }
-.color-guide .fixed-samples output { ${textStyle(type.data)} }
-.color-guide .pair-values { ${textStyle(type.caption)} }`;
+.color-guide :is(.palette-row, .color-swatch, .effect-editor, .scheme-values table, .scheme-samples, strict-color-match) { ${textStyle(type['md.sys.typescale.body-medium'])} }
+.color-guide .color-swatch > span { ${textStyle(type['md.sys.typescale.title-small'])} }
+.color-guide .color-swatch .sample-large { ${textStyle(type['md.sys.typescale.headline-small'])} }
+.color-guide .fixed-samples .color-swatch { ${textStyle(type['md.sys.typescale.body-large'])} }
+.color-guide .fixed-samples .color-swatch > div:first-child span { ${textStyle(type['md.sys.typescale.title-medium'])} }
+.color-guide .fixed-samples output { ${textStyle(type['md.sys.typescale.body-medium'])} }
+.color-guide .pair-values { ${textStyle(type['md.sys.typescale.body-small'])} }`;
 
-  return {
-    html: html.replace(/<!-- demo:([\w-]+)(?: ([\p{L}\d -]+))? -->/gu, (_, name, argument) => {
-      if (!Object.hasOwn(demos, name)) throw new Error(`Нет примера «${name}» для ${file}`);
-      return demos[name](docs, argument);
-    }),
-    css: themeStyles(themes, '.color-guide') + css + styles,
-  };
+  return { html, css: themeStyles(themes, '.color-guide') + css + styles };
 }
 
 export function colorPage(file) {
-  return documented(docs => renderPage(file, docs), 'colors/' + file);
+  return documented(renderPage, { pagePath: 'colors/' + file });
 }

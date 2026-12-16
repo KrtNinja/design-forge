@@ -22,8 +22,8 @@ export const Spacing = {
       .replace('<!-- layout -->', rows(scale.layout))
       .replace('<!-- detail -->', rows(scale.detail));
 
-    const styles = `.spacing-guide .spacing-program h3 { ${textStyle(type.group)} }
-    .spacing-guide .spacing-program p { ${textStyle(type.data)} }`;
+    const styles = `.spacing-guide .spacing-program h3 { ${textStyle(type['md.sys.typescale.title-small'])} }
+    .spacing-guide .spacing-program p { ${textStyle(type['md.sys.typescale.body-medium'])} }`;
 
     return { html: page, css: css + styles };
   }),

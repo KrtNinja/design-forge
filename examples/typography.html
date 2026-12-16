@@ -1,51 +1,35 @@
-<article class="guide typography" lang="ru">
-  <!-- header -->
-  <section>
-    <h2>Стили текста</h2>
-    <table class="scale">
-      <caption><!-- font --> · Масштаб текста 100 %</caption>
-      <thead><tr><th scope="col">Назначение</th><th scope="col">Кегль / высота строки</th><th scope="col">Насыщен&shy;ность</th></tr></thead>
-      <tbody><!-- scale --></tbody>
+<div class="type-settings">
+  <fieldset>
+    <legend>Ширина примера</legend>
+    <label><input type="radio" name="width" value="880" checked>Широкая область</label>
+    <label><input type="radio" name="width" value="480">Узкая область</label>
+  </fieldset>
+  <fieldset>
+    <legend>Масштаб текста</legend>
+    <label><input type="radio" name="text" value="1" checked>100 %</label>
+    <label><input type="radio" name="text" value="1.25">125 %</label>
+    <label><input type="radio" name="text" value="1.5">150 %</label>
+    <label><input type="radio" name="text" value="2">200 %</label>
+  </fieldset>
+</div>
+<div class="type-screen" data-type="md.sys.typescale.body-large">
+  <h3 data-type="md.sys.typescale.title-large">Выдача книг в библиотеках города</h3>
+  <small data-type="md.sys.typescale.body-small">Обновлено 10 декабря в 16:30</small>
+  <h4 data-type="md.sys.typescale.title-medium">С начала года</h4>
+  <p>В сводку входят бумажные и электронные книги.</p>
+  <dl data-type="md.sys.typescale.body-medium">
+    <div><dt>Бумажные книги</dt><dd data-type="md.sys.typescale.headline-small">1 248 735</dd></div>
+    <div><dt>Электронные книги</dt><dd data-type="md.sys.typescale.headline-small">32 590</dd></div>
+  </dl>
+  <h4 data-type="md.sys.typescale.title-medium">Выдача по библиотекам</h4>
+  <h5 data-type="md.sys.typescale.title-small" id="operations">Декабрь 2026 года</h5>
+  <div class="records" tabindex="0" role="region" aria-labelledby="operations">
+    <table data-type="md.sys.typescale.body-medium" aria-labelledby="operations">
+      <thead><tr><th>Дата</th><th>Библио&shy;тека</th><th>Книги</th></tr></thead>
+      <tbody>
+        <tr><td>10.12.2026</td><td>Централь&shy;ная городская библиотека иностран&shy;ной литера&shy;туры</td><td>1 248</td></tr>
+        <tr><td>09.12.2026</td><td>Детская библиотека на Садовой улице</td><td>325</td></tr>
+      </tbody>
     </table>
-  </section>
-  <section>
-    <h2>Масштабирование</h2>
-    <!-- rule:type-scale -->
-    <p>Увеличьте текст и сузьте область.</p>
-    <div class="type-settings">
-      <fieldset>
-        <legend>Ширина примера</legend>
-        <label><input type="radio" name="width" value="880" checked>Широкая область</label>
-        <label><input type="radio" name="width" value="480">Узкая область</label>
-      </fieldset>
-      <fieldset>
-        <legend>Масштаб текста</legend>
-        <label><input type="radio" name="text" value="1" checked>100 %</label>
-        <label><input type="radio" name="text" value="1.25">125 %</label>
-        <label><input type="radio" name="text" value="1.5">150 %</label>
-        <label><input type="radio" name="text" value="2">200 %</label>
-      </fieldset>
-    </div>
-    <div class="type-screen type-body">
-      <h3 class="type-page">Выдача книг в библиотеках города</h3>
-      <small class="type-caption">Обновлено 10 декабря в 16:30</small>
-      <h4 class="type-section">С начала года</h4>
-      <p>В сводку входят бумажные и электронные книги.</p>
-      <dl class="type-data">
-        <div><dt>Бумажные книги</dt><dd class="type-number">1 248 735</dd></div>
-        <div><dt>Электронные книги</dt><dd class="type-number">32 590</dd></div>
-      </dl>
-      <h4 class="type-section">Выдача по библиотекам</h4>
-      <h5 class="type-group" id="operations">Данные за 10 декабря</h5>
-      <div class="records" tabindex="0" role="region" aria-labelledby="operations">
-        <table class="type-data" aria-labelledby="operations">
-          <thead><tr><th>Дата</th><th>Библиотека</th><th>Книги</th></tr></thead>
-          <tbody>
-            <tr><td>10.12.2026</td><td>Центральная городская библиотека иностранной литературы</td><td>1 248</td></tr>
-            <tr><td>10.12.2026</td><td>Детская библиотека на Садовой улице</td><td>325</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-  </section>
-</article>
+  </div>
+</div>

@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync, readdirSync } from 'node:fs';
-import type from '../docs/typography-scale.json' with { type: 'json' };
+import type from '../docs/typography/typography.json' with { type: 'json' };
+import typeRoles from '../docs/typography/typography-roles.json' with { type: 'json' };
+import typeRules from '../docs/typography/typography.rules.json' with { type: 'json' };
+import { typeScale } from '../examples/typography.js';
 import icons from '../docs/icon-scale.json' with { type: 'json' };
 import levels from '../docs/elevation-scale.json' with { type: 'json' };
 import web from '../docs/web.json' with { type: 'json' };
@@ -17,21 +20,41 @@ test('Правила и подписи к примерам не привязан
   }
 });
 
-test('Примеры используют кегль, высоту строки и насыщенность каждого стиля', () => {
-  for (const style of Object.values(type)) {
-    const { size, line, weight } = style;
-    assert.ok(size > 0 && line >= size && weight > 0, style.name);
+test('Для пяти ролей Material есть по три размера в обоих вариантах', () => {
+  const scale = typeScale(type, typeRoles, typeRules);
+  assert.deepEqual(Object.keys(typeRoles).sort(), ['body', 'display', 'headline', 'label', 'title']);
+  assert.deepEqual(typeRules.sizes, ['large', 'medium', 'small']);
+  assert.deepEqual(scale.map(group => group.prefix), ['md.sys.typescale', 'md.sys.typescale.emphasized']);
+  assert.equal(Object.keys(type).length, 30);
+  for (const [id, style] of Object.entries(type)) {
+    const { size, 'line-height': line, weight, tracking } = style;
     const css = textStyle(style);
-    assert.ok(css.includes(`${size / 16}rem * var(--scale, 1) * var(--text-scale, 1)`), style.name);
-    assert.ok(css.includes(`${line} / ${size}`), style.name);
-    assert.ok(css.includes(`font-weight: ${weight}`), style.name);
+    assert.ok(css.includes(`${size / 16}rem * var(--scale, 1) * var(--text-scale, 1)`), id);
+    assert.ok(css.includes(`${line} / ${size}`), id);
+    assert.ok(css.includes(`font-weight: ${weight}`), id);
+    assert.ok(css.includes(`letter-spacing: calc(${tracking}em / ${size})`), id);
+  }
+});
+
+test('Шкала отклоняет пропущенные и лишние токены и неверные параметры', () => {
+  const id = 'md.sys.typescale.emphasized.label-large';
+  const { [id]: original, ...rest } = type;
+  const check = tokens => typeScale(tokens, typeRoles, typeRules);
+  assert.throws(() => check(rest), /emphasized.label-large/);
+  assert.throws(() => check({ ...type, unknown: original }), /unknown/);
+  for (const change of [{ size: 0 }, { 'line-height': 1 }, { weight: 0 }, { tracking: null }]) {
+    assert.throws(() => check({ ...rest, [id]: { ...original, ...change } }), /emphasized.label-large/);
   }
 });
 
 test('Иконки у текста масштабируются вместе со строкой, самостоятельная зависит от U', () => {
   const { compact, body, standalone } = icons;
-  for (const [icon, style] of [[compact, type.caption], [compact, type.data], [body, type.body]]) {
-    assert.ok(icon.size > 0 && icon.size <= style.line, style.name);
+  for (const [icon, style] of [
+    [compact, type['md.sys.typescale.body-small']],
+    [compact, type['md.sys.typescale.body-medium']],
+    [body, type['md.sys.typescale.body-large']],
+  ]) {
+    assert.ok(icon.size > 0 && icon.size <= style['line-height'], icon.name);
     assert.equal(iconSize(icon), `calc(${icon.size / 16}rem * var(--scale, 1) * var(--text-scale, 1))`);
   }
   assert.ok(standalone.sizeU > 0);
