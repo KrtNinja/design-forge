@@ -133,19 +133,23 @@ if (globalThis.customElements && !customElements.get('color-pair')) {
   customElements.define('color-pair', class extends HTMLElement {
     connectedCallback() {
       const fields = [...this.querySelectorAll('input')];
-      const [fill, ink] = fields;
-      const minimum = Number(this.dataset.minimum);
+      const [fill, ...inks] = fields;
       const sample = this.querySelector('.color-swatch');
       const reset = this.querySelector('button');
-      const output = this.querySelector('output');
+      const outputs = this.querySelectorAll('output');
 
       const update = () => {
         for (const field of fields) field.previousElementSibling.textContent = field.value.toUpperCase();
         sample.style.backgroundColor = fill.value;
-        sample.style.color = ink.value;
-        const ratio = contrast(fill.value, ink.value);
-        const warning = ratio < minimum ? ` · минимум ${formatContrast(minimum, {})}` : '';
-        output.textContent = `Контраст ${formatContrast(ratio, { minimum })}${warning}`;
+        inks.forEach((ink, index) => {
+          const output = outputs[index];
+          const minimum = Number(output.dataset.minimum ?? this.dataset.minimum);
+          const target = index === 0 ? sample : sample.children[index];
+          target.style.color = ink.value;
+          const ratio = contrast(fill.value, ink.value);
+          const warning = ratio < minimum ? ` · минимум ${formatContrast(minimum, {})}` : '';
+          output.textContent = `Контраст ${formatContrast(ratio, { minimum })}${warning}`;
+        });
         reset.hidden = fields.every(field => field.value === field.defaultValue.toLowerCase());
       };
       this.oninput = update;

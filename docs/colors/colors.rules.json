@@ -24,6 +24,8 @@
       ],
       "contrast": "text"
     },
+    "inverse-on-surface": { "foreground": "inverse-on-surface", "backgrounds": ["inverse-surface"], "contrast": "text" },
+    "inverse-primary": { "foreground": "inverse-primary", "backgrounds": ["inverse-surface"], "contrast": "text" },
     "caption": { "foreground": "caption", "backgrounds": ["surface-container"], "contrast": "text" },
     "outline": { "foreground": "outline", "backgrounds": ["surface-container", "surface"], "contrast": "nonText" },
     "focus": { "foreground": "focus", "backgrounds": ["surface-container", "surface"], "contrast": "nonText" },

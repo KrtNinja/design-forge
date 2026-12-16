@@ -68,6 +68,31 @@ function surfacePicker(docs, backgrounds) {
   return `<fieldset class="surface-picker"><legend>Фон примера</legend>${options.join('\n')}</fieldset>`;
 }
 
+function notice({ themes, scheme }) {
+  const { pairs, contrast } = scheme;
+  const message = pairs['inverse-on-surface'];
+  const action = pairs['inverse-primary'];
+  const [background] = message.backgrounds;
+  const cards = themes.map(({ name, colors }) => `
+    <color-pair class="pair-${name}" data-minimum="${contrast[message.contrast]}">
+      <div class="color-swatch" style="background: var(--${background}); color: var(--${message.foreground})">
+        <span class="sample-${message.foreground}">Запись удалена</span>
+        <span class="sample-${action.foreground}" style="color: var(--${action.foreground})">Отменить</span>
+      </div>
+      <div class="pair-caption">
+        <div class="pair-values">
+          ${colorField('Фон', background, colors[background])}
+          ${colorField('Текст', message.foreground, colors[message.foreground])}
+          <output aria-label="Контраст текста"></output>
+          ${colorField('Действие', action.foreground, colors[action.foreground])}
+          <div><output aria-label="Контраст действия" data-minimum="${contrast[action.contrast]}"></output>
+            <button type="button" hidden>Сбросить</button></div>
+        </div>
+      </div>
+    </color-pair>`);
+  return `<ul class="color-pairs notice"><li>${cards.join('')}</li></ul>`;
+}
+
 function primaryComparison({ colors, name }, caption, thresholds) {
   const fill = colors.primary;
   const variants = primaryTextRoles(colors).map(role => {
@@ -164,6 +189,7 @@ function report({ themes, scheme }) {
 const demos = {
   picker: ({ themes }) => themePicker(themes),
   roles: roleGroup,
+  notice,
   pending: pendingRoles,
   palette: paletteTable,
   preview: ({ themes }) => `<div class="scheme-comparison">${themes.map(schemePreview).join('\n')}</div>`,

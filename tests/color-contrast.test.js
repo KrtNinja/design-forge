@@ -115,6 +115,12 @@ test('На каждой поверхности проверяем основно
   assert.deepEqual(rules.pairs.caption, { foreground: 'caption', backgrounds: ['surface-container'], contrast: 'text' });
 });
 
+test('На инверсном фоне отдельно проверяем контраст текста и действия', () => {
+  for (const foreground of ['inverse-on-surface', 'inverse-primary']) {
+    assert.deepEqual(rules.pairs[foreground], { foreground, backgrounds: ['inverse-surface'], contrast: 'text' });
+  }
+});
+
 test('Неизвестные темы и роли не проходят проверку', () => {
   const copy = structuredClone(scheme);
   const [name, colors] = Object.entries(copy.palette.themes)[0];
