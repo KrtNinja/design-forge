@@ -34,6 +34,11 @@ export function contrast(foreground, background) {
   return ratio(luminance(...linearRgb(foreground)), luminance(...linearRgb(background)));
 }
 
+export function contrastingLabel(background) {
+  const value = luminance(...linearRgb(background));
+  return ratio(0, value) > ratio(1, value) ? 'black' : 'white';
+}
+
 export function forEachContrastingColor(text, minimum, visit) {
   const ink = luminance(...linearRgb(text));
   for (let color = 0; color < 2 ** 24; color++) {

@@ -1,80 +1,80 @@
 {
   "primary": {
-    "primary": "Основное действие",
-    "on-primary": "Текст и иконки на основном акценте",
-    "primary-container": "Фон области с основным акцентом",
-    "on-primary-container": "Текст и иконки на фоне области с основным акцентом"
+    "primary": "Главный",
+    "on-primary": "На главном",
+    "primary-container": "Главный контейнер",
+    "on-primary-container": "На главном контейнере"
   },
   "secondary": {
-    "secondary": "Менее заметный акцент",
-    "on-secondary": "Текст и иконки на вторичном акценте",
-    "secondary-container": "Фон области со вторичным акцентом",
-    "on-secondary-container": "Текст и иконки на фоне области со вторичным акцентом"
+    "secondary": "Дополнительный",
+    "on-secondary": "На дополнительном",
+    "secondary-container": "Дополнительный контейнер",
+    "on-secondary-container": "На дополнительном контейнере"
   },
   "tertiary": {
-    "tertiary": "Дополнительный контрастный акцент",
-    "on-tertiary": "Текст и иконки на дополнительном акценте",
-    "tertiary-container": "Фон области с дополнительным акцентом",
-    "on-tertiary-container": "Текст и иконки на фоне области с дополнительным акцентом"
+    "tertiary": "Третий",
+    "on-tertiary": "На третьем",
+    "tertiary-container": "Третий контейнер",
+    "on-tertiary-container": "На третьем контейнере"
   },
   "error": {
-    "error": "Отметка об ошибке",
-    "on-error": "Текст и иконки на отметке об ошибке",
-    "error-container": "Фон пояснения ошибки",
-    "on-error-container": "Текст и иконки на фоне пояснения ошибки"
+    "error": "Ошибка",
+    "on-error": "Текст и иконки",
+    "error-container": "Контейнер ошибки",
+    "on-error-container": "На контейнере ошибки"
   },
   "surface": {
-    "surface": "Фон страницы",
-    "on-surface": "Основной текст и иконки на поверхностях",
-    "on-surface-variant": "Пояснения и менее заметные иконки",
-    "surface-container-lowest": "Контейнер с наименьшим визуальным акцентом",
-    "surface-container-low": "Контейнер со слабым акцентом",
-    "surface-container": "Фон панели",
-    "surface-container-high": "Контейнер с выраженным акцентом",
-    "surface-container-highest": "Контейнер с наибольшим визуальным акцентом",
-    "surface-bright": "Самая светлая поверхность в текущей теме",
-    "surface-dim": "Самая тёмная поверхность в текущей теме"
+    "surface-dim": "Тусклая поверхность",
+    "surface": "Поверхность",
+    "surface-bright": "Яркая поверхность",
+    "surface-container-lowest": "Самый низкий контейнер",
+    "surface-container-low": "Низкий контейнер",
+    "surface-container": "Базовый контейнер",
+    "surface-container-high": "Высокий контейнер",
+    "surface-container-highest": "Самый высокий контейнер",
+    "on-surface": "На поверхности",
+    "on-surface-variant": "Пояснение"
   },
   "inverse": {
-    "inverse-surface": "Тёмный фон в светлой теме и светлый в тёмной",
-    "inverse-on-surface": "Текст и иконки на инверсной поверхности",
-    "inverse-primary": "Акцент действия на инверсной поверхности"
+    "inverse-surface": "Инверсный фон",
+    "inverse-on-surface": "На инверсном фоне",
+    "inverse-primary": "Инверсный главный"
   },
   "outline": {
-    "outline": "Значимая граница элемента",
-    "outline-variant": "Декоративный разделитель"
+    "outline": "Контур",
+    "outline-variant": "Разделитель"
   },
   "effects": {
-    "shadow": "Цвет тени",
-    "scrim": "Цвет слоя, затемняющего содержимое за диалогом"
+    "shadow": "Тень",
+    "scrim": "Затемнение"
   },
   "fixed": {
-    "primary-fixed": "Постоянный основной акцент",
-    "primary-fixed-dim": "Более тёмный постоянный основной акцент",
-    "on-primary-fixed": "Содержимое на обоих фонах основного акцента",
-    "on-primary-fixed-variant": "Менее заметное содержимое на обоих фонах основного акцента",
-    "secondary-fixed": "Постоянный вторичный акцент",
-    "secondary-fixed-dim": "Более тёмный постоянный вторичный акцент",
-    "on-secondary-fixed": "Содержимое на обоих фонах вторичного акцента",
-    "on-secondary-fixed-variant": "Менее заметное содержимое на обоих фонах вторичного акцента",
-    "tertiary-fixed": "Постоянный дополнительный акцент",
-    "tertiary-fixed-dim": "Более тёмный постоянный дополнительный акцент",
-    "on-tertiary-fixed": "Содержимое на обоих фонах дополнительного акцента",
-    "on-tertiary-fixed-variant": "Менее заметное содержимое на обоих фонах дополнительного акцента"
+    "primary-fixed": "Главный (светлый)",
+    "primary-fixed-dim": "Главный (темнее)",
+    "on-primary-fixed": "Текст на главном",
+    "on-primary-fixed-variant": "Пояснение на главном",
+    "secondary-fixed": "Дополнительный (светлый)",
+    "secondary-fixed-dim": "Дополнительный (темнее)",
+    "on-secondary-fixed": "Текст на дополнительном",
+    "on-secondary-fixed-variant": "Пояснение на дополнительном",
+    "tertiary-fixed": "Третий (светлый)",
+    "tertiary-fixed-dim": "Третий (темнее)",
+    "on-tertiary-fixed": "Текст на третьем",
+    "on-tertiary-fixed-variant": "Пояснение на третьем"
   },
   "text": {
-    "caption": "Подпись на панели",
+    "caption": "Подпись",
     "link": "Ссылка"
   },
   "focus": {
-    "focus": "Контур фокуса"
+    "focus": "Фокус"
   },
   "states": {
     "success": "Успех",
-    "on-success": "Текст и иконки сообщения об успехе",
-    "warning": "Предупреждение",
-    "on-warning": "Текст и иконки предупреждения",
+    "on-success": "Текст и иконки",
     "info": "Информация",
-    "on-info": "Текст и иконки информационного сообщения"
+    "on-info": "Текст и иконки",
+    "warning": "Предупреждение",
+    "on-warning": "Текст и иконки"
   }
 }
