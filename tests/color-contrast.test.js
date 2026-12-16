@@ -5,7 +5,7 @@ import roles from '../docs/colors/color-roles.json' with { type: 'json' };
 import rules from '../docs/colors/colors.rules.json' with { type: 'json' };
 import { contrast, contrastIssues, formatContrast as format } from '../examples/color-contrast.js';
 import { nearestFill } from '../examples/color-match.js';
-import { primaryTextRoles, colorScheme, colorThemes } from '../examples/color-palette.js';
+import { primaryTextRoles, colorScheme, colorThemes, themeDifferences } from '../examples/color-palette.js';
 
 const scheme = colorScheme(colorsFile.palette, roles, rules);
 const aaContrast = rules.contrast;
@@ -122,6 +122,36 @@ test('У каждой акцентной заливки и каждого сос
   }
 });
 
+test('Для каждого фиксированного акцента проверяем два цвета текста на обеих заливках', () => {
+  const expected = new Set();
+  for (const accent of ['primary', 'secondary', 'tertiary']) {
+    const backgrounds = [`${accent}-fixed`, `${accent}-fixed-dim`];
+    for (const role of backgrounds) expected.add(role);
+    for (const foreground of [`on-${accent}-fixed`, `on-${accent}-fixed-variant`]) {
+      expected.add(foreground);
+      assert.deepEqual(rules.pairs[foreground], { foreground, backgrounds, contrast: 'text' });
+    }
+  }
+  assert.deepEqual(new Set(Object.keys(roles.fixed)), expected);
+});
+
+test('У фиксированных ролей одинаковые цвета во всех темах', () => {
+  assert.ok(rules.sameAcrossThemes.includes('fixed'));
+  const themes = colorThemes(scheme);
+  assert.deepEqual(themeDifferences(themes, scheme), []);
+  const { colors } = themes[0];
+  const other = { name: 'other', colors: { ...colors } };
+  const compare = () => themeDifferences([themes[0], other], scheme);
+  other.colors.primary = '#ABCDEF';
+  for (const role of Object.keys(roles.fixed)) {
+    other.colors[role] = colors[role].toLowerCase();
+    assert.deepEqual(compare(), []);
+    other.colors[role] = colors[role].toUpperCase() === '#ABCDEF' ? '#123456' : '#ABCDEF';
+    assert.deepEqual(compare(), [role]);
+    other.colors[role] = colors[role];
+  }
+});
+
 test('На каждой поверхности проверяем основной текст и пояснение, на обычной панели ещё и подпись', () => {
   const backgrounds = Object.keys(roles.surface).filter(role => role.startsWith('surface'));
   const variant = rules.pairs['on-surface-variant'];
@@ -163,7 +193,9 @@ test('Отсутствующую роль нельзя взять из друг�
 test('Для одной темы достаточно её значений', () => {
   for (const [name, colors] of Object.entries(scheme.palette.themes)) {
     const single = { ...scheme, palette: { ...scheme.palette, themes: { [name]: colors } } };
-    assert.deepEqual(colorThemes(single).map(theme => theme.name), [name]);
+    const themes = colorThemes(single);
+    assert.deepEqual(themes.map(theme => theme.name), [name]);
+    assert.deepEqual(themeDifferences(themes, single), []);
   }
 });
 

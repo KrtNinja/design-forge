@@ -103,7 +103,8 @@ test('Каждая страница читает опубликованные д
   assert.match(custom, /id="match-text" value="#FEDCBA"/);
   assert.match(custom, /не ниже 5:1/);
   const singleTheme = await render(stories.Color);
-  assert.match(singleTheme, /<color-pair class="pair-dark" data-minimum="5">/);
+  assert.match(singleTheme, /<color-pair class="pair-dark">/);
+  assert.match(singleTheme, /data-background="primary" data-foreground="on-primary" data-minimum="5"/);
   assert.match(singleTheme, /<input type="color" name="primary" value="#123456" aria-label="Фон primary">/);
   assert.doesNotMatch(singleTheme, /<color-pair class="pair-light"/);
   assert.doesNotMatch(custom, /data-scheme="light"/);
@@ -116,13 +117,10 @@ test('Каждая страница читает опубликованные д
   const { pairs } = JSON.parse(readFileSync('docs/colors/colors.rules.json'));
   const { palette } = JSON.parse(readFileSync('docs/colors/colors.json'));
   const active = Object.values(palette.themes)[0];
-  const [disclosure] = color.match(/<details>[\s\S]*?<\/details>/g) ?? [];
-  assert.match(disclosure, /<summary>[^<]+<\/summary>/);
-  assert.equal(color.match(/<details/g).length, 1);
+  const disclosure = color.match(/<details>[\s\S]*?<\/details>/)?.[0] ?? '';
   const visible = color.replace(disclosure, '');
-  for (const role of Object.keys(active)) {
-    assert.ok(!disclosure.includes(`<code>${role}</code>`), role);
-  }
+  const pending = Object.values(groups).flatMap(group => Object.keys(group)).filter(role => !Object.hasOwn(active, role));
+  assert.equal(Boolean(disclosure), pending.length > 0);
   for (const background of pairs['on-surface-variant'].backgrounds) {
     assert.ok(visible.includes(`name="surface-role" value="${background}"`));
     for (const foreground of ['on-surface', 'on-surface-variant']) {
@@ -140,12 +138,41 @@ test('Каждая страница читает опубликованные д
     assert.equal(disclosure.includes(`<dt><code>${role}</code></dt>`), !Object.hasOwn(active, role), role);
   }
 
+  // В одной карточке меняются обе заливки и два общих цвета текста.
+  for (const [role, pair] of Object.entries(pairs)) {
+    if (!Object.hasOwn(groups.fixed, role)) continue;
+    for (const background of pair.backgrounds) {
+      assert.ok(color.includes(`data-background="${background}" data-foreground="${role}"`));
+    }
+  }
+  change('colors/colors.json', ({ palette }) => {
+    for (const theme of Object.values(palette.themes)) theme['on-primary-fixed-variant'] = '#143014';
+  });
+  const fixed = await render(stories.Color);
+  assert.equal(fixed.match(/name="on-primary-fixed-variant" value="#143014"/g).length, 1);
+  assert.ok(fixed.includes('Пояснение <code>on-primary-fixed-variant</code></span> <code>#143014</code>'));
+  change('colors/colors.json', ({ palette }) => {
+    const [theme] = Object.values(palette.themes);
+    palette.themes = { light: { ...theme, 'primary-fixed': '#ABCDEF' }, dark: { ...theme, 'primary-fixed': '#ACDEFF' } };
+  });
+  for (const story of [stories.Baseline, stories.CustomBrand]) {
+    assert.match(await render(story), /primary-fixed — укажите один цвет во всех темах .*#ABCDEF.*#ACDEFF/);
+  }
+  const different = await render(stories.Color);
+  assert.match(different, /name="primary-fixed" value="#ABCDEF"/);
+  assert.match(different, /name="primary-fixed" value="#ACDEFF"/);
+  changes.clear();
+
   // Для новой текстовой пары достаточно добавить значения и правило в опубликованные JSON.
   change('colors/color-roles.json', ({ surface }) => {
     surface['example-container'] = 'Фон примера';
     surface['on-example-container'] = 'Текст примера';
   });
-  assert.match(await render(stories.Color), /<dt><code>example-container<\/code><\/dt>/);
+  const rolesPath = './docs/colors/color-roles.md';
+  changes.set(rolesPath, readFileSync(rolesPath, 'utf8').replace('Дополнительные роли', 'Роли для согласования'));
+  const pendingPage = await render(stories.Color);
+  assert.match(pendingPage, /<details><summary>Роли для согласования<\/summary>[\s\S]*?<dt><code>example-container<\/code><\/dt>/);
+  assert.doesNotMatch(pendingPage, /<dt><code>primary-fixed<\/code>/);
   change('colors/colors.json', ({ palette }) => {
     for (const theme of Object.values(palette.themes)) {
       theme['example-container'] = theme['surface-container'];

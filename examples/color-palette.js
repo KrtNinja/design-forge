@@ -34,6 +34,12 @@ export function colorThemes({ palette, roleNames }) {
   return themes;
 }
 
+export function themeDifferences(themes, { sameAcrossThemes, roles, roleNames }) {
+  const fixed = sameAcrossThemes.flatMap(group => Object.keys(roles[group]));
+  return fixed.filter(role => Object.hasOwn(roleNames, role) &&
+    new Set(themes.map(({ colors }) => colors[role].toUpperCase())).size > 1);
+}
+
 export function primaryTextRoles(colors) {
   const ratio = role => contrast(colors['on-primary'], colors[role]);
   const alternative = ['surface-container', 'surface', 'on-surface'].reduce((best, role) =>

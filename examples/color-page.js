@@ -3,7 +3,7 @@ import { shadowCSS, textStyle } from './web.js';
 import { documented, diagram } from './guide.js';
 import { topics } from './styles.js';
 import { contrast, contrastIssues, formatContrast } from './color-contrast.js';
-import { primaryTextRoles, themePicker, themeStyles } from './color-palette.js';
+import { primaryTextRoles, themeDifferences, themePicker, themeStyles } from './color-palette.js';
 import { colorPicker } from './color-picker.js';
 import css from './colors.css?raw';
 
@@ -28,13 +28,17 @@ function colorField(label, role, value) {
     <input type="color" name="${role}" value="${value}" aria-label="${label} ${role}"></label>`;
 }
 
+function contrastOutput(background, pair, thresholds, label) {
+  const minimum = pair.contrast === null ? '' : thresholds[pair.contrast];
+  return `<output data-background="${background}" data-foreground="${pair.foreground}" data-minimum="${minimum}" aria-label="Контраст ${label} на ${background}"></output>`;
+}
+
 function pairCard({ themes, scheme }, role, background = scheme.pairs[role].backgrounds[0]) {
   const { foreground, contrast: kind } = scheme.pairs[role];
   const isText = kind === 'text' || kind === 'largeText';
   const sample = isText ? samples[role] ?? samples[foreground] ?? 'Начало занятия' : '';
-  const minimum = kind === null ? '' : scheme.contrast[kind];
   const cards = themes.map(({ name, colors }) => {
-    return `<color-pair class="pair-${name}" data-minimum="${minimum}">
+    return `<color-pair class="pair-${name}">
       <div class="color-swatch" style="background: var(--${background}); color: var(--${foreground})">
         <span class="sample-${foreground}${kind === 'largeText' ? ' sample-large' : ''}">${sample}</span>
       </div>
@@ -43,7 +47,7 @@ function pairCard({ themes, scheme }, role, background = scheme.pairs[role].back
         <div class="pair-values">
           ${colorField('Фон', background, colors[background])}
           ${colorField(isText ? 'Текст' : 'Линия', foreground, colors[foreground])}
-          <div><output></output>
+          <div>${contrastOutput(background, scheme.pairs[role], scheme.contrast, isText ? 'текста' : 'линии')}
             <button type="button" hidden>Сбросить</button></div>
         </div>
       </div>
@@ -52,20 +56,58 @@ function pairCard({ themes, scheme }, role, background = scheme.pairs[role].back
   return `<li>${cards.join('\n')}</li>`;
 }
 
+function roleOption(group, background, foreground, index, cards) {
+  return `<label style="background: var(--${background}); color: var(--${foreground})">
+    <input type="radio" name="${group}-role" value="${background}"${index === 0 ? ' checked' : ''}>
+    <code>${background}</code>
+  </label>
+  <ul class="color-pairs">${cards}</ul>`;
+}
+
 function surfacePicker(docs, backgrounds) {
   const { pairs } = docs.scheme;
   const options = backgrounds.map((background, index) => {
     const { foreground } = pairs[background];
-    return `<label style="background: var(--${background}); color: var(--${foreground})">
-      <input type="radio" name="surface-role" value="${background}"${index === 0 ? ' checked' : ''}>
-      <code>${background}</code>
-    </label>
-    <ul class="color-pairs">
-      ${pairCard(docs, background)}
-      ${pairCard(docs, 'on-surface-variant', background)}
-    </ul>`;
+    return roleOption('surface', background, foreground, index,
+      pairCard(docs, background) + pairCard(docs, 'on-surface-variant', background));
   });
-  return `<fieldset class="surface-picker"><legend>Фон примера</legend>${options.join('\n')}</fieldset>`;
+  return `<fieldset class="role-picker surface-picker"><legend>Фон примера</legend>${options.join('\n')}</fieldset>`;
+}
+
+function fixedPicker({ themes, scheme }) {
+  const { pairs, contrast } = scheme;
+  const differences = themeDifferences(themes, scheme);
+  const options = Object.keys(scheme.roles.fixed).filter(key => pairs[key] && key.endsWith('-fixed'));
+  const items = options.map((key, index) => {
+    const text = pairs[key];
+    const note = pairs[key + '-variant'];
+    const [base, dim] = text.backgrounds;
+    const roles = [base, dim, text.foreground, note.foreground];
+    // У одинаковых цветов один редактор. При расхождении покажем фактические значения каждой темы.
+    const shared = !roles.some(role => differences.includes(role));
+    const samples = text.backgrounds.map(background => `
+      <div class="color-swatch" style="background: var(--${background}); color: var(--${text.foreground})">
+        <div><span class="sample-${text.foreground}">Открытый урок</span>
+          ${contrastOutput(background, text, contrast, 'названия')}</div>
+        <div style="color: var(--${note.foreground})"><span class="sample-${note.foreground}">Вход свободный</span>
+          ${contrastOutput(background, note, contrast, 'пояснения')}</div>
+      </div>`).join('');
+    const cards = (shared ? themes.slice(0, 1) : themes).map(({ name, colors }) => `
+      <color-pair class="pair-${shared ? 'fixed' : name}">
+        <div class="fixed-samples">${samples}</div>
+        <div class="pair-caption">
+          <div class="pair-values">
+            ${colorField('Фон', base, colors[base])}
+            ${colorField('Фон', dim, colors[dim])}
+            ${colorField('Название', text.foreground, colors[text.foreground])}
+            ${colorField('Пояснение', note.foreground, colors[note.foreground])}
+          </div>
+          <button type="button" hidden>Сбросить</button>
+        </div>
+      </color-pair>`);
+    return roleOption('fixed', base, text.foreground, index, `<li>${cards.join('')}</li>`);
+  });
+  return `<fieldset class="role-picker fixed-picker"><legend>Акцент</legend>${items.join('\n')}</fieldset>`;
 }
 
 function notice({ themes, scheme }) {
@@ -74,7 +116,7 @@ function notice({ themes, scheme }) {
   const action = pairs['inverse-primary'];
   const [background] = message.backgrounds;
   const cards = themes.map(({ name, colors }) => `
-    <color-pair class="pair-${name}" data-minimum="${contrast[message.contrast]}">
+    <color-pair class="pair-${name}">
       <div class="color-swatch" style="background: var(--${background}); color: var(--${message.foreground})">
         <span class="sample-${message.foreground}">Запись удалена</span>
         <span class="sample-${action.foreground}" style="color: var(--${action.foreground})">Отменить</span>
@@ -83,9 +125,9 @@ function notice({ themes, scheme }) {
         <div class="pair-values">
           ${colorField('Фон', background, colors[background])}
           ${colorField('Текст', message.foreground, colors[message.foreground])}
-          <output aria-label="Контраст текста"></output>
+          ${contrastOutput(background, message, contrast, 'текста')}
           ${colorField('Действие', action.foreground, colors[action.foreground])}
-          <div><output aria-label="Контраст действия" data-minimum="${contrast[action.contrast]}"></output>
+          <div>${contrastOutput(background, action, contrast, 'действия')}
             <button type="button" hidden>Сбросить</button></div>
         </div>
       </div>
@@ -187,11 +229,11 @@ function roleGroup(docs, groups) {
   return picker + (cards.length ? `<ul class="color-pairs">${cards.join('\n')}</ul>` : '');
 }
 
-function pendingRoles({ scheme }, groups) {
-  const entries = roleEntries(scheme, groups)
+function pendingRoles({ scheme }, title) {
+  const entries = Object.values(scheme.roles).flatMap(group => Object.entries(group))
     .filter(([key]) => !scheme.roleNames[key])
     .map(([key, label]) => `<div><dt><code>${key}</code></dt><dd>${label}</dd></div>`);
-  return entries.length ? `<dl class="pending">${entries.join('\n')}</dl>` : '';
+  return entries.length ? `<details><summary>${title}</summary><dl class="pending">${entries.join('\n')}</dl></details>` : '';
 }
 
 function paletteTable({ scheme, themes }) {
@@ -214,15 +256,21 @@ function comparison({ themes, scheme }) {
 }
 
 function report({ themes, scheme }) {
-  const issues = themes.flatMap(theme => contrastIssues(theme, scheme));
+  const issues = themeDifferences(themes, scheme).map(role => {
+    const values = themes.map(({ name, colors }) => `${name} ${colors[role]}`);
+    return `${role} — укажите один цвет во всех темах (${values.join(', ')})`;
+  });
+  issues.push(...themes.flatMap(theme => contrastIssues(theme, scheme)));
+  const confirmation = themes.length > 1 ? ' Фиксированные цвета в обеих темах совпадают.' : '';
   return issues.length
-    ? `<p><strong>Недостаточный контраст</strong></p><ul>${issues.map(issue => `<li>${issue}</li>`).join('')}</ul>`
-    : '<p>Все проверенные пары соответствуют порогам контраста.</p>';
+    ? `<p><strong>Проверьте цветовую схему</strong></p><ul>${issues.map(issue => `<li>${issue}</li>`).join('')}</ul>`
+    : `<p>Все проверенные пары соответствуют порогам контраста.${confirmation}</p>`;
 }
 
 const demos = {
   picker: ({ themes }) => themePicker(themes),
   roles: roleGroup,
+  fixed: fixedPicker,
   notice,
   effects,
   pending: pendingRoles,
@@ -267,12 +315,15 @@ function renderPage(file, docs) {
 .color-guide :is(.scheme-screen p, .color-swatch, .effect-editor, .scheme-values table, .scheme-samples, strict-color-match) { ${textStyle(type.data)} }
 .color-guide :is(.scheme-screen h3, .scheme-panel summary, .pair-caption h3, .sample-on-primary, .sample-on-secondary, .sample-on-tertiary, .sample-on-error, .sample-on-success, .sample-on-warning, .sample-on-info) { ${textStyle(type.group)} }
 .color-guide .color-swatch .sample-large { ${textStyle(type.number)} }
+.color-guide .fixed-samples .color-swatch { ${textStyle(type.body)} }
+.color-guide .fixed-samples .color-swatch > div:first-child span { ${textStyle(type.section)} }
+.color-guide .fixed-samples output { ${textStyle(type.data)} }
 .color-guide :is(.scheme-status, .pair-values) { ${textStyle(type.caption)} }`;
 
   return {
-    html: html.replace(/<!-- demo:([\w-]+)(?: ([\w-]+(?: [\w-]+)*))? -->/g, (_, name, groups) => {
+    html: html.replace(/<!-- demo:([\w-]+)(?: ([\p{L}\d -]+))? -->/gu, (_, name, argument) => {
       if (!Object.hasOwn(demos, name)) throw new Error(`Нет примера «${name}» для ${file}`);
-      return demos[name](docs, groups);
+      return demos[name](docs, argument);
     }),
     css: themeStyles(themes, '.color-guide') + css + styles,
   };

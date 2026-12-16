@@ -1,6 +1,6 @@
 # План дополнения базовой цветовой схемы
 
-Подобрать и согласовать значения для 35 ролей в светлой и тёмной темах. Дизайнер выбирает цвета, система проверяет результат.
+Для всех 35 дополнительных ролей согласованы [значения в обеих темах](colors.json) и [правила проверки](colors.rules.json).
 
 ## Порядок работы
 
@@ -11,10 +11,10 @@
 - [x] **Surface (6)** — `surface-container-lowest`, `surface-container-low`, `surface-container-high`, `surface-container-highest`, `surface-bright`, `surface-dim`.
 - [x] **Inverse (3)** — `inverse-surface`, `inverse-on-surface`, `inverse-primary`.
 - [x] **Shadow и Scrim (2)** — `shadow`, `scrim`.
-- [ ] **Fixed (12)** — проверить, что фиксированные цвета сохраняются при смене темы.
-  - [ ] `primary-fixed`, `primary-fixed-dim`, `on-primary-fixed`, `on-primary-fixed-variant`.
-  - [ ] `secondary-fixed`, `secondary-fixed-dim`, `on-secondary-fixed`, `on-secondary-fixed-variant`.
-  - [ ] `tertiary-fixed`, `tertiary-fixed-dim`, `on-tertiary-fixed`, `on-tertiary-fixed-variant`.
+- [x] **Fixed (12)** — цвета заливок и текста совпадают в обеих темах.
+  - [x] `primary-fixed`, `primary-fixed-dim`, `on-primary-fixed`, `on-primary-fixed-variant`.
+  - [x] `secondary-fixed`, `secondary-fixed-dim`, `on-secondary-fixed`, `on-secondary-fixed-variant`.
+  - [x] `tertiary-fixed`, `tertiary-fixed-dim`, `on-tertiary-fixed`, `on-tertiary-fixed-variant`.
 
 ## Как согласовать каждую группу
 
