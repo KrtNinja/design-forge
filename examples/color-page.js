@@ -14,7 +14,8 @@ const stories = {
 };
 
 const samples = {
-  primary: 'Сохранить', link: 'Условия выдачи', surface: 'Расписание',
+  primary: 'Записаться', 'primary-container': 'Выбрано · 18:30–19:30',
+  link: 'Условия выдачи', surface: 'Расписание',
   'surface-container': 'Ближайшие занятия', 'on-surface-variant': 'Время местное',
   caption: 'Начало в 10:00', success: 'Сохранено', warning: 'Срок истекает завтра',
   error: 'Сбой отправки', info: 'В очереди',

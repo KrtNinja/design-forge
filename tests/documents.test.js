@@ -110,7 +110,8 @@ test('Каждая страница читает опубликованные д
   assert.match(disclosure, /<summary>[^<]+<\/summary>/);
   assert.equal(color.match(/<details/g).length, 1);
   const visible = color.replace(disclosure, '');
-  for (const role of ['success', 'warning', 'error', 'info']) {
+  assert.doesNotMatch(disclosure, /<code>(on-)?primary-container<\/code>/);
+  for (const role of ['primary', 'primary-container', 'success', 'warning', 'error', 'info']) {
     assert.ok(visible.includes(`class="sample-on-${role}"`), role);
   }
   for (const role of Object.values(groups).flatMap(group => Object.keys(group))) {
@@ -121,25 +122,30 @@ test('Каждая страница читает опубликованные д
   }
 
   // Для новой текстовой пары достаточно добавить значения и правило в опубликованные JSON.
+  change('colors/color-roles.json', ({ primary }) => {
+    primary['example-container'] = 'Фон примера';
+    primary['on-example-container'] = 'Текст примера';
+  });
+  assert.match(await render(stories.Color), /<dt><code>example-container<\/code><\/dt>/);
   change('colors/colors.json', ({ palette }) => {
     for (const theme of Object.values(palette.themes)) {
-      theme['primary-container'] = theme['surface-container'];
-      theme['on-primary-container'] = theme['on-surface'];
+      theme['example-container'] = theme['surface-container'];
+      theme['on-example-container'] = theme['on-surface'];
     }
   });
   change('colors/colors.rules.json', ({ pairs }) => {
-    pairs['primary-container'] = {
-      foreground: 'on-primary-container', backgrounds: ['primary-container'], contrast: 'text',
+    pairs['example-container'] = {
+      foreground: 'on-example-container', backgrounds: ['example-container'], contrast: 'text',
     };
     pairs.warning.contrast = 'largeText';
   });
   const extended = await render(stories.Color);
-  assert.match(extended, /<span class="sample-on-primary-container">[^<\s][^<]*<\/span>/);
-  assert.ok(extended.includes('Текст <code>on-primary-container</code>'));
+  assert.match(extended, /<span class="sample-on-example-container">[^<\s][^<]*<\/span>/);
+  assert.ok(extended.includes('Текст <code>on-example-container</code>'));
   assert.ok(extended.includes('class="sample-on-warning sample-large"'));
   assert.ok(extended.includes('Линия <code>outline</code>'));
   assert.ok(extended.includes('Линия <code>outline-variant</code>'));
-  assert.doesNotMatch(extended, /<dt><code>(on-)?primary-container<\/code>/);
+  assert.doesNotMatch(extended, /<dt><code>(on-)?example-container<\/code>/);
   changes.clear();
 
   // Заголовки, текст, ссылки и порядок разделов задаёт Markdown.

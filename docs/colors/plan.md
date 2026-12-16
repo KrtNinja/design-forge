@@ -4,9 +4,7 @@
 
 ## Порядок работы
 
-Начать с **Primary**. Показать новую пару `primary-container` и `on-primary-container` рядом с уже согласованной парой `primary` и `on-primary` в обеих темах.
-
-- [ ] **Primary (2)** — `primary-container`, `on-primary-container`.
+- [x] **Primary (2)** — `primary-container`, `on-primary-container`.
 - [ ] **Secondary (4)** — `secondary`, `on-secondary`, `secondary-container`, `on-secondary-container`.
 - [ ] **Tertiary (4)** — `tertiary`, `on-tertiary`, `tertiary-container`, `on-tertiary-container`.
 - [ ] **Error (2)** — `error-container`, `on-error-container`.

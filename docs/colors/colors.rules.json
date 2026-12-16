@@ -2,6 +2,7 @@
   "contrast": { "text": 4.5, "largeText": 3, "nonText": 3 },
   "pairs": {
     "primary": { "foreground": "on-primary", "backgrounds": ["primary"], "contrast": "text" },
+    "primary-container": { "foreground": "on-primary-container", "backgrounds": ["primary-container"], "contrast": "text" },
     "link": { "foreground": "link", "backgrounds": ["surface-container", "surface"], "contrast": "text" },
     "surface": { "foreground": "on-surface", "backgrounds": ["surface"], "contrast": "text" },
     "surface-container": { "foreground": "on-surface", "backgrounds": ["surface-container"], "contrast": "text" },

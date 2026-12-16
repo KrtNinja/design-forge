@@ -5,6 +5,8 @@
       "light": {
         "primary": "#038A25",
         "on-primary": "#FFFFFF",
+        "primary-container": "#BCF0B4",
+        "on-primary-container": "#245024",
         "surface": "#F2F3F6",
         "surface-container": "#FFFFFF",
         "on-surface": "#262626",
@@ -26,6 +28,8 @@
       "dark": {
         "primary": "#038A25",
         "on-primary": "#FFFFFF",
+        "primary-container": "#245024",
+        "on-primary-container": "#BCF0B4",
         "surface": "#131618",
         "surface-container": "#262C31",
         "on-surface": "#F2F2F2",

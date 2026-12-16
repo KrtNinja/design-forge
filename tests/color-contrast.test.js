@@ -94,10 +94,11 @@ test('Для каждой пары известны роли, фоны и пор
   assert.deepEqual(active, new Set(Object.keys(Object.values(colorsFile.palette.themes)[0])));
 });
 
-test('У основного действия и каждого состояния своя роль для надписи на заливке', () => {
-  for (const role of ['primary', 'success', 'warning', 'error', 'info']) {
+test('У каждой акцентной заливки и каждого состояния своя роль для надписи', () => {
+  for (const role of ['primary', 'primary-container', 'success', 'warning', 'error', 'info']) {
     assert.equal(rules.pairs[role].foreground, `on-${role}`);
     assert.deepEqual(rules.pairs[role].backgrounds, [role]);
+    assert.equal(rules.pairs[role].contrast, 'text');
   }
 });
 
