@@ -18,7 +18,11 @@
 
 Например, в расписании выделите выбранное время фоном `primary-container`, а кнопку «Записаться» — заливкой `primary`.
 
-<!-- demo:roles primary secondary tertiary fixed -->
+<!-- demo:roles primary -->
+
+Для второстепенного действия, например кнопки «Все даты», используйте заливку `secondary`, для надписи и иконки — `on-secondary`. Выбранный фильтр «Вечером» выделите фоном `secondary-container` и надписью `on-secondary-container`.
+
+<!-- demo:roles secondary tertiary fixed -->
 
 ## Поверхности и текст
 
@@ -68,7 +72,7 @@
 
 ### Акценты и ошибки
 
-Для менее заметного действия подходит `secondary`, для выбранного фильтра — `secondary-container` и `on-secondary-container`. Небольшую деталь, например отметку о новом событии, можно выделить третьим акцентом `tertiary`.
+Небольшую деталь, например отметку о новом событии, можно выделить третьим акцентом `tertiary`.
 
 Для области с пояснением ошибки используйте `error-container` и `on-error-container`.
 

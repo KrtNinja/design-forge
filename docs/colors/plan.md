@@ -5,7 +5,7 @@
 ## Порядок работы
 
 - [x] **Primary (2)** — `primary-container`, `on-primary-container`.
-- [ ] **Secondary (4)** — `secondary`, `on-secondary`, `secondary-container`, `on-secondary-container`.
+- [x] **Secondary (4)** — `secondary`, `on-secondary`, `secondary-container`, `on-secondary-container`.
 - [ ] **Tertiary (4)** — `tertiary`, `on-tertiary`, `tertiary-container`, `on-tertiary-container`.
 - [ ] **Error (2)** — `error-container`, `on-error-container`.
 - [ ] **Surface (6)** — `surface-container-lowest`, `surface-container-low`, `surface-container-high`, `surface-container-highest`, `surface-bright`, `surface-dim`.

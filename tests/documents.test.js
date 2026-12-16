@@ -104,15 +104,19 @@ test('Каждая страница читает опубликованные д
 
   // Каждая роль видна в справочнике. В таблицу схемы входят только роли со значениями.
   const groups = JSON.parse(readFileSync('docs/colors/color-roles.json'));
+  const { pairs } = JSON.parse(readFileSync('docs/colors/colors.rules.json'));
   const { palette } = JSON.parse(readFileSync('docs/colors/colors.json'));
   const active = Object.values(palette.themes)[0];
   const [disclosure] = color.match(/<details>[\s\S]*?<\/details>/g) ?? [];
   assert.match(disclosure, /<summary>[^<]+<\/summary>/);
   assert.equal(color.match(/<details/g).length, 1);
   const visible = color.replace(disclosure, '');
-  assert.doesNotMatch(disclosure, /<code>(on-)?primary-container<\/code>/);
-  for (const role of ['primary', 'primary-container', 'success', 'warning', 'error', 'info']) {
-    assert.ok(visible.includes(`class="sample-on-${role}"`), role);
+  for (const role of Object.keys({ ...groups.primary, ...groups.secondary })) {
+    assert.ok(!disclosure.includes(`<code>${role}</code>`), role);
+  }
+  for (const { foreground, contrast } of Object.values(pairs)) {
+    const size = contrast === 'largeText' ? ' sample-large' : '';
+    assert.ok(visible.includes(`class="sample-${foreground}${size}"`), foreground);
   }
   for (const role of Object.values(groups).flatMap(group => Object.keys(group))) {
     assert.ok(color.includes(`<code>${role}</code>`), role);

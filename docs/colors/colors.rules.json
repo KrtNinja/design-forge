@@ -3,6 +3,8 @@
   "pairs": {
     "primary": { "foreground": "on-primary", "backgrounds": ["primary"], "contrast": "text" },
     "primary-container": { "foreground": "on-primary-container", "backgrounds": ["primary-container"], "contrast": "text" },
+    "secondary": { "foreground": "on-secondary", "backgrounds": ["secondary"], "contrast": "text" },
+    "secondary-container": { "foreground": "on-secondary-container", "backgrounds": ["secondary-container"], "contrast": "text" },
     "link": { "foreground": "link", "backgrounds": ["surface-container", "surface"], "contrast": "text" },
     "surface": { "foreground": "on-surface", "backgrounds": ["surface"], "contrast": "text" },
     "surface-container": { "foreground": "on-surface", "backgrounds": ["surface-container"], "contrast": "text" },
