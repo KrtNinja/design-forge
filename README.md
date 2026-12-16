@@ -37,6 +37,8 @@ Strict задаёт общие правила проектирования ин�
 
 В разделе [«Цвет»](docs/colors/color.md) выберите [роль](docs/colors/color-roles.md), примените [базовую схему](docs/colors/baseline.md) или [подберите свою](docs/colors/custom-brand.md). Дизайнер сохраняет результат в [colors.json](docs/colors/colors.json). Проверьте палитру командой `node --test tests/color-contrast.test.js`. В Storybook результат проверки контраста виден на обеих страницах «Стили → Цвет → Цветовая схема».
 
+В разделе [«Отступы»](docs/spacing/spacing.md) выберите [роль](docs/spacing/spacing-roles.json) и найдите соответствующий токен в [шкале Material Design 3](docs/spacing/spacing.json). Проверьте шкалу командой `node --test tests/spacing.test.js`.
+
 ## Запуск Storybook
 
 Проверено на Node.js 24 с npm. В корне репозитория выполните
@@ -54,7 +56,7 @@ npm run storybook
 
 При работе через `npm run storybook` после правки Markdown или JSON в `docs/` обновите страницу.
 
-Команда `npm run build-storybook` создаёт статическую версию в `storybook-static/`. Откройте её через локальный HTTP-сервер. Для обновления правил и значений замените `storybook-static/docs/` содержимым `docs/` и обновите страницу. В разделах «Цвет» и «Типографика» так же обновляются заголовки, ссылки и порядок разделов. При изменении кода примеров или меню Storybook выполните сборку заново.
+Команда `npm run build-storybook` создаёт статическую версию в `storybook-static/`. Откройте её через локальный HTTP-сервер. Для обновления правил и значений замените `storybook-static/docs/` содержимым `docs/` и обновите страницу. В разделах «Цвет», «Типографика» и «Отступы» так же обновляются заголовки, ссылки и порядок разделов. При изменении кода примеров или меню Storybook выполните сборку заново.
 
 ## Публикация Storybook
 

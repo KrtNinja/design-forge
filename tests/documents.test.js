@@ -275,10 +275,67 @@ test('Каждая страница читает опубликованные д
     assert.equal(page.match(/aria-current="page"/g)?.length, 1);
   }
 
-  change('spacing-scale.json', scale => { scale.layout.find(x => x.id === 'card').units = 7; });
+  changes.clear();
+
+  // Схема, таблица и CSS читают одно значение и следуют за назначением роли.
+  const scale = 'spacing/spacing.json';
+  const roleFile = 'spacing/spacing-roles.json';
+  const steps = JSON.parse(readFileSync('docs/' + scale));
+  const roles = JSON.parse(readFileSync('docs/' + roleFile));
+  const originalSpacing = await render(stories.Spacing);
+  const rows = originalSpacing.match(/<tr>[\s\S]*?<\/tr>/g);
+  for (const { id, units } of steps) {
+    const name = id.replace('ds.space.', 'space');
+    const row = rows.find(html => html.includes('<code>' + name + '</code>'));
+    assert.ok(row?.includes(id) && row.includes('>' + units.toLocaleString('ru-RU') + 'U</span>'), id);
+    for (const role of roles.filter(role => role.token === id)) {
+      assert.ok(row.includes('<code>' + role.id + '</code>') && row.includes(role.use), role.id);
+    }
+  }
+
+  change(roleFile, data => { data.find(role => role.id === 'card').token = 'ds.space.200'; });
+  change(scale, data => {
+    data.find(step => step.id === 'ds.space.200').units = 7;
+    data.find(step => step.id === 'ds.space.450').units = 9;
+  });
   const spacing = await render(stories.Spacing);
   assert.ok(spacing.includes('--space-card: calc(7 * var(--space))'));
-  assert.ok(spacing.includes('<strong>7U</strong>'));
+  assert.match(spacing, /<code>space200<\/code> · 7U/);
+  assert.match(spacing, /padding-bracket" aria-hidden="true">7U/);
+  assert.match(spacing, /<span class="spacing-value">7U<\/span><i aria-hidden="true" style="--steps: 7"/);
+
+  change(roleFile, data => {
+    const role = data.find(role => role.id === 'card');
+    role.token = 'ds.space.450';
+    role.use = 'Поля примера';
+  });
+  const reassigned = await render(stories.Spacing);
+  assert.match(reassigned, /<code>space450<\/code> · 9U/);
+  assert.ok(reassigned.includes('--space-card: calc(9 * var(--space))'));
+  assert.match(reassigned, /<code>card<\/code> Поля примера/);
+  change(roleFile, data => { data[0].token = 'missing'; });
+  await assert.rejects(render(stories.Spacing), /Нет токена missing/);
+  changes.clear();
+
+  change('spacing/spacing.rules.json', rules => { rules.increasingRoles.reverse(); });
+  await assert.rejects(render(stories.Spacing), /spacing.rules.json/);
+  changes.clear();
+
+  const spacingPath = './docs/spacing/spacing.md';
+  changes.set(spacingPath, [
+    '# Расстояния', 'Описание **шкалы**.', '## Размеры', '<!-- demo:scale -->',
+    '## Пример', '[Назначения](spacing-roles.json)', '<!-- demo:measure -->',
+  ].join('\n\n'));
+  const reorderedSpacing = await render(stories.Spacing);
+  assert.match(reorderedSpacing, /<h1>Расстояния<\/h1>\s*<p>Описание <strong>шкалы<\/strong>\.<\/p>/);
+  assert.match(reorderedSpacing, /<h2>Размеры<\/h2>[\s\S]*spacing-table[\s\S]*<h2>Пример<\/h2>[\s\S]*spacing-inspector/);
+  assert.ok(reorderedSpacing.includes('href="./docs/spacing/spacing-roles.json"'));
+  assert.match(await render(stories.Overview), /<h2>Расстояния<\/h2>\s*<p>Описание <strong>шкалы<\/strong>\.<\/p>/);
+  changes.set(spacingPath, '# Отступы\n\nТолько текст.');
+  assert.doesNotMatch(await render(stories.Spacing), /<fieldset|<table/);
+  changes.set(spacingPath, '# Отступы\n\n<!-- demo:unknown -->');
+  await assert.rejects(render(stories.Spacing), /Нет примера «unknown»/);
+  changes.clear();
 
   const path = './docs/design-system-foundations.md';
   const original = readFileSync(path, 'utf8');

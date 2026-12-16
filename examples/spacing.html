@@ -1,52 +1,27 @@
-<article class="guide spacing-guide" lang="ru">
-  <!-- header -->
-
-  <section aria-labelledby="spacing-parts">
-    <h2 id="spacing-parts">Где измерять расстояние</h2>
-    <!-- rule:measure -->
-    <fieldset class="spacing-inspector">
-      <legend>Выберите расстояние на схеме</legend>
-      <div class="spacing-options">
-        <label><input type="radio" name="spacing-part" value="padding" checked>Внутренний отступ</label>
-        <label><input type="radio" name="spacing-part" value="gap">Промежуток</label>
-        <label><input type="radio" name="spacing-part" value="margin">Внешнее поле</label>
-      </div>
-      <div class="spacing-stage">
-        <div class="spacing-boundary">
-          <span class="spacing-bracket margin-bracket" aria-hidden="true"><!-- space:group --></span>
-          <div class="spacing-card">
-            <span class="spacing-bracket padding-bracket" aria-hidden="true"><!-- space:card --></span>
-            <div class="spacing-program">
-              <h3>Субботние мастерские<span class="spacing-bracket gap-bracket" aria-hidden="true"><!-- space:related --></span></h3>
-              <p><time>11:00</time> Бумага и переплёт</p>
-              <p><time>14:00</time> Печать на ткани</p>
-            </div>
-          </div>
+<fieldset class="spacing-inspector">
+  <legend>Выберите расстояние на схеме</legend>
+  <div class="spacing-options">
+    <label><input type="radio" name="spacing-part" value="padding" checked>
+      <span>Внутренний отступ<small><!-- token:card --></small></span>
+    </label>
+    <label><input type="radio" name="spacing-part" value="gap">
+      <span>Промежуток<small><!-- token:item --></small></span>
+    </label>
+    <label><input type="radio" name="spacing-part" value="margin">
+      <span>Внешнее поле<small><!-- token:group --></small></span>
+    </label>
+  </div>
+  <div class="spacing-stage">
+    <div class="spacing-boundary">
+      <span class="spacing-bracket margin-bracket" aria-hidden="true"><!-- value:group --></span>
+      <div class="spacing-card">
+        <span class="spacing-bracket padding-bracket" aria-hidden="true"><!-- value:card --></span>
+        <div class="spacing-program">
+          <h3>Субботние мастерские</h3>
+          <p><time>11:00</time> Бумага и переплёт<span class="spacing-bracket gap-bracket" aria-hidden="true"><!-- value:item --></span></p>
+          <p><time>14:00</time> Печать на ткани</p>
         </div>
       </div>
-      <div class="spacing-readout">
-        <div data-part="padding"><strong><!-- space:card --></strong><!-- rule:padding --></div>
-        <div data-part="gap"><strong><!-- space:related --></strong><!-- rule:gap --></div>
-        <div data-part="margin"><strong><!-- space:group --></strong><!-- rule:margin --></div>
-      </div>
-    </fieldset>
-  </section>
-
-  <section aria-labelledby="spacing-scale">
-    <h2 id="spacing-scale">Шкала</h2>
-    <!-- rule:unit -->
-    <!-- rule:distance -->
-    <!-- rule:density -->
-    <table class="spacing-table scale">
-      <caption>Основная шкала</caption>
-      <thead><tr><th scope="col">Шаг</th><th scope="col">Пример применения</th></tr></thead>
-      <tbody><!-- layout --></tbody>
-    </table>
-    <table class="spacing-table scale">
-      <caption>Точная настройка внутри компонента</caption>
-      <thead><tr><th scope="col">Шаг</th><th scope="col">Пример применения</th></tr></thead>
-      <tbody><!-- detail --></tbody>
-    </table>
-    <!-- rule:fixed-height -->
-  </section>
-</article>
+    </div>
+  </div>
+</fieldset>
