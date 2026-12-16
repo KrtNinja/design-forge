@@ -1,14 +1,13 @@
 import { markdownPage } from './markdown-page.js';
 import { spacingPage } from './documents.js';
-import { textStyle } from './web.js';
+import { scaledSize, textStyle } from './web.js';
 import { documented } from './guide.js';
 import { topics } from './styles.js';
 import css from './spacing.css?raw';
 import inspector from './spacing.html?raw';
 
 const shortName = id => id.split('.').at(-1);
-const number = new Intl.NumberFormat('ru-RU', { maximumSignificantDigits: 15 });
-const distance = units => number.format(units) + 'U';
+const distance = new Intl.NumberFormat('ru-RU', { maximumSignificantDigits: 21, useGrouping: false }).format;
 
 function measure({ spacingRoles, distances }) {
   return inspector.replace(/<!-- (token|value):(\w+) -->/g, (_, part, role) => {
@@ -20,12 +19,12 @@ function measure({ spacingRoles, distances }) {
 }
 
 function scale({ spacing, spacingRoles }) {
-  const rows = spacing.map(({ id, units }) => {
+  const rows = spacing.map(({ id, size }) => {
     const uses = spacingRoles.filter(role => role.token === id)
       .map(role => `<div><code>${role.id}</code> ${role.use}</div>`);
     return `<tr>
       <th scope="row"><code>${shortName(id)}</code><small>${id}</small></th>
-      <td><span class="spacing-value">${distance(units)}</span><i aria-hidden="true" style="--steps: ${units}"></i></td>
+      <td><span class="spacing-value">${distance(size)}</span><i aria-hidden="true" style="--distance: ${scaledSize(size, 'spacing')}"></i></td>
       <td>${uses.join('') || '—'}</td>
     </tr>`;
   });

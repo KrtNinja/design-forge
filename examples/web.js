@@ -8,16 +8,21 @@ export function shadowCSS(shadows) {
   ).join(', ') || 'none';
 }
 
-function textSize(size) {
-  return `calc(${size / 16}rem * var(--scale, 1) * var(--text-scale, 1))`;
+export function rem(size) {
+  return `${size / 16}rem`;
 }
 
-export function iconSize({ size, sizeU }) {
-  return sizeU === undefined ? textSize(size) : `calc(${sizeU} * var(--u))`;
+export function scaledSize(size, scale) {
+  const factor = scale ? ` * var(--${scale}-scale, 1)` : '';
+  return `calc(${rem(size)} * var(--scale, 1)${factor})`;
+}
+
+export function iconSize({ size, scaleWithText }) {
+  return scaledSize(size, scaleWithText ? 'text' : null);
 }
 
 export function textStyle({ size, 'line-height': line, weight, tracking }) {
-  return `font-size: ${textSize(size)};
+  return `font-size: ${scaledSize(size, 'text')};
   line-height: calc(${line} / ${size});
   font-weight: ${weight};
   letter-spacing: calc(${tracking}em / ${size});`;

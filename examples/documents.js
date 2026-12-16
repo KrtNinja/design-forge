@@ -79,7 +79,7 @@ export async function loadDocuments({ pagePath, overview } = {}) {
   const content = page && resolveContrast(page, scheme);
   const themes = colorThemes(scheme);
   const distances = spacingDistances(spacing, spacingRoles, spacingRules);
-  const radii = Object.fromEntries(geometry.map(({ id, units }) => [id, units]));
+  const radii = Object.fromEntries(geometry.map(({ id, size }) => [id, size]));
   const depth = Object.fromEntries(levels.map(({ id, level }) => [id, level]));
   return { rules, scheme, themes, colorTitle, navigation, pagePath, content, type, titles, scale,
     icons, spacing, spacingRoles, distances, geometry, radii, levels, depth, web };

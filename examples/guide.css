@@ -3,9 +3,10 @@ html:has(.guide) {
   background-color: Canvas;
 }
 
+/* Внутренние размеры образцов в colors.css. */
+.color-guide { --u: calc(.25rem * var(--scale, 1)); }
+
 .guide {
-  --space: calc(var(--u) * var(--spacing-scale, 1));
-  --radius-unit: calc(var(--u) * var(--radius-scale, 1));
   max-inline-size: 70rem;
   margin-inline: auto;
   padding: clamp(.75rem, 2vw, 2rem);

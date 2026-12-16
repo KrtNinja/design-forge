@@ -6,10 +6,10 @@ import { textStyle } from '../examples/web.js';
 
 const files = readdirSync('examples');
 
-test('В примерах нет копий цветов, подписей в U и встроенных при сборке правил', () => {
+test('В примерах нет копий цветов и встроенных при сборке правил', () => {
   for (const file of files) {
     const source = readFileSync('examples/' + file, 'utf8');
-    assert.doesNotMatch(source, /#(?:[\da-f]{3,4}|[\da-f]{6}|[\da-f]{8})\b|\dU\b/i, file);
+    assert.doesNotMatch(source, /#(?:[\da-f]{3,4}|[\da-f]{6}|[\da-f]{8})\b/i, file);
     assert.doesNotMatch(source, /['"]\.\.\/docs\//, file);
   }
 });
@@ -39,6 +39,7 @@ test('Каждая страница читает опубликованные д
       const result = await render(story);
       assert.equal(await render(story), result, file);
       assert.doesNotMatch(result, /<!--\s*(?:demo|rule):|undefined|NaN|(?<![\w-])(?:roleNames|contrast|type)\.[\w-]+\b/, file);
+      assert.doesNotMatch(result, /(?:\b|\d)U\b/, file);
       const declarations = new Set([...result.matchAll(/--([\w-]+)\s*:/g)].map(m => m[1]));
       for (const [, id] of result.matchAll(/var\(--([\w-]+)\)/g)) {
         assert.ok(declarations.has(id), `В ${file} нет значения --${id}`);
@@ -283,6 +284,17 @@ test('Каждая страница читает опубликованные д
 
   changes.clear();
 
+  // Размеры иконок и радиусов независимы от шкалы отступов.
+  change('geometry-scale.json', data => { data.find(item => item.id === 'medium').size = 10; });
+  change('icon-scale.json', data => { data.standalone.size = 28; });
+  const geometry = await render(stories.Geometry);
+  const icons = await render(stories.Icons);
+  assert.ok(geometry.includes('--radius-medium: calc(0.625rem * var(--scale, 1) * var(--radius-scale, 1))'));
+  assert.ok(geometry.includes('Внешний радиус — 10, на стыке — 0.'));
+  assert.ok(icons.includes('--size: calc(1.75rem * var(--scale, 1))'));
+  assert.ok(icons.includes('<strong>28</strong>'));
+  changes.clear();
+
   // Схема, таблица и CSS читают одно значение и следуют за назначением роли.
   const scale = 'spacing/spacing.json';
   const roleFile = 'spacing/spacing-roles.json';
@@ -296,12 +308,12 @@ test('Каждая страница читает опубликованные д
   assert.ok(originalSpacing.includes(`href="${encodeURI('#своя-шкала')}" target="_self"`));
   assert.ok(originalSpacing.includes('<h2 id="своя-шкала">Своя шкала</h2>'));
   const rows = originalSpacing.match(/<tr>[\s\S]*?<\/tr>/g);
-  for (const { id, units } of steps) {
+  for (const { id, size } of steps) {
     const name = id.slice('ds.sys.measurement.'.length);
     const row = rows.find(html => html.includes('<code>' + name + '</code>'));
-    const displayed = row?.match(/<span class="spacing-value">([^<]+)U<\/span>/)?.[1];
+    const displayed = row?.match(/<span class="spacing-value">([^<]+)<\/span>/)?.[1];
     assert.ok(row?.includes(id), id);
-    assert.equal(Number(displayed?.replace(/\s/g, '').replace(',', '.')), units, id);
+    assert.equal(Number(displayed?.replace(/\s/g, '').replace(',', '.')), size, id);
     for (const role of roles.filter(role => role.token === id)) {
       assert.ok(row.includes('<code>' + role.id + '</code>') && row.includes(role.use), role.id);
     }
@@ -309,13 +321,15 @@ test('Каждая страница читает опубликованные д
 
   change(roleFile, data => { data.find(role => role.id === 'card').token = 'ds.sys.measurement.space200'; });
   change(scale, data => {
-    for (const step of data) step.units = 1.5 * Number(step.id.split('space').at(-1)) / 100;
+    for (const step of data) step.size = 6 * Number(step.id.split('space').at(-1)) / 100;
   });
   const spacing = await render(stories.Spacing);
-  assert.ok(spacing.includes('--space-card: calc(3 * var(--space))'));
-  assert.match(spacing, /<code>space200<\/code> · 3U/);
-  assert.match(spacing, /padding-bracket" aria-hidden="true">3U/);
-  assert.match(spacing, /<span class="spacing-value">3U<\/span><i aria-hidden="true" style="--steps: 3"/);
+  const cardSize = 'calc(0.75rem * var(--scale, 1) * var(--spacing-scale, 1))';
+  assert.ok(spacing.includes(`--space-card: ${cardSize}`));
+  assert.ok((await render(stories.Baseline)).includes(`--space-card: ${cardSize}`));
+  assert.match(spacing, /<code>space200<\/code> · 12/);
+  assert.match(spacing, /padding-bracket" aria-hidden="true">12/);
+  assert.ok(spacing.includes(`<span class="spacing-value">12</span><i aria-hidden="true" style="--distance: ${cardSize}"`));
 
   change(roleFile, data => {
     const role = data.find(role => role.id === 'card');
@@ -323,8 +337,8 @@ test('Каждая страница читает опубликованные д
     role.use = 'Поля примера';
   });
   const reassigned = await render(stories.Spacing);
-  assert.match(reassigned, /<code>space450<\/code> · 6,75U/);
-  assert.ok(reassigned.includes('--space-card: calc(6.75 * var(--space))'));
+  assert.match(reassigned, /<code>space450<\/code> · 27/);
+  assert.ok(reassigned.includes('--space-card: calc(1.6875rem * var(--scale, 1) * var(--spacing-scale, 1))'));
   assert.match(reassigned, /<code>card<\/code> Поля примера/);
   change(roleFile, data => { data.splice(data.findIndex(role => role.id === 'card'), 1); });
   await assert.rejects(render(stories.Spacing), /нужна роль card/);
@@ -332,7 +346,7 @@ test('Каждая страница читает опубликованные д
   await assert.rejects(render(stories.Spacing), /Нет токена missing/);
   changes.clear();
 
-  change(scale, data => { data.find(step => step.id.endsWith('space200')).units += 1; });
+  change(scale, data => { data.find(step => step.id.endsWith('space200')).size += 1; });
   await assert.rejects(render(stories.Spacing), /space200.*200%.*space100/);
   changes.clear();
 

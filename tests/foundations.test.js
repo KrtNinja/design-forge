@@ -99,14 +99,14 @@ test('Высота строки должна вмещать указанную �
   }
 });
 
-test('Иконки у текста масштабируются вместе со строкой, самостоятельная зависит от U', () => {
+test('Иконки у текста масштабируются вместе со строкой, самостоятельная сохраняет размер', () => {
   const { standalone } = icons;
   for (const key of new Set(Object.values(typeRules.icons))) {
     const icon = icons[key];
     assert.equal(iconSize(icon), `calc(${icon.size / 16}rem * var(--scale, 1) * var(--text-scale, 1))`);
   }
-  assert.ok(standalone.sizeU > 0);
-  assert.equal(iconSize(standalone), `calc(${standalone.sizeU} * var(--u))`);
+  assert.ok(standalone.size > 0);
+  assert.equal(iconSize(standalone), `calc(${standalone.size / 16}rem * var(--scale, 1))`);
 });
 
 test('В настройках веб-примера храним непрозрачность затемнения, цвета берём из палитры', () => {

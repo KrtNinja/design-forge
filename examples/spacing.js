@@ -12,7 +12,7 @@ function checkScale(steps, values, { prefix, percentages }) {
     const expected = base * (percent / 100);
     // Десятичная дробь из JSON и результат умножения могут различаться на погрешность вычисления.
     if (!Number.isFinite(expected) || Math.abs(values.get(id) - expected) > Number.EPSILON * expected) {
-      throw new Error(`${id} — укажите ${percent}% от ${baseId} в поле units. Пересчитайте шкалу без округления`);
+      throw new Error(`${id} — укажите ${percent}% от ${baseId} в поле size. Пересчитайте шкалу без округления`);
     }
   }
   if (steps.length > percentages.length) {
@@ -35,16 +35,16 @@ function checkRoles(distances, { zeroRole, increasingRoles }) {
 }
 
 export function spacingDistances(steps, roles, rules) {
-  if (!Array.isArray(steps)) throw new Error('В spacing.json нужен массив записей с id и units');
+  if (!Array.isArray(steps)) throw new Error('В spacing.json нужен массив записей с id и size');
   const values = new Map();
   for (const step of steps) {
-    const { id, units } = step ?? {};
+    const { id, size } = step ?? {};
     if (typeof id !== 'string' || !id.trim()) throw new Error('Укажите полное имя токена в поле id в spacing.json');
     if (values.has(id)) throw new Error(`Токен ${id} повторяется в spacing.json`);
-    if (!Number.isFinite(units) || units < 0) {
-      throw new Error(`${id} — укажите неотрицательное число в поле units в spacing.json`);
+    if (!Number.isFinite(size) || size < 0) {
+      throw new Error(`${id} — укажите неотрицательное число в поле size в spacing.json`);
     }
-    values.set(id, units);
+    values.set(id, size);
   }
   if (rules) checkScale(steps, values, rules);
 

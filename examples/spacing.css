@@ -128,7 +128,7 @@
   }
   & .spacing-table i {
     display: inline-block;
-    inline-size: calc(var(--steps) * var(--space));
+    inline-size: var(--distance);
     block-size: 0.5rem;
     background: var(--measure-bar);
   }
