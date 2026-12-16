@@ -16,8 +16,9 @@ export function iconSize({ size, sizeU }) {
   return sizeU === undefined ? textSize(size) : `calc(${sizeU} * var(--u))`;
 }
 
-export function textStyle({ size, line, weight }) {
+export function textStyle({ size, 'line-height': line, weight, tracking }) {
   return `font-size: ${textSize(size)};
   line-height: calc(${line} / ${size});
-  font-weight: ${weight};`;
+  font-weight: ${weight};
+  letter-spacing: calc(${tracking}em / ${size});`;
 }

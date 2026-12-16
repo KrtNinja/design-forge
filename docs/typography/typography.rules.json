@@ -1,0 +1,20 @@
+{
+  "sizesDescending": ["large", "medium", "small"],
+  "variants": {
+    "base": { "prefix": "ds.sys.typescale", "label": "Базовый" },
+    "emphasized": {
+      "prefix": "ds.sys.typescale.emphasized",
+      "label": "Усиленный",
+      "sameAsBase": ["size", "line-height"],
+      "greaterThanBase": ["weight"]
+    }
+  },
+  "positive": ["size"],
+  "minLineHeightRatio": 1,
+  "weight": { "min": 1, "max": 1000 },
+  "icons": {
+    "body-large": "body",
+    "body-medium": "compact",
+    "body-small": "compact"
+  }
+}

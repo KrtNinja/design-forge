@@ -13,8 +13,8 @@ export const Elevation = {
     const panelShadow = shadowCSS(web.shadows[depth.overlay]);
 
     const styles = [
-      `.depth-guide .depth-screen { ${textStyle(type.data)} }`,
-      `.depth-guide .depth-screen thead th { ${textStyle(type.group)} }`,
+      `.depth-guide .depth-screen { ${textStyle(type['ds.sys.typescale.body-medium'])} }`,
+      `.depth-guide .depth-screen thead th { ${textStyle(type['ds.sys.typescale.title-small'])} }`,
       `.depth-guide :is(.overlapping, .depth-example) { --panel-shadow: ${panelShadow}; }`,
       themeStyles(themes, '.depth-example'),
     ];

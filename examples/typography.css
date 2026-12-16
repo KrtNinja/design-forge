@@ -1,11 +1,31 @@
 .typography {
-  & .scale td:nth-child(2) { white-space: nowrap; }
-  @media (width < 30rem) {
-    & .scale :is(th, td) { padding-inline: .25rem; }
-    & .scale th { overflow-wrap: normal; }
+  & > section > h2:not(:first-child) { margin-block-start: 2rem; }
+  & > section > h3 { margin-block-start: 1.25rem; font-size: 1.125rem; line-height: 1.35; }
+  & > section > :is(ul, ol) { margin-block: .75rem; padding-inline-start: 1.5rem; max-inline-size: 70ch; }
+  & > section > ul { list-style: disc; }
+  & li + li { margin-block-start: .75rem; }
+  & :target { scroll-margin-block-start: 1rem; }
+  & pre { padding: .75rem; background: var(--plane); white-space: pre-wrap; }
+  & code { font-size: .9em; letter-spacing: normal; }
+  & .type-variants { display: flex; flex-wrap: wrap; align-items: center; margin-block-start: 1.25rem; }
+  & .type-variants legend { color: var(--muted); }
+  & .scale { order: 1; margin-block-start: .25rem; font-variant-numeric: tabular-nums; }
+  & label:not(:has(:checked)) + .scale { display: none; }
+  & .scale tbody th { width: 100%; font-weight: inherit; }
+  & .scale [data-type] { display: block; }
+  & .scale code { display: block; color: var(--muted); margin-block-start: .25rem; }
+  & .scale :is(td, th:not(:first-child)) { text-align: end; white-space: nowrap; }
+
+  @media (width < 54rem) {
+    & .scale { display: block; }
+    & .scale :is(thead, tbody) { display: block; }
+    & .scale tr { display: grid; grid-template-columns: 1.1fr 1.1fr 1fr; }
+    & .scale th:first-child { grid-column: 1 / -1; width: auto; padding-inline: .25rem; border: 0; padding-block-end: 0; }
+    & .scale :is(td, th:not(:first-child)) { white-space: normal; text-align: start; padding-inline: .25rem; }
   }
   & .type-settings { display: flex; flex-wrap: wrap; column-gap: 2rem; margin-block: 1rem; padding-inline: 1rem; background: var(--plane); }
-  & .type-screen { max-width: 880px; margin-inline: auto; letter-spacing: normal; font-variant-numeric: tabular-nums; }
+  & .type-screen { max-width: 880px; margin-inline: auto; }
+  & :is(.records, .type-screen dd) { font-variant-numeric: tabular-nums; }
   &:has([value="1.25"]:checked) .type-screen { --text-scale: 1.25; }
   &:has([value="1.5"]:checked) .type-screen { --text-scale: 1.5; }
   &:has([value="2"]:checked) .type-screen { --text-scale: 2; }
@@ -22,7 +42,7 @@
   & dl div { padding: var(--space-item); background: var(--plane); }
   & dd { margin: var(--space-note) 0 0; }
   & .records { overflow: auto; margin-top: var(--space-related); }
-  & .records table { width: 100%; border-spacing: 0; overflow-wrap: normal; }
+  & .records table { width: 100%; border-spacing: 0; overflow-wrap: normal; hyphens: auto; }
   & .records :is(td, th) { padding: var(--space-note) var(--space-related); vertical-align: top; border-bottom: var(--edge) solid var(--rule); text-align: start; }
   & .records th { background: var(--plane); }
   & .records tr > :last-child { text-align: end; }
