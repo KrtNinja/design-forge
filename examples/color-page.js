@@ -20,7 +20,8 @@ const samples = {
   link: 'Условия выдачи', surface: 'Расписание',
   'surface-container': 'Ближайшие занятия', 'on-surface-variant': 'Время местное',
   caption: 'Начало в 10:00', success: 'Сохранено', warning: 'Срок истекает завтра',
-  error: 'Сбой отправки', info: 'В очереди',
+  error: 'Ошибка записи', 'error-container': 'На занятии больше нет мест. Выберите другое время.',
+  info: 'В очереди',
 };
 
 function colorField(label, role, value) {

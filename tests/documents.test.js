@@ -111,7 +111,7 @@ test('Каждая страница читает опубликованные д
   assert.match(disclosure, /<summary>[^<]+<\/summary>/);
   assert.equal(color.match(/<details/g).length, 1);
   const visible = color.replace(disclosure, '');
-  for (const role of Object.keys({ ...groups.primary, ...groups.secondary, ...groups.tertiary })) {
+  for (const role of Object.keys({ ...groups.primary, ...groups.secondary, ...groups.tertiary, ...groups.error })) {
     assert.ok(!disclosure.includes(`<code>${role}</code>`), role);
   }
   for (const { foreground, contrast } of Object.values(pairs)) {

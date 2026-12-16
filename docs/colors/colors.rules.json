@@ -18,6 +18,7 @@
     "success": { "foreground": "on-success", "backgrounds": ["success"], "contrast": "text" },
     "warning": { "foreground": "on-warning", "backgrounds": ["warning"], "contrast": "text" },
     "error": { "foreground": "on-error", "backgrounds": ["error"], "contrast": "text" },
+    "error-container": { "foreground": "on-error-container", "backgrounds": ["error-container"], "contrast": "text" },
     "info": { "foreground": "on-info", "backgrounds": ["info"], "contrast": "text" }
   }
 }

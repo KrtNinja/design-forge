@@ -28,8 +28,10 @@
         "on-success": "#131618",
         "warning": "#FF9A32",
         "on-warning": "#131618",
-        "error": "#FF5743",
-        "on-error": "#131618",
+        "error": "#E42B21",
+        "on-error": "#FFFFFF",
+        "error-container": "#FFDAD4",
+        "on-error-container": "#7D2B21",
         "info": "#0091FF",
         "on-info": "#131618"
       },
@@ -59,8 +61,10 @@
         "on-success": "#131618",
         "warning": "#FF9A32",
         "on-warning": "#131618",
-        "error": "#FF5743",
-        "on-error": "#131618",
+        "error": "#E42B21",
+        "on-error": "#FFFFFF",
+        "error-container": "#7D2B21",
+        "on-error-container": "#FFDAD4",
         "info": "#0091FF",
         "on-info": "#131618"
       }
