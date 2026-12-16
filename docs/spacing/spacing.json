@@ -1,20 +1,3 @@
 {
-  "ds.sys.measurement.space0": 0,
-  "ds.sys.measurement.space25": 2,
-  "ds.sys.measurement.space50": 4,
-  "ds.sys.measurement.space75": 6,
-  "ds.sys.measurement.space100": 8,
-  "ds.sys.measurement.space125": 10,
-  "ds.sys.measurement.space150": 12,
-  "ds.sys.measurement.space175": 14,
-  "ds.sys.measurement.space200": 16,
-  "ds.sys.measurement.space250": 20,
-  "ds.sys.measurement.space300": 24,
-  "ds.sys.measurement.space400": 32,
-  "ds.sys.measurement.space450": 36,
-  "ds.sys.measurement.space500": 40,
-  "ds.sys.measurement.space600": 48,
-  "ds.sys.measurement.space700": 56,
-  "ds.sys.measurement.space800": 64,
-  "ds.sys.measurement.space900": 72
+  "ds.sys.measurement.space100": 8
 }

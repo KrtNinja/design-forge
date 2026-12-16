@@ -12,22 +12,29 @@ export function parseSpacing(source) {
   return tokens;
 }
 
-function checkScale(tokens, { prefix, percentages }) {
+export function spacingScale(settings, { prefix, percentages }) {
   const baseId = prefix + 100;
-  const base = tokens[baseId];
-  if (!(base > 0)) throw new Error(`${baseId} — задайте базовый шаг больше нуля в spacing.json`);
-
-  const unused = new Set(Object.keys(tokens));
-  for (const percent of percentages) {
-    const id = prefix + percent;
-    if (!unused.delete(id)) throw new Error(`Добавьте токен ${id} в spacing.json`);
-    const expected = base * (percent / 100);
-    // Десятичная дробь из JSON и результат умножения могут различаться на погрешность вычисления.
-    if (!Number.isFinite(expected) || Math.abs(tokens[id] - expected) > Number.EPSILON * expected) {
-      throw new Error(`${id} — укажите ${percent}% от ${baseId}. Пересчитайте шкалу без округления`);
-    }
+  if (!settings || Object.keys(settings).length !== 1 || !Object.hasOwn(settings, baseId)) {
+    throw new Error(`В spacing.json нужен объект с единственным ключом ${baseId}`);
   }
-  if (unused.size) throw new Error(`Лишний токен ${[...unused].join(', ')} в spacing.json`);
+  const base = settings[baseId];
+  if (!Number.isFinite(base) || base <= 0) {
+    throw new Error(`${baseId} — укажите в spacing.json число больше нуля`);
+  }
+  if (!Array.isArray(percentages) || !percentages.includes(0) || !percentages.includes(100) ||
+      percentages.some(p => !Number.isSafeInteger(p) || p < 0) || new Set(percentages).size !== percentages.length) {
+    throw new Error('В spacing.rules.json задайте percentages целыми числами от нуля без повторов, включая 0 и 100');
+  }
+
+  const tokens = {};
+  for (const percent of percentages) {
+    const size = base * (percent / 100);
+    if (!Number.isFinite(size) || (percent > 0 && size === 0)) {
+      throw new Error(`Проверьте размер ${baseId} в spacing.json — не удалось вычислить ${prefix}${percent}`);
+    }
+    tokens[prefix + percent] = size;
+  }
+  return tokens;
 }
 
 function checkRoles(distances, { zeroRole, increasingRoles }) {
@@ -45,16 +52,6 @@ function checkRoles(distances, { zeroRole, increasingRoles }) {
 }
 
 export function spacingDistances(tokens, roles, rules) {
-  if (!tokens || typeof tokens !== 'object' || Array.isArray(tokens)) {
-    throw new Error('В spacing.json нужен объект с полными именами токенов и числовыми значениями');
-  }
-  for (const [id, size] of Object.entries(tokens)) {
-    if (!Number.isFinite(size) || size < 0) {
-      throw new Error(`${id} — укажите неотрицательное число в spacing.json`);
-    }
-  }
-  if (rules) checkScale(tokens, rules);
-
   if (!Array.isArray(roles)) throw new Error('В spacing-roles.json нужен массив ролей');
   const distances = {};
   for (const role of roles) {
@@ -64,7 +61,7 @@ export function spacingDistances(tokens, roles, rules) {
     }
     if (Object.hasOwn(distances, id)) throw new Error(`Роль ${id} повторяется в spacing-roles.json`);
     if (typeof token !== 'string' || !Object.hasOwn(tokens, token)) {
-      throw new Error(`Нет токена ${token} для роли ${id} в spacing.json`);
+      throw new Error(`Нет токена ${token} для роли ${id}. Сверьте имя с prefix и percentages в spacing.rules.json`);
     }
     if (typeof use !== 'string' || !use.trim()) throw new Error(`Укажите назначение ${id} в spacing-roles.json`);
     distances[id] = tokens[token];

@@ -310,40 +310,44 @@ test('Каждая страница читает опубликованные д
   changes.clear();
 
   // Схема, таблица и CSS читают одно значение и следуют за назначением роли.
-  const scale = 'spacing/spacing.json';
+  const baseFile = 'spacing/spacing.json';
+  const rulesFile = 'spacing/spacing.rules.json';
   const roleFile = 'spacing/spacing-roles.json';
-  const sizes = JSON.parse(readFileSync('docs/' + scale));
+  const { percentages, prefix } = JSON.parse(readFileSync('docs/' + rulesFile));
+  const base = JSON.parse(readFileSync('docs/' + baseFile))[prefix + 100];
   const roles = JSON.parse(readFileSync('docs/' + roleFile));
   const spacingPath = './docs/spacing/spacing.md';
-  for (const [, id] of readFileSync(spacingPath, 'utf8').matchAll(/`(ds\.[^`]+)`/g)) {
-    assert.ok(Object.hasOwn(sizes, id), id);
-  }
   const originalSpacing = await render(stories.Spacing);
+  assert.ok(originalSpacing.includes(`href="${encodeURI('#токены')}" target="_self"`));
+  assert.ok(originalSpacing.includes('<h2 id="токены">Токены</h2>'));
   assert.ok(originalSpacing.includes(`href="${encodeURI('#своя-шкала')}" target="_self"`));
   assert.ok(originalSpacing.includes('<h2 id="своя-шкала">Своя шкала</h2>'));
   const rows = originalSpacing.match(/<tr>[\s\S]*?<\/tr>/g);
-  for (const [id, size] of Object.entries(sizes)) {
+  for (const [, id] of readFileSync(spacingPath, 'utf8').matchAll(/`(ds\.[^`]+)`/g)) {
+    assert.ok(rows.some(row => row.includes(`<small>${id}</small>`)), id);
+  }
+  assert.equal(rows.filter(row => row.includes('spacing-value')).length, percentages.length);
+  for (const percent of percentages) {
+    const id = prefix + percent;
+    const size = base * (percent / 100);
     const name = id.slice('ds.sys.measurement.'.length);
     const row = rows.find(html => html.includes('<code>' + name + '</code>'));
     const displayed = row?.match(/<span class="spacing-value">([^<]+)<\/span>/)?.[1];
     assert.ok(row?.includes(id), id);
-    assert.equal(Number(displayed?.replace(/\s/g, '').replace(',', '.')), size, id);
+    assert.equal(displayed, size.toLocaleString('ru-RU', { maximumSignificantDigits: 15 }), id);
     for (const role of roles.filter(role => role.token === id)) {
       assert.ok(row.includes('<code>' + role.id + '</code>') && row.includes(role.use), role.id);
     }
   }
 
-  const scalePath = './docs/' + scale;
-  changes.set(scalePath, JSON.stringify(Object.fromEntries(Object.entries(sizes).reverse())));
+  change(rulesFile, data => { data.percentages.reverse(); });
   assert.equal(await render(stories.Spacing), originalSpacing);
-  changes.set(scalePath, '{"ds.sys.measurement.space100": 6, "ds.sys.measurement.space100": 8}');
+  changes.set('./docs/' + baseFile, '{"ds.sys.measurement.space100": 6, "ds.sys.measurement.space100": 8}');
   await assert.rejects(render(stories.Spacing), /space100 повторяется/);
   changes.clear();
 
   change(roleFile, data => { data.find(role => role.id === 'card').token = 'ds.sys.measurement.space200'; });
-  change(scale, data => {
-    for (const key of Object.keys(data)) data[key] = 6 * Number(key.split('space').at(-1)) / 100;
-  });
+  change(baseFile, data => { data['ds.sys.measurement.space100'] = 6; });
   const spacing = await render(stories.Spacing);
   const cardSize = 'calc(0.75rem * var(--scale, 1) * var(--spacing-scale, 1))';
   assert.ok(spacing.includes(`--space-card: ${cardSize}`));
@@ -367,11 +371,11 @@ test('Каждая страница читает опубликованные д
   await assert.rejects(render(stories.Spacing), /Нет токена missing/);
   changes.clear();
 
-  change(scale, data => { data['ds.sys.measurement.space200'] += 1; });
-  await assert.rejects(render(stories.Spacing), /space200.*200%.*space100/);
+  change(baseFile, data => { data['ds.sys.measurement.space200'] = 16; });
+  await assert.rejects(render(stories.Spacing), /единственным ключом.*space100/);
   changes.clear();
 
-  change('spacing/spacing.rules.json', rules => { rules.increasingRoles.reverse(); });
+  change(rulesFile, rules => { rules.increasingRoles.reverse(); });
   await assert.rejects(render(stories.Spacing), /spacing.rules.json/);
   changes.clear();
 

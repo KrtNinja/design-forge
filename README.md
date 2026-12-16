@@ -37,7 +37,7 @@ Strict задаёт общие правила проектирования ин�
 
 В разделе [«Цвет»](docs/colors/color.md) выберите [роль](docs/colors/color-roles.md), примените [базовую схему](docs/colors/baseline.md) или [подберите свою](docs/colors/custom-brand.md). Дизайнер сохраняет результат в [colors.json](docs/colors/colors.json). Проверьте палитру командой `node --test tests/color-contrast.test.js`. В Storybook результат проверки контраста виден на обеих страницах «Стили → Цвет → Цветовая схема».
 
-В разделе [«Отступы»](docs/spacing/spacing.md) выберите [роль](docs/spacing/spacing-roles.json) и найдите её токен в [базовой шкале](docs/spacing/spacing.json) или составьте [свою шкалу](docs/spacing/spacing.md#своя-шкала). Проверьте результат командой `node --test tests/spacing.test.js`.
+В разделе [«Отступы»](docs/spacing/spacing.md) выберите [роль](docs/spacing/spacing-roles.json) и определите размер по [шкале](docs/spacing/spacing.md#токены). Чтобы изменить [всю шкалу](docs/spacing/spacing.md#своя-шкала), задайте базовый шаг в [spacing.json](docs/spacing/spacing.json). Проверьте результат командой `node --test tests/spacing.test.js`.
 
 ## Запуск Storybook
 

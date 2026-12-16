@@ -45,9 +45,11 @@ Storybook при открытии страницы читает Markdown и JSON
 | Текст на этом фоне | `ds.sys.color.on-primary` |
 | Текст в ячейке таблицы | `ds.sys.typescale.body-medium` |
 | Выделенный текст в той же ячейке | `ds.sys.typescale.emphasized.body-medium` |
-| Половина базового шага [шкалы отступов](spacing/spacing.json) | `ds.sys.measurement.space50` |
+| Половина базового шага [шкалы отступов](spacing/spacing.md#токены) | `ds.sys.measurement.space50` |
 
-У цвета одно имя для обеих тем. Например, для `ds.sys.color.primary` в [палитре](colors/colors.json) выбираем `palette.themes.light.primary` или `palette.themes.dark.primary`. В [шкале типографики](typography/typography.json) и [шкале отступов](spacing/spacing.json) полное имя служит ключом JSON. Значение токена типографики — объект с параметрами текста, значение токена отступа — число.
+У цвета одно имя для обеих тем. Например, для `ds.sys.color.primary` в [палитре](colors/colors.json) выбираем `palette.themes.light.primary` или `palette.themes.dark.primary`. В [шкале типографики](typography/typography.json) по полному имени токена получаем объект с параметрами текста.
+
+В [spacing.json](spacing/spacing.json) храним одно число по ключу `ds.sys.measurement.space100`. По [правилам шкалы](spacing/spacing.rules.json) вычисляем все размеры отступов в процентах от этого шага. В [справочнике ролей](spacing/spacing-roles.json) ссылаемся на токены вычисленной шкалы по полному имени.
 
 ## Применение правил и публикация
 
