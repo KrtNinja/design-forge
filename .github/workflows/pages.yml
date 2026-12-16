@@ -8,48 +8,142 @@ on:
 permissions:
   contents: read
 
+# Каждый запуск получает актуальный список PR, даже если несколько событий совпали.
 concurrency:
   group: pages
   cancel-in-progress: false
 
 jobs:
-  build:
+  versions:
     if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      list: ${{ steps.versions.outputs.result }}
+    steps:
+      - uses: actions/github-script@v8
+        id: versions
+        with:
+          script: |
+            const { data: main } = await github.rest.git.getRef({ ...context.repo, ref: 'heads/main' })
+            const pulls = await github.paginate(github.rest.pulls.list, {
+              ...context.repo, state: 'open', per_page: 100
+            })
+            return [
+              { name: 'main', sha: main.object.sha },
+              ...pulls.filter(pr => pr.head.repo?.full_name === process.env.GITHUB_REPOSITORY)
+                .map(pr => ({ name: String(pr.number), sha: pr.head.sha }))
+            ]
+
+  build:
+    needs: versions
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.versions.outputs.list) }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
         with:
+          ref: ${{ matrix.sha }}
           persist-credentials: false
-      - uses: actions/setup-node@v6
-        with:
-          node-version: 24
-          cache: npm
-      - run: npm ci
+      - id: code
+        run: echo "key=storybook-${{ matrix.name }}-${{ hashFiles('.storybook/**', 'examples/**', 'package.json', 'package-lock.json') }}" >> "$GITHUB_OUTPUT"
       - uses: actions/cache@v6
         id: storybook
         with:
           path: storybook-static
-          key: storybook-${{ hashFiles('.storybook/**', 'examples/**', 'package.json', 'package-lock.json') }}
+          key: ${{ steps.code.outputs.key }}-${{ matrix.sha }}
+          restore-keys: ${{ steps.code.outputs.key }}-
+      - uses: actions/setup-node@v6
+        if: steps.storybook.outputs.cache-hit != 'true'
+        with:
+          node-version: 24
+          cache: npm
       - if: steps.storybook.outputs.cache-hit != 'true'
-        run: npm run build-storybook
-      - if: steps.storybook.outputs.cache-hit == 'true'
         run: |
-          node --test
-          rm -rf storybook-static/docs
-          cp -R docs storybook-static/docs
+          npm ci
+          if test -f storybook-static/index.html; then
+            node --test
+            rm -rf storybook-static/docs
+            cp -R docs storybook-static/docs
+          else
+            npm run build-storybook
+          fi
+      - run: test -s storybook-static/index.html && test -s storybook-static/iframe.html
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.name }}
+          path: storybook-static
+          if-no-files-found: error
+          retention-days: 1
+          overwrite: true
+
+  package:
+    needs: [versions, build]
+    # Ошибка в одном PR не должна мешать публикации main и остальных PR.
+    if: ${{ !cancelled() && needs.versions.result == 'success' }}
+    runs-on: ubuntu-latest
+    outputs:
+      published: ${{ steps.site.outputs.published }}
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: main
+          path: site
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: '[0-9]*'
+          path: site/pr
+      - id: site
+        run: |
+          test -s site/index.html
+          mkdir -p site/pr
+          echo "published=$(find site/pr -mindepth 1 -maxdepth 1 -type d -printf '%f ')" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-pages-artifact@v4
         with:
-          path: storybook-static
+          path: site
 
   deploy:
-    needs: build
+    needs: [versions, package]
+    if: ${{ !cancelled() && needs.package.result == 'success' }}
     runs-on: ubuntu-latest
     permissions:
       pages: write
       id-token: write
+      pull-requests: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+      - name: Обновить ссылки в PR
+        uses: actions/github-script@v8
+        env:
+          VERSIONS: ${{ needs.versions.outputs.list }}
+          PUBLISHED: ${{ needs.package.outputs.published }}
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        with:
+          script: |
+            const published = process.env.PUBLISHED.split(' ')
+            const base = process.env.PAGE_URL.replace(/\/$/, '')
+            const marker = '<!-- strict-storybook -->'
+            for (const { name, sha } of JSON.parse(process.env.VERSIONS)) {
+              if (name === 'main') continue
+              const issue = { ...context.repo, issue_number: Number(name) }
+              const comments = await github.paginate(github.rest.issues.listComments, { ...issue, per_page: 100 })
+              const previous = comments.find(c => c.user.login === 'github-actions[bot]' && c.body.startsWith(marker))
+              const commit = sha.slice(0, 7)
+              const message = published.includes(name)
+                ? `[Открыть Storybook](${base}/pr/${name}/) · Коммит ${commit}. Ссылка действует до закрытия PR.`
+                : `Не удалось опубликовать Storybook для ${commit}. [Проверить запуск](${process.env.RUN_URL})`
+              const body = marker + '\n' + message
+              if (!previous) await github.rest.issues.createComment({ ...issue, body })
+              else if (previous.body !== body) {
+                await github.rest.issues.updateComment({ ...context.repo, comment_id: previous.id, body })
+              }
+            }

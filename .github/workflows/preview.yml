@@ -1,0 +1,21 @@
+name: Обновить Storybook при изменении PR
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, closed]
+
+permissions:
+  actions: write
+
+jobs:
+  refresh:
+    # После слияния в main публикацию запускает push.
+    if: >-
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      !(github.event.pull_request.merged && github.base_ref == 'main')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Запустить публикацию из main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run pages.yml --ref main --repo "$GITHUB_REPOSITORY"

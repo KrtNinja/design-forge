@@ -56,4 +56,8 @@ npm run storybook
 
 ## Публикация Storybook
 
-[Storybook на GitHub Pages](https://krtninja.github.io/design-system-strict/) обновляется после каждого изменения в `main`. GitHub Actions проверяет документацию и публикует `storybook-static/` со свежей копией `docs/`. Если для текущего кода и зависимостей есть сохранённая сборка, используется она.
+[Основной Storybook](https://krtninja.github.io/design-system-strict/) обновляется после каждого изменения в `main`.
+
+Для каждого открытого PR из этого репозитория GitHub Actions публикует свой Storybook по адресу `https://krtninja.github.io/design-system-strict/pr/<номер>/`. Откройте ссылку в комментарии `github-actions[bot]` к PR. После каждого обновления ветки бот указывает в том же комментарии коммит опубликованной версии или ссылку на ошибку. После закрытия PR его версия удаляется при следующей публикации.
+
+GitHub Actions повторно использует проверенные сборки. Если изменились только документы, он запускает проверки и заменяет `docs/` в сохранённой сборке. Чтобы повторить публикацию вручную, выберите **Actions → Storybook на GitHub Pages → Run workflow** и ветку `main`.
