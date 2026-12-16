@@ -1,23 +1,33 @@
-function checkScale(steps, values, { prefix, percentages }) {
+export function parseSpacing(source) {
+  const tokens = JSON.parse(source);
+  // При повторе ключа JSON.parse оставляет последнее значение. Проверяем имена в исходном тексте.
+  if (tokens && typeof tokens === 'object' && !Array.isArray(tokens)) {
+    const seen = new Set();
+    for (const [key] of source.matchAll(/"(?:[^"\\]|\\.)*"(?=\s*:)/g)) {
+      const id = JSON.parse(key);
+      if (seen.has(id)) throw new Error(`Токен ${id} повторяется в spacing.json`);
+      seen.add(id);
+    }
+  }
+  return tokens;
+}
+
+function checkScale(tokens, { prefix, percentages }) {
   const baseId = prefix + 100;
-  const base = values.get(baseId);
+  const base = tokens[baseId];
   if (!(base > 0)) throw new Error(`${baseId} — задайте базовый шаг больше нуля в spacing.json`);
 
-  for (const [index, percent] of percentages.entries()) {
+  const unused = new Set(Object.keys(tokens));
+  for (const percent of percentages) {
     const id = prefix + percent;
-    if (!values.has(id)) throw new Error(`Добавьте токен ${id} в spacing.json`);
-    if (steps[index].id !== id) {
-      throw new Error(`В позиции ${index + 1} нужен ${id}. Сверьте порядок с percentages в spacing.rules.json`);
-    }
+    if (!unused.delete(id)) throw new Error(`Добавьте токен ${id} в spacing.json`);
     const expected = base * (percent / 100);
     // Десятичная дробь из JSON и результат умножения могут различаться на погрешность вычисления.
-    if (!Number.isFinite(expected) || Math.abs(values.get(id) - expected) > Number.EPSILON * expected) {
-      throw new Error(`${id} — укажите ${percent}% от ${baseId} в поле size. Пересчитайте шкалу без округления`);
+    if (!Number.isFinite(expected) || Math.abs(tokens[id] - expected) > Number.EPSILON * expected) {
+      throw new Error(`${id} — укажите ${percent}% от ${baseId}. Пересчитайте шкалу без округления`);
     }
   }
-  if (steps.length > percentages.length) {
-    throw new Error(`Лишний токен ${steps[percentages.length].id} в spacing.json`);
-  }
+  if (unused.size) throw new Error(`Лишний токен ${[...unused].join(', ')} в spacing.json`);
 }
 
 function checkRoles(distances, { zeroRole, increasingRoles }) {
@@ -34,19 +44,16 @@ function checkRoles(distances, { zeroRole, increasingRoles }) {
   }
 }
 
-export function spacingDistances(steps, roles, rules) {
-  if (!Array.isArray(steps)) throw new Error('В spacing.json нужен массив записей с id и size');
-  const values = new Map();
-  for (const step of steps) {
-    const { id, size } = step ?? {};
-    if (typeof id !== 'string' || !id.trim()) throw new Error('Укажите полное имя токена в поле id в spacing.json');
-    if (values.has(id)) throw new Error(`Токен ${id} повторяется в spacing.json`);
-    if (!Number.isFinite(size) || size < 0) {
-      throw new Error(`${id} — укажите неотрицательное число в поле size в spacing.json`);
-    }
-    values.set(id, size);
+export function spacingDistances(tokens, roles, rules) {
+  if (!tokens || typeof tokens !== 'object' || Array.isArray(tokens)) {
+    throw new Error('В spacing.json нужен объект с полными именами токенов и числовыми значениями');
   }
-  if (rules) checkScale(steps, values, rules);
+  for (const [id, size] of Object.entries(tokens)) {
+    if (!Number.isFinite(size) || size < 0) {
+      throw new Error(`${id} — укажите неотрицательное число в spacing.json`);
+    }
+  }
+  if (rules) checkScale(tokens, rules);
 
   if (!Array.isArray(roles)) throw new Error('В spacing-roles.json нужен массив ролей');
   const distances = {};
@@ -56,9 +63,11 @@ export function spacingDistances(steps, roles, rules) {
       throw new Error(`Проверьте имя роли ${id} в spacing-roles.json`);
     }
     if (Object.hasOwn(distances, id)) throw new Error(`Роль ${id} повторяется в spacing-roles.json`);
-    if (!values.has(token)) throw new Error(`Нет токена ${token} для роли ${id} в spacing.json`);
+    if (typeof token !== 'string' || !Object.hasOwn(tokens, token)) {
+      throw new Error(`Нет токена ${token} для роли ${id} в spacing.json`);
+    }
     if (typeof use !== 'string' || !use.trim()) throw new Error(`Укажите назначение ${id} в spacing-roles.json`);
-    distances[id] = values.get(token);
+    distances[id] = tokens[token];
   }
   if (rules) checkRoles(distances, rules);
   return distances;

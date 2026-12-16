@@ -312,17 +312,17 @@ test('Каждая страница читает опубликованные д
   // Схема, таблица и CSS читают одно значение и следуют за назначением роли.
   const scale = 'spacing/spacing.json';
   const roleFile = 'spacing/spacing-roles.json';
-  const steps = JSON.parse(readFileSync('docs/' + scale));
+  const sizes = JSON.parse(readFileSync('docs/' + scale));
   const roles = JSON.parse(readFileSync('docs/' + roleFile));
   const spacingPath = './docs/spacing/spacing.md';
   for (const [, id] of readFileSync(spacingPath, 'utf8').matchAll(/`(ds\.[^`]+)`/g)) {
-    assert.ok(steps.some(step => step.id === id), id);
+    assert.ok(Object.hasOwn(sizes, id), id);
   }
   const originalSpacing = await render(stories.Spacing);
   assert.ok(originalSpacing.includes(`href="${encodeURI('#своя-шкала')}" target="_self"`));
   assert.ok(originalSpacing.includes('<h2 id="своя-шкала">Своя шкала</h2>'));
   const rows = originalSpacing.match(/<tr>[\s\S]*?<\/tr>/g);
-  for (const { id, size } of steps) {
+  for (const [id, size] of Object.entries(sizes)) {
     const name = id.slice('ds.sys.measurement.'.length);
     const row = rows.find(html => html.includes('<code>' + name + '</code>'));
     const displayed = row?.match(/<span class="spacing-value">([^<]+)<\/span>/)?.[1];
@@ -333,9 +333,16 @@ test('Каждая страница читает опубликованные д
     }
   }
 
+  const scalePath = './docs/' + scale;
+  changes.set(scalePath, JSON.stringify(Object.fromEntries(Object.entries(sizes).reverse())));
+  assert.equal(await render(stories.Spacing), originalSpacing);
+  changes.set(scalePath, '{"ds.sys.measurement.space100": 6, "ds.sys.measurement.space100": 8}');
+  await assert.rejects(render(stories.Spacing), /space100 повторяется/);
+  changes.clear();
+
   change(roleFile, data => { data.find(role => role.id === 'card').token = 'ds.sys.measurement.space200'; });
   change(scale, data => {
-    for (const step of data) step.size = 6 * Number(step.id.split('space').at(-1)) / 100;
+    for (const key of Object.keys(data)) data[key] = 6 * Number(key.split('space').at(-1)) / 100;
   });
   const spacing = await render(stories.Spacing);
   const cardSize = 'calc(0.75rem * var(--scale, 1) * var(--spacing-scale, 1))';
@@ -360,7 +367,7 @@ test('Каждая страница читает опубликованные д
   await assert.rejects(render(stories.Spacing), /Нет токена missing/);
   changes.clear();
 
-  change(scale, data => { data.find(step => step.id.endsWith('space200')).size += 1; });
+  change(scale, data => { data['ds.sys.measurement.space200'] += 1; });
   await assert.rejects(render(stories.Spacing), /space200.*200%.*space100/);
   changes.clear();
 

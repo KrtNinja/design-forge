@@ -19,7 +19,8 @@ function measure({ spacingRoles, distances }) {
 }
 
 function scale({ spacing, spacingRoles }) {
-  const rows = spacing.map(({ id, size }) => {
+  const steps = Object.entries(spacing).sort(([, a], [, b]) => a - b);
+  const rows = steps.map(([id, size]) => {
     const uses = spacingRoles.filter(role => role.token === id)
       .map(role => `<div><code>${role.id}</code> ${role.use}</div>`);
     return `<tr>

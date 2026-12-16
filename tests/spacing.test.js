@@ -3,55 +3,56 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import roles from '../docs/spacing/spacing-roles.json' with { type: 'json' };
 import rules from '../docs/spacing/spacing.rules.json' with { type: 'json' };
-import { spacingDistances } from '../examples/spacing.js';
+import { parseSpacing, spacingDistances } from '../examples/spacing.js';
 
-const check = (steps, assignments = roles) => spacingDistances(steps, assignments, rules);
+const check = (tokens, assignments = roles) => spacingDistances(tokens, assignments, rules);
 
 // Для другой шкалы нужны только выбранный шаг и правила из docs/.
 function customScale(base = 6) {
-  return rules.percentages.map(percent => ({
-    id: rules.prefix + percent,
-    size: base * percent / 100,
-  }));
+  return Object.fromEntries(rules.percentages.map(percent => [rules.prefix + percent, base * percent / 100]));
 }
 
-test('Каждая роль получает размер своего токена из базовой шкалы', () => {
-  const steps = JSON.parse(readFileSync(new URL('../docs/spacing/spacing.json', import.meta.url)));
-  const distances = check(steps);
+test('Каждая роль получает размер по полному имени токена', () => {
+  const tokens = parseSpacing(readFileSync(new URL('../docs/spacing/spacing.json', import.meta.url), 'utf8'));
+  const distances = check(tokens);
   for (const { id, token } of roles) {
-    assert.equal(distances[id], steps.find(step => step.id === token).size, id);
+    assert.equal(distances[id], tokens[token], id);
   }
 });
 
 test('Шкалу можно составить по правилам без файла значений, включая шаги без роли', () => {
-  const steps = customScale();
-  assert.equal(steps.length, 18);
-  assert.deepEqual(steps[0], { id: 'ds.sys.measurement.space0', size: 0 });
-  assert.deepEqual(steps.at(-1), { id: 'ds.sys.measurement.space900', size: 54 });
-  assert.equal(check(steps).joint, 0);
-  assert.equal(steps.find(step => step.id === rules.prefix + 25).size, 1.5);
+  const tokens = customScale();
+  assert.equal(Object.keys(tokens).length, 18);
+  assert.equal(tokens['ds.sys.measurement.space0'], 0);
+  assert.equal(tokens['ds.sys.measurement.space25'], 1.5);
+  assert.equal(tokens['ds.sys.measurement.space900'], 54);
+  assert.equal(check(tokens).joint, 0);
   assert.doesNotThrow(() => check(customScale(6.4)));
 });
 
-test('Проверка указывает на неверное имя, пропуск, повтор, лишний шаг или нарушение порядка', () => {
-  const steps = customScale();
-  const last = steps.at(-1);
-  assert.throws(() => check({}), /массив.*id.*size/);
-  assert.throws(() => check([null]), /полное имя токена/);
-  assert.throws(() => check(steps.slice(0, -1)), /Добавьте токен .*space900/);
-  assert.throws(() => check([...steps, last]), /space900 повторяется/);
-  assert.throws(() => check([...steps, { id: 'unknown', size: 1 }]), /Лишний токен unknown/);
-  assert.throws(() => check(steps.toReversed()), /позиции 1.*space0/);
+test('Шкала отклоняет массив, короткие имена, пропуск и лишние ключи', () => {
+  const tokens = customScale();
+  const { 'ds.sys.measurement.space900': last, ...rest } = tokens;
+  for (const invalid of [null, 8, [{ id: 'ds.sys.measurement.space100', size: 8 }]]) {
+    assert.throws(() => check(invalid), /spacing.json.*объект/);
+  }
+  assert.throws(() => check(rest), /Добавьте токен .*space900/);
+  assert.throws(() => check({ ...rest, space900: last }), /Добавьте токен ds.sys.measurement.space900/);
+  assert.throws(() => check({ ...tokens, unknown: 1 }), /Лишний токен unknown/);
+});
+
+test('Повтор ключа в файле не может незаметно заменить значение', () => {
+  const source = '{"ds.sys.measurement.space100": 6, "ds.sys.measurement.space100": 8}';
+  assert.throws(() => parseSpacing(source), /space100 повторяется в spacing.json/);
 });
 
 test('Базовый шаг положителен, каждый токен сохраняет свою долю без округления', () => {
-  const steps = customScale();
-  const replace = (percent, size) => steps.map(step =>
-    step.id === rules.prefix + percent ? { ...step, size } : step);
+  const tokens = customScale();
+  const replace = (percent, size) => ({ ...tokens, [rules.prefix + percent]: size });
   assert.throws(() => check(customScale(0)), /space100.*больше нуля/);
-  assert.throws(() => check(steps.filter(step => step.id !== rules.prefix + 100)), /space100/);
-  for (const size of [-1, null, '1', NaN, Infinity, undefined]) {
-    assert.throws(() => check(replace(25, size)), /space25.*size/);
+  assert.throws(() => check({}), /space100/);
+  for (const size of [-1, null, '1', NaN, Infinity, undefined, { size: 1.5 }]) {
+    assert.throws(() => check(replace(25, size)), /space25.*число/);
   }
   for (const percent of [0, 25, 50, 200, 450, 900]) {
     const invalid = percent === 25 ? 2 : 1;
@@ -66,6 +67,7 @@ test('У ролей есть имена, назначения и ссылки н
   assert.throws(() => validate([...roles, first]), /повторяется в spacing-roles.json/);
   for (const [change, error] of [
     [{ id: '1 invalid' }, /имя роли/], [{ token: 'missing' }, /Нет токена missing/],
+    [{ token: 'space100' }, /Нет токена space100/], [{ token: 'toString' }, /Нет токена toString/],
     [{ use: '  ' }, /назначение/], [{ use: 1 }, /назначение/],
   ]) {
     assert.throws(() => validate([{ ...first, ...change }, ...rest]), error);

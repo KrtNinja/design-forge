@@ -47,7 +47,7 @@ Storybook при открытии страницы читает Markdown и JSON
 | Выделенный текст в той же ячейке | `ds.sys.typescale.emphasized.body-medium` |
 | Половина базового шага [шкалы отступов](spacing/spacing.json) | `ds.sys.measurement.space50` |
 
-У цвета одно имя для обеих тем. Например, для `ds.sys.color.primary` в [палитре](colors/colors.json) выбираем `palette.themes.light.primary` или `palette.themes.dark.primary`. В [шкале типографики](typography/typography.json) полное имя служит ключом JSON.
+У цвета одно имя для обеих тем. Например, для `ds.sys.color.primary` в [палитре](colors/colors.json) выбираем `palette.themes.light.primary` или `palette.themes.dark.primary`. В [шкале типографики](typography/typography.json) и [шкале отступов](spacing/spacing.json) полное имя служит ключом JSON. Значение токена типографики — объект с параметрами текста, значение токена отступа — число.
 
 ## Применение правил и публикация
 

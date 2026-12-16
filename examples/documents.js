@@ -1,6 +1,6 @@
 import { Marked } from 'marked';
 import { typeScale } from './typography.js';
-import { spacingDistances } from './spacing.js';
+import { parseSpacing, spacingDistances } from './spacing.js';
 import { colorScheme, colorThemes } from './color-palette.js';
 
 // В Markdown ссылки на шкалы нужны для чтения в репозитории.
@@ -35,9 +35,10 @@ function rulesFrom(source) {
   return rules;
 }
 
-async function read(path) {
+async function read(path, parse) {
   const response = await fetch(`./docs/${path}`, { cache: 'no-store' });
   if (!response.ok) throw new Error(`docs/${path} — HTTP ${response.status}`);
+  if (parse) return parse(await response.text());
   if (path.endsWith('.json')) return response.json();
 
   // Вводную для обзора начинаем с заголовка. Пропускаем пустые строки и комментарии редактора.
@@ -54,7 +55,7 @@ export async function loadDocuments({ pagePath, overview } = {}) {
     page, typeRoles, typeRules, spacingRules, typeIntro, spacingIntro] = await Promise.all([
     read('design-system-foundations.md'), read('colors/color.md'), read('colors/color-roles.json'),
     read('colors/colors.json'), read('colors/colors.rules.json'), read('typography/typography.json'),
-    read('icon-scale.json'), read('spacing/spacing.json'), read('spacing/spacing-roles.json'), read('geometry-scale.json'),
+    read('icon-scale.json'), read('spacing/spacing.json', parseSpacing), read('spacing/spacing-roles.json'), read('geometry-scale.json'),
     read('elevation-scale.json'), read('web.json'), pagePath && read(pagePath),
     withScale && read('typography/typography-roles.json'), withScale && read('typography/typography.rules.json'),
     pagePath === spacingPage && read('spacing/spacing.rules.json'),
