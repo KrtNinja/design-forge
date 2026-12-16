@@ -111,8 +111,14 @@ test('Каждая страница читает опубликованные д
   assert.match(disclosure, /<summary>[^<]+<\/summary>/);
   assert.equal(color.match(/<details/g).length, 1);
   const visible = color.replace(disclosure, '');
-  for (const role of Object.keys({ ...groups.primary, ...groups.secondary, ...groups.tertiary, ...groups.error })) {
+  for (const role of Object.keys(active)) {
     assert.ok(!disclosure.includes(`<code>${role}</code>`), role);
+  }
+  for (const background of pairs['on-surface-variant'].backgrounds) {
+    assert.ok(visible.includes(`name="surface-role" value="${background}"`));
+    for (const foreground of ['on-surface', 'on-surface-variant']) {
+      assert.ok(visible.includes(`background: var(--${background}); color: var(--${foreground})`));
+    }
   }
   for (const { foreground, contrast } of Object.values(pairs)) {
     const size = contrast === 'largeText' ? ' sample-large' : '';

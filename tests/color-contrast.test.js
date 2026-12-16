@@ -103,6 +103,18 @@ test('У каждой акцентной заливки и каждого сос
   }
 });
 
+test('На каждой поверхности проверяем основной текст и пояснение, на обычной панели ещё и подпись', () => {
+  const backgrounds = Object.keys(roles.surface).filter(role => role.startsWith('surface'));
+  const variant = rules.pairs['on-surface-variant'];
+  assert.equal(variant.foreground, 'on-surface-variant');
+  assert.equal(variant.contrast, 'text');
+  assert.deepEqual(new Set(variant.backgrounds), new Set(backgrounds));
+  for (const role of backgrounds) {
+    assert.deepEqual(rules.pairs[role], { foreground: 'on-surface', backgrounds: [role], contrast: 'text' });
+  }
+  assert.deepEqual(rules.pairs.caption, { foreground: 'caption', backgrounds: ['surface-container'], contrast: 'text' });
+});
+
 test('Неизвестные темы и роли не проходят проверку', () => {
   const copy = structuredClone(scheme);
   const [name, colors] = Object.entries(copy.palette.themes)[0];

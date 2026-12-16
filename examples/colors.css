@@ -67,6 +67,24 @@
   & .scheme-values tbody th { font-weight: inherit; }
   & .scheme-values th code { display: block; color: var(--caption); }
   & .scheme-values i { display: inline-block; width: .75rem; height: .75rem; margin-inline-end: .375rem; border: var(--edge) solid var(--outline); vertical-align: middle; }
+  & .surface-picker {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+    gap: var(--space-note);
+    margin-block-start: var(--space-item);
+  }
+  & .surface-picker legend { margin-block-end: var(--space-related); }
+  & .surface-picker > label {
+    margin: 0;
+    padding-inline: var(--space-item);
+    border-radius: var(--radius-small);
+    font-size: var(--data-size);
+  }
+  & .surface-picker input { accent-color: var(--on-surface); }
+  & .surface-picker > label:has(:checked) { box-shadow: inset 0 0 0 calc(2 * var(--edge)) currentColor; }
+  & .surface-picker > label:has(:focus-visible) { outline-color: var(--guide-text); }
+  & .surface-picker > label:not(:has(:checked)) + ul { display: none; }
+  & .surface-picker > ul { order: 1; grid-column: 1 / -1; }
   & .color-pairs {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));

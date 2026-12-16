@@ -17,8 +17,7 @@ const samples = {
   primary: 'Записаться', 'primary-container': 'Выбрано · 18:30–19:30',
   secondary: 'Все даты', 'secondary-container': 'Выбрано · Вечером',
   tertiary: 'Новинка', 'tertiary-container': 'Бонус · Набор карандашей',
-  link: 'Условия выдачи', surface: 'Расписание',
-  'surface-container': 'Ближайшие занятия', 'on-surface-variant': 'Время местное',
+  link: 'Условия выдачи', 'on-surface': 'Основы рисунка', 'on-surface-variant': '18 июня · 18:30–19:30',
   caption: 'Начало в 10:00', success: 'Сохранено', warning: 'Срок истекает завтра',
   error: 'Ошибка записи', 'error-container': 'На занятии больше нет мест. Выберите другое время.',
   info: 'В очереди',
@@ -29,10 +28,10 @@ function colorField(label, role, value) {
     <input type="color" value="${value}" aria-label="${label} ${role}"></label>`;
 }
 
-function pairCard({ themes, scheme }, role) {
-  const { foreground, backgrounds: [background], contrast: kind } = scheme.pairs[role];
+function pairCard({ themes, scheme }, role, background = scheme.pairs[role].backgrounds[0]) {
+  const { foreground, contrast: kind } = scheme.pairs[role];
   const isText = kind === 'text' || kind === 'largeText';
-  const sample = isText ? samples[role] ?? 'Начало занятия' : '';
+  const sample = isText ? samples[role] ?? samples[foreground] ?? 'Начало занятия' : '';
   const minimum = kind === null ? '' : scheme.contrast[kind];
   const cards = themes.map(({ name, colors }) => {
     return `<color-pair class="pair-${name}" data-minimum="${minimum}">
@@ -51,6 +50,22 @@ function pairCard({ themes, scheme }, role) {
     </color-pair>`;
   });
   return `<li>${cards.join('\n')}</li>`;
+}
+
+function surfacePicker(docs, backgrounds) {
+  const { pairs } = docs.scheme;
+  const options = backgrounds.map((background, index) => {
+    const { foreground } = pairs[background];
+    return `<label style="background: var(--${background}); color: var(--${foreground})">
+      <input type="radio" name="surface-role" value="${background}"${index === 0 ? ' checked' : ''}>
+      <code>${background}</code>
+    </label>
+    <ul class="color-pairs">
+      ${pairCard(docs, background)}
+      ${pairCard(docs, 'on-surface-variant', background)}
+    </ul>`;
+  });
+  return `<fieldset class="surface-picker"><legend>Фон примера</legend>${options.join('\n')}</fieldset>`;
 }
 
 function primaryComparison({ colors, name }, caption, thresholds) {
@@ -103,10 +118,14 @@ function roleEntries({ roles }, groups) {
 }
 
 function roleGroup(docs, groups) {
-  const cards = roleEntries(docs.scheme, groups)
-    .filter(([key]) => docs.scheme.pairs[key])
-    .map(([key]) => pairCard(docs, key));
-  return cards.length ? `<ul class="color-pairs">${cards.join('\n')}</ul>` : '';
+  const { pairs } = docs.scheme;
+  const roles = roleEntries(docs.scheme, groups).map(([key]) => key).filter(key => pairs[key]);
+  // Основной текст и пояснение показываем рядом на одном выбранном фоне.
+  const variant = 'on-surface-variant';
+  const surfaces = roles.includes(variant) ? pairs[variant].backgrounds : [];
+  const picker = surfaces.length ? surfacePicker(docs, surfaces) : '';
+  const cards = roles.filter(key => key !== variant && !surfaces.includes(key)).map(key => pairCard(docs, key));
+  return picker + (cards.length ? `<ul class="color-pairs">${cards.join('\n')}</ul>` : '');
 }
 
 function pendingRoles({ scheme }, groups) {
