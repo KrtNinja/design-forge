@@ -1,6 +1,9 @@
 .spacing-guide {
   --measure: repeating-linear-gradient(135deg, var(--art-grid) 0 4px, var(--measure-line) 4px 5px);
   & section > h2:not(:first-child) { margin-block-start: 2rem; }
+  & section > h3 { margin-block-start: 1.25rem; font-size: 1.125rem; line-height: 1.35; }
+  & :target { scroll-margin-block-start: 1rem; }
+  & pre { padding: .75rem; background: var(--plane); white-space: pre-wrap; }
   & section > table:not(.scale) { margin-block-start: 1rem; font-size: var(--data-size); }
   & code { font-size: .95em; }
   & .spacing-inspector {

@@ -7,13 +7,15 @@ import css from './spacing.css?raw';
 import inspector from './spacing.html?raw';
 
 const shortName = id => id.split('.').at(-1);
-const distance = units => units.toLocaleString('ru-RU') + 'U';
+const number = new Intl.NumberFormat('ru-RU', { maximumSignificantDigits: 15 });
+const distance = units => number.format(units) + 'U';
 
 function measure({ spacingRoles, distances }) {
   return inspector.replace(/<!-- (token|value):(\w+) -->/g, (_, part, role) => {
-    const { token } = spacingRoles.find(entry => entry.id === role);
+    const entry = spacingRoles.find(entry => entry.id === role);
+    if (!entry) throw new Error(`Для схемы нужна роль ${role} в spacing-roles.json`);
     const value = distance(distances[role]);
-    return part === 'value' ? value : `<code>${shortName(token)}</code> · ${value}`;
+    return part === 'value' ? value : `<code>${shortName(entry.token)}</code> · ${value}`;
   });
 }
 
