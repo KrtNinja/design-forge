@@ -309,13 +309,11 @@ test('Каждая страница читает опубликованные д
   assert.ok(icons.includes('<strong>28</strong>'));
   changes.clear();
 
-  // Схема, таблица и CSS читают одно значение и следуют за назначением роли.
+  // Схема, таблица и CSS используют одну вычисленную шкалу.
   const baseFile = 'spacing/spacing.json';
   const rulesFile = 'spacing/spacing.rules.json';
-  const roleFile = 'spacing/spacing-roles.json';
   const { percentages, prefix } = JSON.parse(readFileSync('docs/' + rulesFile));
   const base = JSON.parse(readFileSync('docs/' + baseFile))[prefix + 100];
-  const roles = JSON.parse(readFileSync('docs/' + roleFile));
   const spacingPath = './docs/spacing/spacing.md';
   const originalSpacing = await render(stories.Spacing);
   assert.ok(originalSpacing.includes(`href="${encodeURI('#токены')}" target="_self"`));
@@ -323,7 +321,8 @@ test('Каждая страница читает опубликованные д
   assert.ok(originalSpacing.includes(`href="${encodeURI('#своя-шкала')}" target="_self"`));
   assert.ok(originalSpacing.includes('<h2 id="своя-шкала">Своя шкала</h2>'));
   const rows = originalSpacing.match(/<tr>[\s\S]*?<\/tr>/g);
-  for (const [, id] of readFileSync(spacingPath, 'utf8').matchAll(/`(ds\.[^`]+)`/g)) {
+  for (const [, token] of readFileSync(spacingPath, 'utf8').matchAll(/`(ds\.[^`]+|space\d+)`/g)) {
+    const id = token.startsWith('ds.') ? token : prefix + token.slice('space'.length);
     assert.ok(rows.some(row => row.includes(`<small>${id}</small>`)), id);
   }
   assert.equal(rows.filter(row => row.includes('spacing-value')).length, percentages.length);
@@ -335,9 +334,7 @@ test('Каждая страница читает опубликованные д
     const displayed = row?.match(/<span class="spacing-value">([^<]+)<\/span>/)?.[1];
     assert.ok(row?.includes(id), id);
     assert.equal(displayed, size.toLocaleString('ru-RU', { maximumSignificantDigits: 15 }), id);
-    for (const role of roles.filter(role => role.token === id)) {
-      assert.ok(row.includes('<code>' + role.id + '</code>') && row.includes(role.use), role.id);
-    }
+    assert.ok(originalSpacing.includes(`--${id.replaceAll('.', '-')}: `), id);
   }
 
   change(rulesFile, data => { data.percentages.reverse(); });
@@ -346,47 +343,41 @@ test('Каждая страница читает опубликованные д
   await assert.rejects(render(stories.Spacing), /space100 повторяется/);
   changes.clear();
 
-  change(roleFile, data => { data.find(role => role.id === 'card').token = 'ds.sys.measurement.space200'; });
   change(baseFile, data => { data['ds.sys.measurement.space100'] = 6; });
   const spacing = await render(stories.Spacing);
   const cardSize = 'calc(0.75rem * var(--scale, 1) * var(--spacing-scale, 1))';
-  assert.ok(spacing.includes(`--space-card: ${cardSize}`));
-  assert.ok((await render(stories.Baseline)).includes(`--space-card: ${cardSize}`));
+  assert.ok(spacing.includes(`--ds-sys-measurement-space200: ${cardSize}`));
+  assert.ok((await render(stories.Baseline)).includes(`--ds-sys-measurement-space200: ${cardSize}`));
   assert.match(spacing, /<code>space200<\/code> · 12/);
   assert.match(spacing, /padding-bracket" aria-hidden="true">12/);
   assert.ok(spacing.includes(`<span class="spacing-value">12</span><i aria-hidden="true" style="--distance: ${cardSize}"`));
 
-  change(roleFile, data => {
-    const role = data.find(role => role.id === 'card');
-    role.token = 'ds.sys.measurement.space450';
-    role.use = 'Поля примера';
-  });
-  const reassigned = await render(stories.Spacing);
-  assert.match(reassigned, /<code>space450<\/code> · 27/);
-  assert.ok(reassigned.includes('--space-card: calc(1.6875rem * var(--scale, 1) * var(--spacing-scale, 1))'));
-  assert.match(reassigned, /<code>card<\/code> Поля примера/);
-  change(roleFile, data => { data.splice(data.findIndex(role => role.id === 'card'), 1); });
-  await assert.rejects(render(stories.Spacing), /нужна роль card/);
-  change(roleFile, data => { data[0].token = 'missing'; });
-  await assert.rejects(render(stories.Spacing), /Нет токена missing/);
+  assert.ok(spacing.includes('padding: var(--ds-sys-measurement-space200)'));
+  assert.ok(spacing.includes('gap: var(--ds-sys-measurement-space150)'));
+  assert.match(spacing, /<code>space150<\/code> · 9/);
+  assert.match(spacing, /<code>space300<\/code> · 18/);
+  changes.clear();
+
+  change(rulesFile, data => { data.percentages = data.percentages.filter(p => p !== 200); });
+  await assert.rejects(render(stories.Spacing), /нет токена ds\.sys\.measurement\.space200/);
   changes.clear();
 
   change(baseFile, data => { data['ds.sys.measurement.space200'] = 16; });
   await assert.rejects(render(stories.Spacing), /единственным ключом.*space100/);
   changes.clear();
 
-  change(rulesFile, rules => { rules.increasingRoles.reverse(); });
+  change(rulesFile, rules => { rules.percentages.push(100); });
   await assert.rejects(render(stories.Spacing), /spacing.rules.json/);
   changes.clear();
 
   changes.set(spacingPath, [
     '# Расстояния', 'Описание **шкалы**.', '## Размеры', '<!-- demo:scale -->',
-    '## Пример', '[Назначения](spacing-roles.json)', '<!-- demo:measure -->',
+    '## Пример', '[Базовый шаг](spacing.json)', '<!-- demo:measure -->',
   ].join('\n\n'));
   const reorderedSpacing = await render(stories.Spacing);
   assert.match(reorderedSpacing, /<h1>Расстояния<\/h1>\s*<p>Описание <strong>шкалы<\/strong>\.<\/p>/);
   assert.match(reorderedSpacing, /<h2>Размеры<\/h2>[\s\S]*spacing-table[\s\S]*<h2>Пример<\/h2>[\s\S]*spacing-inspector/);
-  assert.ok(reorderedSpacing.includes('href="./docs/spacing/spacing-roles.json"'));
+  assert.ok(reorderedSpacing.includes('href="./docs/spacing/spacing.json"'));
   assert.match(await render(stories.Overview), /<h2>Расстояния<\/h2>\s*<p>Описание <strong>шкалы<\/strong>\.<\/p>/);
   changes.set(spacingPath, '# Отступы\n\nТолько текст.');
   assert.doesNotMatch(await render(stories.Spacing), /<fieldset|<table/);

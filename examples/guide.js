@@ -5,10 +5,10 @@ import { rem, scaledSize, textStyle, variables } from './web.js';
 function dimensions(values, scale) {
   return Object.fromEntries(Object.entries(values)
     .filter(([, value]) => value !== null)
-    .map(([name, value]) => [name, scaledSize(value, scale)]));
+    .map(([name, value]) => [name.replaceAll('.', '-'), scaledSize(value, scale)]));
 }
 
-function baseStyles({ web, themes, type, distances, radii }) {
+function baseStyles({ web, themes, type, spacing, radii }) {
   const data = type['ds.sys.typescale.body-medium'];
   const heading = type['ds.sys.typescale.title-small'];
   return `.guide {
@@ -19,7 +19,7 @@ function baseStyles({ web, themes, type, distances, radii }) {
   --font: ${JSON.stringify(web.font)}, system-ui, sans-serif;
 ${variables(web.guide)}
 ${variables(themes[0].colors)}
-${variables(dimensions(distances, 'spacing'), 'space-')}
+${variables(dimensions(spacing, 'spacing'))}
 ${variables(dimensions(radii, 'radius'), 'radius-')}
   ${textStyle(type['ds.sys.typescale.body-large'])}
 }

@@ -30,7 +30,7 @@
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
     align-items: start;
-    gap: var(--space-related);
+    gap: var(--ds-sys-measurement-space100);
     max-inline-size: 19rem;
     background: linear-gradient(to bottom, var(--icon-line) 1lh, transparent 1lh);
   }

@@ -43,15 +43,15 @@
   }
   & .spacing-card {
     color: var(--on-surface);
-    margin-inline: var(--space-group);
-    padding: var(--space-card);
+    margin-inline: var(--ds-sys-measurement-space300);
+    padding: var(--ds-sys-measurement-space200);
     border: var(--edge) solid var(--outline);
     border-radius: var(--radius-medium);
     background: var(--surface-container);
   }
   & .spacing-program {
     display: grid;
-    gap: var(--space-item);
+    gap: var(--ds-sys-measurement-space150);
     background: var(--surface-container);
   }
   & .spacing-program > * {
@@ -60,7 +60,7 @@
   & .spacing-program p {
     display: grid;
     grid-template-columns: auto 1fr;
-    column-gap: var(--space-related);
+    column-gap: var(--ds-sys-measurement-space100);
   }
   & time {
     font-variant-numeric: tabular-nums;
@@ -91,12 +91,12 @@
                 linear-gradient(var(--accent), var(--accent)) bottom left / 1px 5px no-repeat,
                 linear-gradient(var(--accent), var(--accent)) bottom right / 1px 5px no-repeat;
   }
-  & .margin-bracket { inline-size: var(--space-group); }
-  & .padding-bracket { inline-size: var(--space-card); }
+  & .margin-bracket { inline-size: var(--ds-sys-measurement-space300); }
+  & .padding-bracket { inline-size: var(--ds-sys-measurement-space200); }
   & .gap-bracket {
     inset-inline-end: 0;
     inset-block-start: 100%;
-    block-size: var(--space-item);
+    block-size: var(--ds-sys-measurement-space150);
     align-items: center;
     padding-inline-start: 0.5rem;
     background: linear-gradient(var(--accent), var(--accent)) left 2px center / 1px 100% no-repeat,
@@ -109,18 +109,14 @@
     display: inline-grid;
   }
 
-  & .spacing-table :is(th:first-child, td:nth-child(2)) {
+  & .spacing-table {
     font-variant-numeric: tabular-nums;
-    white-space: nowrap;
+    table-layout: fixed;
   }
   & .spacing-table th small {
     display: block;
     font: normal .8rem/1.5 monospace;
     color: var(--muted);
-  }
-  & .spacing-table td code {
-    color: var(--accent);
-    margin-inline-end: .25rem;
   }
   & .spacing-value {
     display: inline-block;
@@ -129,14 +125,13 @@
   & .spacing-table i {
     display: inline-block;
     inline-size: var(--distance);
+    max-inline-size: 100%;
     block-size: 0.5rem;
     background: var(--measure-bar);
   }
   @media (max-width: 35rem) {
     & section > table :is(th, td) { padding: .5rem .25rem; }
-    & .spacing-table, & .spacing-table :is(thead, tbody) { display: block; }
-    & .spacing-table tr { display: grid; grid-template-columns: 5.5rem 1fr; }
-    & .spacing-table th:first-child { grid-column: 1 / -1; border: 0; padding-block-end: 0; white-space: normal; }
+    & .spacing-table th:first-child { inline-size: 65%; }
     & .spacing-table i { display: block; margin-block-start: .25rem; }
     & .spacing-stage { padding-inline: .5rem; }
   }

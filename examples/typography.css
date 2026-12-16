@@ -30,20 +30,20 @@
   &:has([value="1.5"]:checked) .type-screen { --text-scale: 1.5; }
   &:has([value="2"]:checked) .type-screen { --text-scale: 2; }
   &:has([value="480"]:checked) .type-screen { max-width: 480px; }
-  & small { display: block; margin-top: var(--space-note); color: var(--muted); }
-  & h4 { margin: var(--space-group) 0 var(--space-related); }
+  & small { display: block; margin-top: var(--ds-sys-measurement-space50); color: var(--muted); }
+  & h4 { margin: var(--ds-sys-measurement-space300) 0 var(--ds-sys-measurement-space100); }
   & h5 { margin: 0; }
   & dl {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 12em), 1fr));
-    gap: var(--space-item);
-    margin: var(--space-item) 0 0;
+    gap: var(--ds-sys-measurement-space150);
+    margin: var(--ds-sys-measurement-space150) 0 0;
   }
-  & dl div { padding: var(--space-item); background: var(--plane); }
-  & dd { margin: var(--space-note) 0 0; }
-  & .records { overflow: auto; margin-top: var(--space-related); }
+  & dl div { padding: var(--ds-sys-measurement-space150); background: var(--plane); }
+  & dd { margin: var(--ds-sys-measurement-space50) 0 0; }
+  & .records { overflow: auto; margin-top: var(--ds-sys-measurement-space100); }
   & .records table { width: 100%; border-spacing: 0; overflow-wrap: normal; hyphens: auto; }
-  & .records :is(td, th) { padding: var(--space-note) var(--space-related); vertical-align: top; border-bottom: var(--edge) solid var(--rule); text-align: start; }
+  & .records :is(td, th) { padding: var(--ds-sys-measurement-space50) var(--ds-sys-measurement-space100); vertical-align: top; border-bottom: var(--edge) solid var(--rule); text-align: start; }
   & .records th { background: var(--plane); }
   & .records tr > :last-child { text-align: end; }
   & .records tr > :not(:nth-child(2)) { white-space: nowrap; }

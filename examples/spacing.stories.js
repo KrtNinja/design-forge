@@ -7,30 +7,23 @@ import css from './spacing.css?raw';
 import inspector from './spacing.html?raw';
 
 const shortName = id => id.split('.').at(-1);
-const distance = new Intl.NumberFormat('ru-RU', { maximumSignificantDigits: 21, useGrouping: false }).format;
+const distance = new Intl.NumberFormat('ru-RU', { maximumSignificantDigits: 15, useGrouping: false }).format;
 
-function measure({ spacingRoles, distances }) {
-  return inspector.replace(/<!-- (token|value):(\w+) -->/g, (_, part, role) => {
-    const entry = spacingRoles.find(entry => entry.id === role);
-    if (!entry) throw new Error(`Для схемы нужна роль ${role} в spacing-roles.json`);
-    const value = distance(distances[role]);
-    return part === 'value' ? value : `<code>${shortName(entry.token)}</code> · ${value}`;
+function measure({ spacing }) {
+  return inspector.replace(/<!-- (token|value):([\w.]+) -->/g, (_, part, id) => {
+    if (!Object.hasOwn(spacing, id)) throw new Error(`В шкале нет токена ${id} для схемы отступов`);
+    const value = distance(spacing[id]);
+    return part === 'value' ? value : `<code>${shortName(id)}</code> · ${value}`;
   });
 }
 
-function scale({ spacing, spacingRoles }) {
-  const steps = Object.entries(spacing).sort(([, a], [, b]) => a - b);
-  const rows = steps.map(([id, size]) => {
-    const uses = spacingRoles.filter(role => role.token === id)
-      .map(role => `<div><code>${role.id}</code> ${role.use}</div>`);
-    return `<tr>
+function scale({ spacing }) {
+  const rows = Object.entries(spacing).map(([id, size]) => `<tr>
       <th scope="row"><code>${shortName(id)}</code><small>${id}</small></th>
       <td><span class="spacing-value">${distance(size)}</span><i aria-hidden="true" style="--distance: ${scaledSize(size, 'spacing')}"></i></td>
-      <td>${uses.join('') || '—'}</td>
-    </tr>`;
-  });
+    </tr>`);
   return `<table class="spacing-table scale">
-    <thead><tr><th scope="col">Токен</th><th scope="col">Размер</th><th scope="col">Назначение</th></tr></thead>
+    <thead><tr><th scope="col">Токен</th><th scope="col">Размер</th></tr></thead>
     <tbody>${rows.join('\n')}</tbody>
   </table>`;
 }

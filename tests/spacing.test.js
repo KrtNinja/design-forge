@@ -1,23 +1,20 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import roles from '../docs/spacing/spacing-roles.json' with { type: 'json' };
 import rules from '../docs/spacing/spacing.rules.json' with { type: 'json' };
-import { parseSpacing, spacingDistances, spacingScale } from '../examples/spacing.js';
+import { parseSpacing, spacingScale } from '../examples/spacing.js';
 
 const baseId = 'ds.sys.measurement.space100';
 const scale = size => spacingScale({ [baseId]: size }, rules);
 
-test('Каждая роль получает размер по полному имени вычисленного токена', () => {
+test('Шкала из опубликованных данных содержит токен для каждого процента', () => {
   const settings = parseSpacing(readFileSync(new URL('../docs/spacing/spacing.json', import.meta.url), 'utf8'));
   const tokens = spacingScale(settings, rules);
-  const distances = spacingDistances(tokens, roles, rules);
-  for (const { id, token } of roles) {
-    assert.equal(distances[id], tokens[token], id);
-  }
+  assert.equal(tokens[baseId], settings[baseId]);
+  assert.deepEqual(new Set(Object.keys(tokens)), new Set(rules.percentages.map(p => rules.prefix + p)));
 });
 
-test('Одно значение задаёт всю шкалу, включая шаги без роли', () => {
+test('Одно значение задаёт всю шкалу без округления дробных шагов', () => {
   const tokens = scale(6);
   assert.equal(Object.keys(tokens).length, 18);
   assert.equal(tokens['ds.sys.measurement.space0'], 0);
@@ -55,41 +52,5 @@ test('Состав шкалы задают проценты из правил, �
   });
   for (const invalid of [null, [0], [100], [0, 100, -1], [0, 100, 25.5], [0, 100, '25'], [0, 100, 100]]) {
     assert.throws(() => from(invalid), /spacing.rules.json.*percentages/);
-  }
-});
-
-test('У ролей есть имена, назначения и ссылки на токены, стык частей остаётся нулевым', () => {
-  const validate = assignments => spacingDistances(scale(6), assignments, rules);
-  const [first, ...rest] = roles;
-  assert.throws(() => validate({}), /массив ролей/);
-  assert.throws(() => validate([...roles, first]), /повторяется в spacing-roles.json/);
-  for (const [change, error] of [
-    [{ id: '1 invalid' }, /имя роли/], [{ token: 'missing' }, /Нет токена missing/],
-    [{ token: 'space100' }, /Нет токена space100/], [{ token: 'toString' }, /Нет токена toString/],
-    [{ token: 'ds.sys.measurement.space137' }, /space137.*spacing.rules.json/],
-    [{ use: '  ' }, /назначение/], [{ use: 1 }, /назначение/],
-  ]) {
-    assert.throws(() => validate([{ ...first, ...change }, ...rest]), error);
-  }
-  for (const name of [rules.zeroRole, ...rules.increasingRoles]) {
-    assert.throws(() => validate(roles.filter(r => r.id !== name)), new RegExp(`Добавьте роль ${name}`));
-  }
-  assert.throws(() => validate(roles.map(role =>
-    role.id === rules.zeroRole ? { ...role, token: rules.prefix + 25 } : role)), /joint.*нулевым/);
-});
-
-test('Промежутки от пары элементов до разделов строго возрастают', () => {
-  const order = rules.increasingRoles;
-  for (let i = 1; i < order.length; i++) {
-    const smaller = roles.find(role => role.id === order[i - 1]);
-    const larger = roles.find(role => role.id === order[i]);
-    for (const token of [smaller.token, larger.token]) {
-      const changed = roles.map(role => {
-        if (role === smaller) return { ...role, token };
-        if (role === larger) return { ...role, token: smaller.token };
-        return role;
-      });
-      assert.throws(() => spacingDistances(scale(6), changed, rules), new RegExp(`${smaller.id} должен быть меньше ${larger.id}`));
-    }
   }
 });
