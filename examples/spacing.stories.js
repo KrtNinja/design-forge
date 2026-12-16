@@ -6,14 +6,14 @@ import { topics } from './styles.js';
 import css from './spacing.css?raw';
 import inspector from './spacing.html?raw';
 
-const materialName = id => id.replace('ds.space.', 'space');
+const shortName = id => id.split('.').at(-1);
 const distance = units => units.toLocaleString('ru-RU') + 'U';
 
 function measure({ spacingRoles, distances }) {
   return inspector.replace(/<!-- (token|value):(\w+) -->/g, (_, part, role) => {
     const { token } = spacingRoles.find(entry => entry.id === role);
     const value = distance(distances[role]);
-    return part === 'value' ? value : `<code>${materialName(token)}</code> · ${value}`;
+    return part === 'value' ? value : `<code>${shortName(token)}</code> · ${value}`;
   });
 }
 
@@ -22,7 +22,7 @@ function scale({ spacing, spacingRoles }) {
     const uses = spacingRoles.filter(role => role.token === id)
       .map(role => `<div><code>${role.id}</code> ${role.use}</div>`);
     return `<tr>
-      <th scope="row"><code>${materialName(id)}</code><small>${id}</small></th>
+      <th scope="row"><code>${shortName(id)}</code><small>${id}</small></th>
       <td><span class="spacing-value">${distance(units)}</span><i aria-hidden="true" style="--steps: ${units}"></i></td>
       <td>${uses.join('') || '—'}</td>
     </tr>`;
@@ -41,7 +41,7 @@ export const Spacing = {
     const html = markdownPage(docs, {
       topic: topics.spacing, className: 'spacing-guide', demos: { measure, scale },
     });
-    const styles = `.spacing-guide .spacing-program p { ${textStyle(docs.type['ds.typescale.body-medium'])} }`;
+    const styles = `.spacing-guide .spacing-program p { ${textStyle(docs.type['ds.sys.typescale.body-medium'])} }`;
     return { html, css: css + styles };
   }, { pagePath: spacingPage }),
 };

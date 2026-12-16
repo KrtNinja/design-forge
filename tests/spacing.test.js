@@ -7,7 +7,7 @@ import { spacingDistances } from '../examples/spacing.js';
 
 test('Шкала содержит все системные токены Material Design 3', () => {
   const names = [0, 25, 50, 75, 100, 125, 150, 175, 200, 250, 300, 400, 450, 500, 600, 700, 800, 900];
-  assert.deepEqual(steps.map(step => step.id), names.map(n => 'ds.space.' + n));
+  assert.deepEqual(steps.map(step => step.id), names.map(n => 'ds.sys.measurement.space' + n));
 });
 
 test('Для каждой роли задано расстояние по правилам Strict', () => {

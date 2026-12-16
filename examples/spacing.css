@@ -131,8 +131,10 @@
   }
   @media (max-width: 35rem) {
     & section > table :is(th, td) { padding: .5rem .25rem; }
+    & .spacing-table, & .spacing-table :is(thead, tbody) { display: block; }
+    & .spacing-table tr { display: grid; grid-template-columns: 5.5rem 1fr; }
+    & .spacing-table th:first-child { grid-column: 1 / -1; border: 0; padding-block-end: 0; white-space: normal; }
     & .spacing-table i { display: block; margin-block-start: .25rem; }
-    & .spacing-table :is(th, td) { vertical-align: top; }
     & .spacing-stage { padding-inline: .5rem; }
   }
 }

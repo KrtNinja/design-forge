@@ -1,5 +1,5 @@
 {
   "minimumUnits": 0,
-  "zeroToken": "ds.space.0",
+  "zeroToken": "ds.sys.measurement.space0",
   "increasingRoles": ["related", "item", "group", "section"]
 }

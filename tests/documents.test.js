@@ -71,7 +71,7 @@ test('Каждая страница читает опубликованные д
   changes.clear();
 
   const tokens = JSON.parse(readFileSync('docs/typography/typography.json'));
-  for (const [, id] of source.matchAll(/`(ds\.typescale\.[^`]+)`/g)) assert.ok(tokens[id], id);
+  for (const [, id] of source.matchAll(/`(ds\.[^`]+)`/g)) assert.ok(tokens[id], id);
   const screen = await render(stories.Screen);
   assert.match(screen, /href="\.\/docs\/typography\/\.\.\/web\.json"/);
   for (const [id, style] of Object.entries(tokens)) {
@@ -80,11 +80,11 @@ test('Каждая страница читает опубликованные д
     assert.ok(screen.includes(`[data-type="${id}"] { ${textStyle(style)} }`), id);
   }
   for (const [, id] of screen.matchAll(/ data-type="([^"]+)"/g)) assert.ok(tokens[id], id);
-  const id = 'ds.typescale.body-medium';
+  const id = 'ds.sys.typescale.body-medium';
   const updated = { size: 15, 'line-height': 23, weight: 450, tracking: 0.35 };
   change('typography/typography.json', values => { values[id] = updated; });
   change('typography/typography-roles.json', roles => { roles.body.medium = 'Запись в журнале'; });
-  change('typography/typography.rules.json', rules => { rules.variants['ds.typescale'] = 'Обычный'; });
+  change('typography/typography.rules.json', rules => { rules.variants['ds.sys.typescale'] = 'Обычный'; });
   const changed = await render(stories.Screen);
   assert.ok(changed.includes(`[data-type="${id}"] { ${textStyle(updated)} }`));
   assert.ok(changed.includes(`<span data-type="${id}">Запись в журнале</span>`));
@@ -282,10 +282,14 @@ test('Каждая страница читает опубликованные д
   const roleFile = 'spacing/spacing-roles.json';
   const steps = JSON.parse(readFileSync('docs/' + scale));
   const roles = JSON.parse(readFileSync('docs/' + roleFile));
+  const spacingPath = './docs/spacing/spacing.md';
+  for (const [, id] of readFileSync(spacingPath, 'utf8').matchAll(/`(ds\.[^`]+)`/g)) {
+    assert.ok(steps.some(step => step.id === id), id);
+  }
   const originalSpacing = await render(stories.Spacing);
   const rows = originalSpacing.match(/<tr>[\s\S]*?<\/tr>/g);
   for (const { id, units } of steps) {
-    const name = id.replace('ds.space.', 'space');
+    const name = id.slice('ds.sys.measurement.'.length);
     const row = rows.find(html => html.includes('<code>' + name + '</code>'));
     assert.ok(row?.includes(id) && row.includes('>' + units.toLocaleString('ru-RU') + 'U</span>'), id);
     for (const role of roles.filter(role => role.token === id)) {
@@ -293,10 +297,10 @@ test('Каждая страница читает опубликованные д
     }
   }
 
-  change(roleFile, data => { data.find(role => role.id === 'card').token = 'ds.space.200'; });
+  change(roleFile, data => { data.find(role => role.id === 'card').token = 'ds.sys.measurement.space200'; });
   change(scale, data => {
-    data.find(step => step.id === 'ds.space.200').units = 7;
-    data.find(step => step.id === 'ds.space.450').units = 9;
+    data.find(step => step.id === 'ds.sys.measurement.space200').units = 7;
+    data.find(step => step.id === 'ds.sys.measurement.space450').units = 9;
   });
   const spacing = await render(stories.Spacing);
   assert.ok(spacing.includes('--space-card: calc(7 * var(--space))'));
@@ -306,7 +310,7 @@ test('Каждая страница читает опубликованные д
 
   change(roleFile, data => {
     const role = data.find(role => role.id === 'card');
-    role.token = 'ds.space.450';
+    role.token = 'ds.sys.measurement.space450';
     role.use = 'Поля примера';
   });
   const reassigned = await render(stories.Spacing);
@@ -321,7 +325,6 @@ test('Каждая страница читает опубликованные д
   await assert.rejects(render(stories.Spacing), /spacing.rules.json/);
   changes.clear();
 
-  const spacingPath = './docs/spacing/spacing.md';
   changes.set(spacingPath, [
     '# Расстояния', 'Описание **шкалы**.', '## Размеры', '<!-- demo:scale -->',
     '## Пример', '[Назначения](spacing-roles.json)', '<!-- demo:measure -->',
