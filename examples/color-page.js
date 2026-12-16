@@ -16,6 +16,7 @@ const stories = {
 const samples = {
   primary: 'Записаться', 'primary-container': 'Выбрано · 18:30–19:30',
   secondary: 'Все даты', 'secondary-container': 'Выбрано · Вечером',
+  tertiary: 'Новинка', 'tertiary-container': 'Бонус · Набор карандашей',
   link: 'Условия выдачи', surface: 'Расписание',
   'surface-container': 'Ближайшие занятия', 'on-surface-variant': 'Время местное',
   caption: 'Начало в 10:00', success: 'Сохранено', warning: 'Срок истекает завтра',
@@ -179,7 +180,7 @@ function renderPage(file, docs) {
 .color-guide .scheme-screen { ${textStyle(type.body)} }
 .color-guide .scheme-panel strong { ${textStyle(type.section)} }
 .color-guide :is(.scheme-screen p, .color-swatch, .scheme-values table, .scheme-samples, strict-color-match) { ${textStyle(type.data)} }
-.color-guide :is(.scheme-screen h3, .scheme-panel summary, .pair-caption h3, .sample-on-primary, .sample-on-secondary, .sample-on-error, .sample-on-success, .sample-on-warning, .sample-on-info) { ${textStyle(type.group)} }
+.color-guide :is(.scheme-screen h3, .scheme-panel summary, .pair-caption h3, .sample-on-primary, .sample-on-secondary, .sample-on-tertiary, .sample-on-error, .sample-on-success, .sample-on-warning, .sample-on-info) { ${textStyle(type.group)} }
 .color-guide .color-swatch .sample-large { ${textStyle(type.number)} }
 .color-guide :is(.scheme-status, .pair-values) { ${textStyle(type.caption)} }`;
 

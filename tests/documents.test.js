@@ -111,7 +111,7 @@ test('Каждая страница читает опубликованные д
   assert.match(disclosure, /<summary>[^<]+<\/summary>/);
   assert.equal(color.match(/<details/g).length, 1);
   const visible = color.replace(disclosure, '');
-  for (const role of Object.keys({ ...groups.primary, ...groups.secondary })) {
+  for (const role of Object.keys({ ...groups.primary, ...groups.secondary, ...groups.tertiary })) {
     assert.ok(!disclosure.includes(`<code>${role}</code>`), role);
   }
   for (const { foreground, contrast } of Object.values(pairs)) {
@@ -126,9 +126,9 @@ test('Каждая страница читает опубликованные д
   }
 
   // Для новой текстовой пары достаточно добавить значения и правило в опубликованные JSON.
-  change('colors/color-roles.json', ({ primary }) => {
-    primary['example-container'] = 'Фон примера';
-    primary['on-example-container'] = 'Текст примера';
+  change('colors/color-roles.json', ({ surface }) => {
+    surface['example-container'] = 'Фон примера';
+    surface['on-example-container'] = 'Текст примера';
   });
   assert.match(await render(stories.Color), /<dt><code>example-container<\/code><\/dt>/);
   change('colors/colors.json', ({ palette }) => {

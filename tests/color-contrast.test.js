@@ -95,7 +95,8 @@ test('Для каждой пары известны роли, фоны и пор
 });
 
 test('У каждой акцентной заливки и каждого состояния своя роль для надписи', () => {
-  for (const role of ['primary', 'primary-container', 'secondary', 'secondary-container', 'success', 'warning', 'error', 'info']) {
+  const accents = ['primary', 'secondary', 'tertiary'].flatMap(role => [role, `${role}-container`]);
+  for (const role of [...accents, 'success', 'warning', 'error', 'info']) {
     assert.equal(rules.pairs[role].foreground, `on-${role}`);
     assert.deepEqual(rules.pairs[role].backgrounds, [role]);
     assert.equal(rules.pairs[role].contrast, 'text');

@@ -5,6 +5,8 @@
     "primary-container": { "foreground": "on-primary-container", "backgrounds": ["primary-container"], "contrast": "text" },
     "secondary": { "foreground": "on-secondary", "backgrounds": ["secondary"], "contrast": "text" },
     "secondary-container": { "foreground": "on-secondary-container", "backgrounds": ["secondary-container"], "contrast": "text" },
+    "tertiary": { "foreground": "on-tertiary", "backgrounds": ["tertiary"], "contrast": "text" },
+    "tertiary-container": { "foreground": "on-tertiary-container", "backgrounds": ["tertiary-container"], "contrast": "text" },
     "link": { "foreground": "link", "backgrounds": ["surface-container", "surface"], "contrast": "text" },
     "surface": { "foreground": "on-surface", "backgrounds": ["surface"], "contrast": "text" },
     "surface-container": { "foreground": "on-surface", "backgrounds": ["surface-container"], "contrast": "text" },
