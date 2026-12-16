@@ -4,10 +4,18 @@ import { diagram } from './guide.js';
 export function markdownPage(docs, { topic, className, demos, stories = {}, navigation, navLabel }) {
   const { pagePath, content } = docs;
   const folder = pagePath.slice(0, pagePath.lastIndexOf('/') + 1);
+  const anchors = new Set();
   const markdown = new Marked({
     renderer: {
+      heading({ text, tokens, depth }) {
+        const id = text.toLowerCase().replace(/[^\p{L}\p{M}\p{N}_ -]/gu, '').replaceAll(' ', '-');
+        if (!anchors.delete(id)) return false;
+        return `<h${depth} id="${id}">${this.parser.parseInline(tokens)}</h${depth}>\n`;
+      },
       link({ href, tokens }) {
         const label = this.parser.parseInline(tokens);
+        // У Storybook по умолчанию target="_parent". Переход по странице должен остаться внутри примера.
+        if (href.startsWith('#')) return `<a href="${encodeURI(href)}" target="_self">${label}</a>`;
         if (Object.hasOwn(stories, href)) {
           const selected = folder + href === pagePath ? ' aria-current="page"' : '';
           return `<a target="_top" href="./?path=/story/${stories[href]}"${selected}>${label}</a>`;
@@ -18,6 +26,9 @@ export function markdownPage(docs, { topic, className, demos, stories = {}, navi
     },
   });
   const tokens = markdown.lexer(content);
+  markdown.walkTokens(tokens, token => {
+    if (token.type === 'link' && token.href.startsWith('#')) anchors.add(token.href.slice(1));
+  });
   const start = tokens.findIndex(token => token.type === 'heading' && token.depth === 2);
   const intro = tokens.splice(0, start < 0 ? tokens.length : start);
   const nav = navigation
