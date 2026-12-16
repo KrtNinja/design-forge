@@ -3,9 +3,9 @@ import { variables } from './web.js';
 
 const labels = { light: 'Светлая тема', dark: 'Тёмная тема' };
 
-// Для схемы Strict нужны все роли, участвующие в её сочетаниях.
 export function colorScheme(palette, roles, rules) {
   const active = new Set(Object.values(rules.pairs).flatMap(pair => [pair.foreground, ...pair.backgrounds]));
+  for (const role of rules.unpaired) active.add(role);
   const names = Object.values(roles).flatMap(group => Object.entries(group));
   const roleNames = Object.fromEntries(names.filter(([role]) => active.has(role)));
   for (const role of active) {

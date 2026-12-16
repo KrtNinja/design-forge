@@ -83,7 +83,7 @@ test('Список ролей Material 3 отделён от дополнени�
 });
 
 test('Для каждой пары известны роли, фоны и порог контраста', () => {
-  const active = new Set();
+  const active = new Set(rules.unpaired);
   for (const [role, pair] of Object.entries(rules.pairs)) {
     assert.ok(scheme.roleNames[role], role);
     assert.ok(pair.backgrounds.length > 0, role);
@@ -92,6 +92,25 @@ test('Для каждой пары известны роли, фоны и пор
     for (const background of pair.backgrounds) active.add(background);
   }
   assert.deepEqual(active, new Set(Object.keys(Object.values(colorsFile.palette.themes)[0])));
+});
+
+test('Цвета тени и затемнения обязательны в каждой теме и проверяются без пары', () => {
+  assert.deepEqual(new Set(rules.unpaired), new Set(Object.keys(roles.effects)));
+  for (const role of rules.unpaired) {
+    for (const pair of Object.values(rules.pairs)) {
+      assert.notEqual(pair.foreground, role);
+      assert.ok(!pair.backgrounds.includes(role));
+    }
+    for (const name of Object.keys(scheme.palette.themes)) {
+      const copy = structuredClone(scheme);
+      const colors = copy.palette.themes[name];
+      const check = () => assert.throws(() => colorThemes(copy), err => err.message.includes(`palette.themes.${name}.${role}`));
+      delete colors[role];
+      check();
+      colors[role] = '#00000080';
+      check();
+    }
+  }
 });
 
 test('У каждой акцентной заливки и каждого состояния своя роль для надписи', () => {

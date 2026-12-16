@@ -1,5 +1,5 @@
 import { Marked } from 'marked';
-import { textStyle } from './web.js';
+import { shadowCSS, textStyle } from './web.js';
 import { documented, diagram } from './guide.js';
 import { topics } from './styles.js';
 import { contrast, contrastIssues, formatContrast } from './color-contrast.js';
@@ -25,7 +25,7 @@ const samples = {
 
 function colorField(label, role, value) {
   return `<label><span>${label} <code>${role}</code></span> <code>${value}</code>
-    <input type="color" value="${value}" aria-label="${label} ${role}"></label>`;
+    <input type="color" name="${role}" value="${value}" aria-label="${label} ${role}"></label>`;
 }
 
 function pairCard({ themes, scheme }, role, background = scheme.pairs[role].backgrounds[0]) {
@@ -91,6 +91,40 @@ function notice({ themes, scheme }) {
       </div>
     </color-pair>`);
   return `<ul class="color-pairs notice"><li>${cards.join('')}</li></ul>`;
+}
+
+function effects({ themes, web, depth }) {
+  const cards = themes.map(({ name, colors }) => `
+    <color-pair class="pair-${name}">
+      <div class="effect-editor">
+        <div class="effect-preview">
+          <div class="effect-schedule" aria-hidden="true">
+            <strong>Расписание</strong>
+            <span>Керамика · 10:00</span>
+            <span>Акварель · 16:00</span>
+            <span>Основы рисунка · 18:30</span>
+          </div>
+          <div class="effect-window">
+            <strong>Основы рисунка</strong>
+            <span>18 июня · 18:30–19:30</span>
+            <span>Мастерская 4</span>
+          </div>
+        </div>
+        <div class="pair-caption">
+          <fieldset>
+            <legend>Диалог · уровень +${depth.dialog}</legend>
+            <label><input type="checkbox" name="show-shadow" checked>Тень</label>
+            <label><input type="checkbox" name="show-scrim" checked>Затемнение ${web.scrimOpacity} %</label>
+          </fieldset>
+          <div class="pair-values">
+            ${colorField('Тень', 'shadow', colors.shadow)}
+            ${colorField('Затемнение', 'scrim', colors.scrim)}
+            <button type="button" hidden>Сбросить</button>
+          </div>
+        </div>
+      </div>
+    </color-pair>`);
+  return `<ul class="color-pairs"><li>${cards.join('')}</li></ul>`;
 }
 
 function primaryComparison({ colors, name }, caption, thresholds) {
@@ -190,6 +224,7 @@ const demos = {
   picker: ({ themes }) => themePicker(themes),
   roles: roleGroup,
   notice,
+  effects,
   pending: pendingRoles,
   palette: paletteTable,
   preview: ({ themes }) => `<div class="scheme-comparison">${themes.map(schemePreview).join('\n')}</div>`,
@@ -199,7 +234,7 @@ const demos = {
 };
 
 function renderPage(file, docs) {
-  const { type, themes, navigation, content, colorTitle } = docs;
+  const { type, themes, navigation, content, colorTitle, web, depth } = docs;
   const markdown = new Marked({
     renderer: {
       link({ href, tokens }) {
@@ -222,10 +257,14 @@ function renderPage(file, docs) {
     <section>${markdown.parser(tokens)}</section>
   </article>`;
 
-  const typography = `
+  const styles = `
+.color-guide .effect-preview {
+  --dialog-shadow: ${shadowCSS(web.shadows[depth.dialog])};
+  --scrim-opacity: ${web.scrimOpacity}%;
+}
 .color-guide .scheme-screen { ${textStyle(type.body)} }
 .color-guide .scheme-panel strong { ${textStyle(type.section)} }
-.color-guide :is(.scheme-screen p, .color-swatch, .scheme-values table, .scheme-samples, strict-color-match) { ${textStyle(type.data)} }
+.color-guide :is(.scheme-screen p, .color-swatch, .effect-editor, .scheme-values table, .scheme-samples, strict-color-match) { ${textStyle(type.data)} }
 .color-guide :is(.scheme-screen h3, .scheme-panel summary, .pair-caption h3, .sample-on-primary, .sample-on-secondary, .sample-on-tertiary, .sample-on-error, .sample-on-success, .sample-on-warning, .sample-on-info) { ${textStyle(type.group)} }
 .color-guide .color-swatch .sample-large { ${textStyle(type.number)} }
 .color-guide :is(.scheme-status, .pair-values) { ${textStyle(type.caption)} }`;
@@ -235,7 +274,7 @@ function renderPage(file, docs) {
       if (!Object.hasOwn(demos, name)) throw new Error(`Нет примера «${name}» для ${file}`);
       return demos[name](docs, groups);
     }),
-    css: themeStyles(themes, '.color-guide') + css + typography,
+    css: themeStyles(themes, '.color-guide') + css + styles,
   };
 }
 

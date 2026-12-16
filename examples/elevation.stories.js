@@ -1,15 +1,9 @@
-import { textStyle } from './web.js';
+import { shadowCSS, textStyle } from './web.js';
 import { documented, header } from './guide.js';
 import { topics } from './styles.js';
 import { themePicker, themeStyles } from './color-palette.js';
 import css from './elevation.css?raw';
 import html from './elevation.html?raw';
-
-function shadowCSS(shadows) {
-  return shadows.map(({ offsetY, blur, spread, opacity }) =>
-    `0 ${offsetY}px ${blur}px ${spread}px color-mix(in srgb, var(--shadow) ${opacity}%, transparent)`
-  ).join(', ') || 'none';
-}
 
 export default { title: 'Стили/Тени и глубина' };
 
@@ -21,7 +15,7 @@ export const Elevation = {
     const styles = [
       `.depth-guide .depth-screen { ${textStyle(type.data)} }`,
       `.depth-guide .depth-screen thead th { ${textStyle(type.group)} }`,
-      `.depth-guide { --panel-shadow: ${panelShadow}; }`,
+      `.depth-guide :is(.overlapping, .depth-example) { --panel-shadow: ${panelShadow}; }`,
       themeStyles(themes, '.depth-example'),
     ];
 

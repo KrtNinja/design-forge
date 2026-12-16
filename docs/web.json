@@ -11,7 +11,6 @@
     "overview-background": "#123D40",
     "art-left": "#FFB553",
     "art-right": "#8AD2FF",
-    "shadow": "#000000",
     "depth-background": "#D3E6FF",
     "art-accent": "#4493EA",
     "art-highlight": "#FFCB83",
@@ -33,6 +32,7 @@
   },
   "unitRem": 0.25,
   "borderPx": 1,
+  "scrimOpacity": 32,
   "shadows": {
     "0": [],
     "1": [
