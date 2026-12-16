@@ -71,11 +71,13 @@ test('В файле палитры только описание и значен
   assert.ok(scheme.palette.description.trim());
 });
 
-test('Список ролей Material 3 отделён от дополнений Strict и значений палитры', () => {
-  const { strict, ...material } = roles;
+test('Список ролей Material 3 отделён от дополнений и значений палитры', () => {
+  const { text, focus, states, ...material } = roles;
   const entries = Object.values(material).flatMap(group => Object.entries(group));
   assert.equal(entries.length, 45);
-  const all = [...entries, ...Object.entries(strict)];
+  const extra = [text, focus, states].flatMap(group => Object.entries(group));
+  assert.equal(extra.length, 9);
+  const all = [...entries, ...extra];
   assert.equal(new Set(all.map(([id]) => id)).size, all.length);
   for (const [id, label] of all) assert.ok(label.trim(), id);
 });

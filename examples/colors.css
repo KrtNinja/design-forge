@@ -8,13 +8,21 @@
   & > section > h2:not(:first-child) { margin-block-start: 2rem; }
   & > section > :is(h3, details) { margin-block-start: var(--space-card); }
   & > section > details summary { color: var(--accent); cursor: pointer; }
-  & > section > details p { margin-block-start: var(--space-related); }
+  & > section > details p { max-inline-size: 72ch; margin-block-start: var(--space-related); }
+  & > section > details h3 { margin-block-start: var(--space-group); }
   & > section > ol { padding-inline-start: var(--space-group); margin-block: var(--space-related); }
   & > section > ol li + li { margin-block-start: var(--space-note); }
   & > section > table, & .scheme-picker { margin-block-start: 1rem; }
-  & .pending { margin-block-start: .75rem; padding: .75rem 1rem; background: var(--plane); border-radius: .5rem; font-size: var(--data-size); }
-  & .pending p { font-weight: var(--emphasis); }
-  & .pending dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: .75rem 1rem; margin: .5rem 0 0; }
+  & .pending {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+    gap: var(--space-item) var(--space-card);
+    margin: var(--space-item) 0 0;
+    padding: var(--space-card);
+    background: var(--plane);
+    border-radius: var(--radius-medium);
+    font-size: var(--data-size);
+  }
   & .pending dd { margin: .125rem 0 0; color: var(--muted); }
   & .color-pairs li, & .scheme-values table { background: var(--surface-container); color: var(--on-surface); }
   & .scheme-comparison {
@@ -79,7 +87,34 @@
   & .color-swatch > :empty:not(.sample-outline, .sample-focus) { inline-size: 70%; border-block-start: var(--edge) solid currentColor; }
   & .pair-caption { padding: .5rem .75rem .75rem; border-block-start: var(--edge) solid var(--outline-variant); }
   & .pair-values { display: grid; gap: .125rem; margin-block-start: .25rem; color: var(--caption); }
-  & .pair-values > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 .5rem; }
+  & color-pair { display: block; }
+  & .pair-values :is(label, div) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-related);
+    min-block-size: calc(8 * var(--u));
+  }
+  & .pair-values label { cursor: pointer; }
+  & .pair-values label > span { min-inline-size: 0; }
+  & .pair-values label > code { flex: none; margin-inline-start: auto; }
+  & .pair-values input {
+    flex: none;
+    inline-size: calc(10 * var(--u));
+    block-size: calc(8 * var(--u));
+    cursor: pointer;
+  }
+  & .pair-values output { color: var(--on-surface); }
+  & .pair-values button {
+    background: none;
+    border: 0;
+    color: var(--link);
+    font: inherit;
+    min-block-size: calc(8 * var(--u));
+    padding: var(--space-note);
+    text-decoration: underline;
+    cursor: pointer;
+  }
   & .pair-values span code { color: var(--on-surface); }
   & code { font: inherit; font-family: ui-monospace, monospace; }
   &:has([value="light"]:checked) .pair-dark,

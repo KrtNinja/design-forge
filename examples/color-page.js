@@ -16,31 +16,37 @@ const stories = {
 const samples = {
   primary: 'Сохранить', link: 'Условия выдачи', surface: 'Расписание',
   'surface-container': 'Ближайшие занятия', 'on-surface-variant': 'Время местное',
-  caption: 'Начало в 10:00', success: 'Сохранено', warning: 'Срок завтра',
+  caption: 'Начало в 10:00', success: 'Сохранено', warning: 'Срок истекает завтра',
   error: 'Сбой отправки', info: 'В очереди',
 };
+
+function colorField(label, role, value) {
+  return `<label><span>${label} <code>${role}</code></span> <code>${value}</code>
+    <input type="color" value="${value}" aria-label="${label} ${role}"></label>`;
+}
 
 function pairCard({ themes, scheme }, role) {
   const { foreground, backgrounds: [background], contrast: kind } = scheme.pairs[role];
   const isText = kind === 'text' || kind === 'largeText';
   const sample = isText ? samples[role] ?? 'Начало занятия' : '';
-  const values = themes.map(({ name, colors }) => {
-    const contentColor = colors[foreground];
-    const fill = colors[background];
-    const ratio = contrast(contentColor, fill);
-    return `<div class="pair-values pair-${name}">
-      <div><span>Фон <code>${background}</code></span> <code>${fill}</code></div>
-      <div><span>${isText ? 'Текст' : 'Линия'} <code>${foreground}</code></span> <code>${contentColor}</code></div>
-      <div>Контраст <span>${formatContrast(ratio, scheme.contrast)}</span></div>
-    </div>`;
-  }).join('\n');
-
-  return `<li>
-    <div class="color-swatch" style="background: var(--${background}); color: var(--${foreground})">
-      <span class="sample-${foreground}${kind === 'largeText' ? ' sample-large' : ''}">${sample}</span>
-    </div>
-    <div class="pair-caption"><h3>${scheme.roleNames[role]}</h3>${values}</div>
-  </li>`;
+  const minimum = kind === null ? '' : scheme.contrast[kind];
+  const cards = themes.map(({ name, colors }) => {
+    return `<color-pair class="pair-${name}" data-minimum="${minimum}">
+      <div class="color-swatch" style="background: var(--${background}); color: var(--${foreground})">
+        <span class="sample-${foreground}${kind === 'largeText' ? ' sample-large' : ''}">${sample}</span>
+      </div>
+      <div class="pair-caption">
+        <h3>${scheme.roleNames[role]}</h3>
+        <div class="pair-values">
+          ${colorField('Фон', background, colors[background])}
+          ${colorField(isText ? 'Текст' : 'Линия', foreground, colors[foreground])}
+          <div><output></output>
+            <button type="button" hidden>Сбросить</button></div>
+        </div>
+      </div>
+    </color-pair>`;
+  });
+  return `<li>${cards.join('\n')}</li>`;
 }
 
 function primaryComparison({ colors, name }, caption, thresholds) {
@@ -85,17 +91,25 @@ function schemeRow(themes, [role, label]) {
   return `<tr><th scope="row">${label}<code>${role}</code></th>${values}</tr>`;
 }
 
-function roleGroup(docs, group) {
-  const { roles, pairs, roleNames } = docs.scheme;
-  if (!roles[group]) throw new Error(`Нет группы ${group} в color-roles.json`);
-  const keys = Object.keys(roles[group]);
-  const cards = keys.filter(key => pairs[key]).map(key => pairCard(docs, key));
-  const pending = keys.filter(key => !roleNames[key]).map(key =>
-    `<div><dt><code>${key}</code></dt><dd>${roles[group][key]}</dd></div>`);
-  return [
-    cards.length ? `<ul class="color-pairs">${cards.join('\n')}</ul>` : '',
-    pending.length ? `<div class="pending"><p>Значения ещё не согласованы</p><dl>${pending.join('\n')}</dl></div>` : '',
-  ].join('\n');
+function roleEntries({ roles }, groups) {
+  return groups.split(' ').flatMap(group => {
+    if (!Object.hasOwn(roles, group)) throw new Error(`Нет группы ${group} в color-roles.json`);
+    return Object.entries(roles[group]);
+  });
+}
+
+function roleGroup(docs, groups) {
+  const cards = roleEntries(docs.scheme, groups)
+    .filter(([key]) => docs.scheme.pairs[key])
+    .map(([key]) => pairCard(docs, key));
+  return cards.length ? `<ul class="color-pairs">${cards.join('\n')}</ul>` : '';
+}
+
+function pendingRoles({ scheme }, groups) {
+  const entries = roleEntries(scheme, groups)
+    .filter(([key]) => !scheme.roleNames[key])
+    .map(([key, label]) => `<div><dt><code>${key}</code></dt><dd>${label}</dd></div>`);
+  return entries.length ? `<dl class="pending">${entries.join('\n')}</dl>` : '';
 }
 
 function paletteTable({ scheme, themes }) {
@@ -127,6 +141,7 @@ function report({ themes, scheme }) {
 const demos = {
   picker: ({ themes }) => themePicker(themes),
   roles: roleGroup,
+  pending: pendingRoles,
   palette: paletteTable,
   preview: ({ themes }) => `<div class="scheme-comparison">${themes.map(schemePreview).join('\n')}</div>`,
   match: docs => colorPicker(docs, samples.primary),
@@ -167,9 +182,9 @@ function renderPage(file, docs) {
 .color-guide :is(.scheme-status, .pair-values) { ${textStyle(type.caption)} }`;
 
   return {
-    html: html.replace(/<!-- demo:([\w-]+)(?: ([\w-]+))? -->/g, (_, name, group) => {
+    html: html.replace(/<!-- demo:([\w-]+)(?: ([\w-]+(?: [\w-]+)*))? -->/g, (_, name, groups) => {
       if (!Object.hasOwn(demos, name)) throw new Error(`Нет примера «${name}» для ${file}`);
-      return demos[name](docs, group);
+      return demos[name](docs, groups);
     }),
     css: themeStyles(themes, '.color-guide') + css + typography,
   };

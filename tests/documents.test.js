@@ -93,6 +93,10 @@ test('Каждая страница читает опубликованные д
   assert.match(custom, /id="match-fill" value="#123456"/);
   assert.match(custom, /id="match-text" value="#FEDCBA"/);
   assert.match(custom, /не ниже 5:1/);
+  const singleTheme = await render(stories.Color);
+  assert.match(singleTheme, /<color-pair class="pair-dark" data-minimum="5">/);
+  assert.match(singleTheme, /<input type="color" value="#123456" aria-label="Фон primary">/);
+  assert.doesNotMatch(singleTheme, /<color-pair class="pair-light"/);
   assert.doesNotMatch(custom, /data-scheme="light"/);
   const customPath = './docs/colors/custom-brand.md';
   changes.set(customPath, readFileSync(customPath, 'utf8').replace('<!-- demo:match -->', ''));
@@ -102,10 +106,18 @@ test('Каждая страница читает опубликованные д
   const groups = JSON.parse(readFileSync('docs/colors/color-roles.json'));
   const { palette } = JSON.parse(readFileSync('docs/colors/colors.json'));
   const active = Object.values(palette.themes)[0];
+  const [disclosure] = color.match(/<details>[\s\S]*?<\/details>/g) ?? [];
+  assert.match(disclosure, /<summary>[^<]+<\/summary>/);
+  assert.equal(color.match(/<details/g).length, 1);
+  const visible = color.replace(disclosure, '');
+  for (const role of ['success', 'warning', 'error', 'info']) {
+    assert.ok(visible.includes(`class="sample-on-${role}"`), role);
+  }
   for (const role of Object.values(groups).flatMap(group => Object.keys(group))) {
     assert.ok(color.includes(`<code>${role}</code>`), role);
     assert.equal(schemes.includes(`<code>${role}</code>`), Object.hasOwn(active, role), role);
-    assert.equal(color.includes(`<dt><code>${role}</code></dt>`), !Object.hasOwn(active, role), role);
+    assert.equal(visible.includes(`<code>${role}</code>`), Object.hasOwn(active, role), role);
+    assert.equal(disclosure.includes(`<dt><code>${role}</code></dt>`), !Object.hasOwn(active, role), role);
   }
 
   // Для новой текстовой пары достаточно добавить значения и правило в опубликованные JSON.
