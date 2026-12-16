@@ -24,7 +24,7 @@ test('Для пяти ролей Material есть по три размера в
   const scale = typeScale(type, typeRoles, typeRules);
   assert.deepEqual(Object.keys(typeRoles).sort(), ['body', 'display', 'headline', 'label', 'title']);
   assert.deepEqual(typeRules.sizes, ['large', 'medium', 'small']);
-  assert.deepEqual(scale.map(group => group.prefix), ['ds.typescale', 'ds.typescale.emphasized']);
+  assert.deepEqual(scale.map(group => group.prefix), ['ds.sys.typescale', 'ds.sys.typescale.emphasized']);
   assert.equal(Object.keys(type).length, 30);
   for (const [id, style] of Object.entries(type)) {
     const { size, 'line-height': line, weight, tracking } = style;
@@ -37,7 +37,7 @@ test('Для пяти ролей Material есть по три размера в
 });
 
 test('Шкала отклоняет пропущенные и лишние токены и неверные параметры', () => {
-  const id = 'ds.typescale.emphasized.label-large';
+  const id = 'ds.sys.typescale.emphasized.label-large';
   const { [id]: original, ...rest } = type;
   const check = tokens => typeScale(tokens, typeRoles, typeRules);
   assert.throws(() => check(rest), /emphasized.label-large/);
@@ -50,9 +50,9 @@ test('Шкала отклоняет пропущенные и лишние то�
 test('Иконки у текста масштабируются вместе со строкой, самостоятельная зависит от U', () => {
   const { compact, body, standalone } = icons;
   for (const [icon, style] of [
-    [compact, type['ds.typescale.body-small']],
-    [compact, type['ds.typescale.body-medium']],
-    [body, type['ds.typescale.body-large']],
+    [compact, type['ds.sys.typescale.body-small']],
+    [compact, type['ds.sys.typescale.body-medium']],
+    [body, type['ds.sys.typescale.body-large']],
   ]) {
     assert.ok(icon.size > 0 && icon.size <= style['line-height'], icon.name);
     assert.equal(iconSize(icon), `calc(${icon.size / 16}rem * var(--scale, 1) * var(--text-scale, 1))`);

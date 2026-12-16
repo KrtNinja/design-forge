@@ -310,18 +310,18 @@ function renderPage(docs) {
   --dialog-shadow: ${shadowCSS(web.shadows[depth.dialog])};
   --scrim-opacity: ${web.scrimOpacity}%;
 }
-.color-guide .role-palette h3 { ${textStyle(type['ds.typescale.title-medium'])} }
-.color-guide .palette-row li > div:first-child span { ${textStyle(type['ds.typescale.title-small'])} }
+.color-guide .role-palette h3 { ${textStyle(type['ds.sys.typescale.title-medium'])} }
+.color-guide .palette-row li > div:first-child span { ${textStyle(type['ds.sys.typescale.title-small'])} }
 @container (min-width: 12rem) {
-  .color-guide .palette-row li > div:first-child span { ${textStyle(type['ds.typescale.title-medium'])} }
+  .color-guide .palette-row li > div:first-child span { ${textStyle(type['ds.sys.typescale.title-medium'])} }
 }
-.color-guide :is(.palette-row, .color-swatch, .effect-editor, .scheme-values table, .scheme-samples, strict-color-match) { ${textStyle(type['ds.typescale.body-medium'])} }
-.color-guide .color-swatch > span { ${textStyle(type['ds.typescale.title-small'])} }
-.color-guide .color-swatch .sample-large { ${textStyle(type['ds.typescale.headline-small'])} }
-.color-guide .fixed-samples .color-swatch { ${textStyle(type['ds.typescale.body-large'])} }
-.color-guide .fixed-samples .color-swatch > div:first-child span { ${textStyle(type['ds.typescale.title-medium'])} }
-.color-guide .fixed-samples output { ${textStyle(type['ds.typescale.body-medium'])} }
-.color-guide .pair-values { ${textStyle(type['ds.typescale.body-small'])} }`;
+.color-guide :is(.palette-row, .color-swatch, .effect-editor, .scheme-values table, .scheme-samples, strict-color-match) { ${textStyle(type['ds.sys.typescale.body-medium'])} }
+.color-guide .color-swatch > span { ${textStyle(type['ds.sys.typescale.title-small'])} }
+.color-guide .color-swatch .sample-large { ${textStyle(type['ds.sys.typescale.headline-small'])} }
+.color-guide .fixed-samples .color-swatch { ${textStyle(type['ds.sys.typescale.body-large'])} }
+.color-guide .fixed-samples .color-swatch > div:first-child span { ${textStyle(type['ds.sys.typescale.title-medium'])} }
+.color-guide .fixed-samples output { ${textStyle(type['ds.sys.typescale.body-medium'])} }
+.color-guide .pair-values { ${textStyle(type['ds.sys.typescale.body-small'])} }`;
 
   return { html, css: themeStyles(themes, '.color-guide') + css + styles };
 }

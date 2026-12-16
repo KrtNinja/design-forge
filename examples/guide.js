@@ -9,8 +9,8 @@ function dimensions(values, unit) {
 }
 
 function baseStyles({ web, themes, type, distances, radii }) {
-  const data = type['ds.typescale.body-medium'];
-  const heading = type['ds.typescale.title-small'];
+  const data = type['ds.sys.typescale.body-medium'];
+  const heading = type['ds.sys.typescale.title-small'];
   return `.guide {
   --u: calc(${web.unitRem}rem * var(--scale, 1));
   --edge: ${web.borderPx}px;
@@ -22,7 +22,7 @@ ${variables(web.guide)}
 ${variables(themes[0].colors)}
 ${variables(dimensions(distances, 'space'), 'space-')}
 ${variables(dimensions(radii, 'radius-unit'), 'radius-')}
-  ${textStyle(type['ds.typescale.body-large'])}
+  ${textStyle(type['ds.sys.typescale.body-large'])}
 }
 .guide .scale { ${textStyle(data)} }
 .guide h3 { ${textStyle(heading)} }`;
