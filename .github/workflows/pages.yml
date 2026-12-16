@@ -3,6 +3,9 @@ name: Storybook на GitHub Pages
 on:
   push:
     branches: [main]
+  # Проверка изменений самой публикации до слияния, без доступа к Pages.
+  pull_request:
+    paths: [.github/workflows/pages.yml]
   workflow_dispatch:
 
 permissions:
@@ -10,12 +13,14 @@ permissions:
 
 # Каждый запуск получает актуальный список PR, даже если несколько событий совпали.
 concurrency:
-  group: pages
+  group: ${{ github.event_name == 'pull_request' && github.ref || 'pages' }}
   cancel-in-progress: false
 
 jobs:
   versions:
-    if: github.ref == 'refs/heads/main'
+    if: >-
+      github.ref == 'refs/heads/main' ||
+      (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -72,11 +77,16 @@ jobs:
           else
             npm run build-storybook
           fi
-      - run: test -s storybook-static/index.html && test -s storybook-static/iframe.html
+      - name: Сохранить название каталога внутри архива
+        run: |
+          test -s storybook-static/index.html
+          test -s storybook-static/iframe.html
+          mkdir "$RUNNER_TEMP/versions"
+          cp -R storybook-static "$RUNNER_TEMP/versions/${{ matrix.name }}"
       - uses: actions/upload-artifact@v7
         with:
           name: ${{ matrix.name }}
-          path: storybook-static
+          path: ${{ runner.temp }}/versions
           if-no-files-found: error
           retention-days: 1
           overwrite: true
@@ -92,23 +102,28 @@ jobs:
       - uses: actions/download-artifact@v8
         with:
           name: main
-          path: site
       - uses: actions/download-artifact@v8
         with:
           pattern: '[0-9]*'
-          path: site/pr
+          path: main/pr
+          merge-multiple: true
       - id: site
         run: |
-          test -s site/index.html
-          mkdir -p site/pr
-          echo "published=$(find site/pr -mindepth 1 -maxdepth 1 -type d -printf '%f ')" >> "$GITHUB_OUTPUT"
+          test -s main/index.html
+          shopt -s nullglob
+          published=()
+          for dir in main/pr/*; do
+            test -s "$dir/index.html"
+            published+=("$(basename "$dir")")
+          done
+          echo "published=${published[*]}" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-pages-artifact@v4
         with:
-          path: site
+          path: main
 
   deploy:
     needs: [versions, package]
-    if: ${{ !cancelled() && needs.package.result == 'success' }}
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && needs.package.result == 'success' }}
     runs-on: ubuntu-latest
     permissions:
       pages: write
