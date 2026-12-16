@@ -45,7 +45,7 @@ export const topics = {
       <text x="240" y="168" text-anchor="middle" fill="color-mix(in srgb, var(--primary) 24%, var(--guide-background))" font-size="164" font-weight="var(--emphasis)">Аа<tspan fill="var(--art-highlight)">Бб</tspan></text>`,
   },
   spacing: {
-    title: 'Отступы', id: 'стили-отступы--spacing',
+    id: 'стили-отступы--spacing',
     rule: 'spacing',
     background: 'var(--art-grid)',
     drawing: `<g fill="var(--art-contrast)">

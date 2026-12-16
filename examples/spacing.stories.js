@@ -1,30 +1,42 @@
-import { textStyle } from './web.js';
-import { documented, header } from './guide.js';
+import { markdownPage } from './markdown-page.js';
+import { spacingPage } from './documents.js';
+import { scaledSize, textStyle } from './web.js';
+import { documented } from './guide.js';
 import { topics } from './styles.js';
 import css from './spacing.css?raw';
-import html from './spacing.html?raw';
+import inspector from './spacing.html?raw';
 
-function rows(steps) {
-  return steps.map(({ units, use }) => `
-    <tr>
-      <th scope="row"><span class="spacing-value">${units.toLocaleString('ru-RU')}U</span><i aria-hidden="true" style="--steps: ${units}"></i></th>
-      <td>${use}</td>
-    </tr>`).join('');
+const shortName = id => id.split('.').at(-1);
+const distance = new Intl.NumberFormat('ru-RU', { maximumSignificantDigits: 15, useGrouping: false }).format;
+
+function measure({ spacing }) {
+  return inspector.replace(/<!-- (token|value):([\w.]+) -->/g, (_, part, id) => {
+    if (!Object.hasOwn(spacing, id)) throw new Error(`В шкале нет токена ${id} для схемы отступов`);
+    const value = distance(spacing[id]);
+    return part === 'value' ? value : `<code>${shortName(id)}</code> · ${value}`;
+  });
+}
+
+function scale({ spacing }) {
+  const rows = Object.entries(spacing).map(([id, size]) => `<tr>
+      <th scope="row"><code>${shortName(id)}</code><small>${id}</small></th>
+      <td><span class="spacing-value">${distance(size)}</span><i aria-hidden="true" style="--distance: ${scaledSize(size, 'spacing')}"></i></td>
+    </tr>`);
+  return `<table class="spacing-table scale">
+    <thead><tr><th scope="col">Токен</th><th scope="col">Размер</th></tr></thead>
+    <tbody>${rows.join('\n')}</tbody>
+  </table>`;
 }
 
 export default { title: 'Стили/Отступы' };
 
 export const Spacing = {
   name: 'Отступы',
-  ...documented(({ spacing: scale, type, distances }) => {
-    const page = html.replace('<!-- header -->', header(topics.spacing))
-      .replace(/<!-- space:(\w+) -->/g, (_, key) => distances[key].toLocaleString('ru-RU') + 'U')
-      .replace('<!-- layout -->', rows(scale.layout))
-      .replace('<!-- detail -->', rows(scale.detail));
-
-    const styles = `.spacing-guide .spacing-program h3 { ${textStyle(type['ds.sys.typescale.title-small'])} }
-    .spacing-guide .spacing-program p { ${textStyle(type['ds.sys.typescale.body-medium'])} }`;
-
-    return { html: page, css: css + styles };
-  }),
+  ...documented(docs => {
+    const html = markdownPage(docs, {
+      topic: topics.spacing, className: 'spacing-guide', demos: { measure, scale },
+    });
+    const styles = `.spacing-guide .spacing-program p { ${textStyle(docs.type['ds.sys.typescale.body-medium'])} }`;
+    return { html, css: css + styles };
+  }, { pagePath: spacingPage }),
 };

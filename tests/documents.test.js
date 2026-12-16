@@ -6,10 +6,23 @@ import { textStyle } from '../examples/web.js';
 
 const files = readdirSync('examples');
 
-test('В примерах нет копий цветов, подписей в U и встроенных при сборке правил', () => {
+function checkSystemName(text, source) {
+  // Технические имена вроде strict-color-match сохраняем.
+  const match = text.match(/(?<![\w-])(?:strict|srtict)(?![\w-])/i);
+  if (match) assert.fail(`Уберите «${match[0]}» из текста в ${source}`);
+}
+
+test('В пользовательской документации нет названия дизайн-системы', () => {
+  for (const file of readdirSync('docs', { recursive: true })) {
+    if (file === 'product-requirements.md' || !/\.(md|json)$/.test(file)) continue;
+    checkSystemName(readFileSync('docs/' + file, 'utf8'), 'docs/' + file);
+  }
+});
+
+test('В примерах нет копий цветов и встроенных при сборке правил', () => {
   for (const file of files) {
     const source = readFileSync('examples/' + file, 'utf8');
-    assert.doesNotMatch(source, /#(?:[\da-f]{3,4}|[\da-f]{6}|[\da-f]{8})\b|\dU\b/i, file);
+    assert.doesNotMatch(source, /#(?:[\da-f]{3,4}|[\da-f]{6}|[\da-f]{8})\b/i, file);
     assert.doesNotMatch(source, /['"]\.\.\/docs\//, file);
   }
 });
@@ -37,8 +50,10 @@ test('Каждая страница читает опубликованные д
       if (name === 'default') continue;
       stories[name] = story;
       const result = await render(story);
+      checkSystemName(`${module.default.title} ${story.name} ${result}`, `${file} (${name})`);
       assert.equal(await render(story), result, file);
       assert.doesNotMatch(result, /<!--\s*(?:demo|rule):|undefined|NaN|(?<![\w-])(?:roleNames|contrast|type)\.[\w-]+\b/, file);
+      assert.doesNotMatch(result, /(?:\b|\d)U\b/, file);
       const declarations = new Set([...result.matchAll(/--([\w-]+)\s*:/g)].map(m => m[1]));
       for (const [, id] of result.matchAll(/var\(--([\w-]+)\)/g)) {
         assert.ok(declarations.has(id), `В ${file} нет значения --${id}`);
@@ -281,10 +296,94 @@ test('Каждая страница читает опубликованные д
     assert.equal(page.match(/aria-current="page"/g)?.length, 1);
   }
 
-  change('spacing-scale.json', scale => { scale.layout.find(x => x.id === 'card').units = 7; });
+  changes.clear();
+
+  // Размеры иконок и радиусов независимы от шкалы отступов.
+  change('geometry-scale.json', data => { data.find(item => item.id === 'medium').size = 10; });
+  change('icon-scale.json', data => { data.standalone.size = 28; });
+  const geometry = await render(stories.Geometry);
+  const icons = await render(stories.Icons);
+  assert.ok(geometry.includes('--radius-medium: calc(0.625rem * var(--scale, 1) * var(--radius-scale, 1))'));
+  assert.ok(geometry.includes('Внешний радиус — 10, на стыке — 0.'));
+  assert.ok(icons.includes('--size: calc(1.75rem * var(--scale, 1))'));
+  assert.ok(icons.includes('<strong>28</strong>'));
+  changes.clear();
+
+  // Схема, таблица и CSS используют одну вычисленную шкалу.
+  const baseFile = 'spacing/spacing.json';
+  const rulesFile = 'spacing/spacing.rules.json';
+  const { percentages, prefix } = JSON.parse(readFileSync('docs/' + rulesFile));
+  const base = JSON.parse(readFileSync('docs/' + baseFile))[prefix + 100];
+  const spacingPath = './docs/spacing/spacing.md';
+  const originalSpacing = await render(stories.Spacing);
+  assert.ok(originalSpacing.includes(`href="${encodeURI('#токены')}" target="_self"`));
+  assert.ok(originalSpacing.includes('<h2 id="токены">Токены</h2>'));
+  assert.ok(originalSpacing.includes(`href="${encodeURI('#своя-шкала')}" target="_self"`));
+  assert.ok(originalSpacing.includes('<h2 id="своя-шкала">Своя шкала</h2>'));
+  const rows = originalSpacing.match(/<tr>[\s\S]*?<\/tr>/g);
+  for (const [, token] of readFileSync(spacingPath, 'utf8').matchAll(/`(ds\.[^`]+|space\d+)`/g)) {
+    const id = token.startsWith('ds.') ? token : prefix + token.slice('space'.length);
+    assert.ok(rows.some(row => row.includes(`<small>${id}</small>`)), id);
+  }
+  assert.equal(rows.filter(row => row.includes('spacing-value')).length, percentages.length);
+  for (const percent of percentages) {
+    const id = prefix + percent;
+    const size = base * (percent / 100);
+    const name = id.slice('ds.sys.measurement.'.length);
+    const row = rows.find(html => html.includes('<code>' + name + '</code>'));
+    const displayed = row?.match(/<span class="spacing-value">([^<]+)<\/span>/)?.[1];
+    assert.ok(row?.includes(id), id);
+    assert.equal(displayed, size.toLocaleString('ru-RU', { maximumSignificantDigits: 15 }), id);
+    assert.ok(originalSpacing.includes(`--${id.replaceAll('.', '-')}: `), id);
+  }
+
+  change(rulesFile, data => { data.percentages.reverse(); });
+  assert.equal(await render(stories.Spacing), originalSpacing);
+  changes.set('./docs/' + baseFile, '{"ds.sys.measurement.space100": 6, "ds.sys.measurement.space100": 8}');
+  await assert.rejects(render(stories.Spacing), /space100 повторяется/);
+  changes.clear();
+
+  change(baseFile, data => { data['ds.sys.measurement.space100'] = 6; });
   const spacing = await render(stories.Spacing);
-  assert.ok(spacing.includes('--space-card: calc(7 * var(--space))'));
-  assert.ok(spacing.includes('<strong>7U</strong>'));
+  const cardSize = 'calc(0.75rem * var(--scale, 1) * var(--spacing-scale, 1))';
+  assert.ok(spacing.includes(`--ds-sys-measurement-space200: ${cardSize}`));
+  assert.ok((await render(stories.Baseline)).includes(`--ds-sys-measurement-space200: ${cardSize}`));
+  assert.match(spacing, /<code>space200<\/code> · 12/);
+  assert.match(spacing, /padding-bracket" aria-hidden="true">12/);
+  assert.ok(spacing.includes(`<span class="spacing-value">12</span><i aria-hidden="true" style="--distance: ${cardSize}"`));
+
+  assert.ok(spacing.includes('padding: var(--ds-sys-measurement-space200)'));
+  assert.ok(spacing.includes('gap: var(--ds-sys-measurement-space150)'));
+  assert.match(spacing, /<code>space150<\/code> · 9/);
+  assert.match(spacing, /<code>space300<\/code> · 18/);
+  changes.clear();
+
+  change(rulesFile, data => { data.percentages = data.percentages.filter(p => p !== 200); });
+  await assert.rejects(render(stories.Spacing), /нет токена ds\.sys\.measurement\.space200/);
+  changes.clear();
+
+  change(baseFile, data => { data['ds.sys.measurement.space200'] = 16; });
+  await assert.rejects(render(stories.Spacing), /единственным ключом.*space100/);
+  changes.clear();
+
+  change(rulesFile, rules => { rules.percentages.push(100); });
+  await assert.rejects(render(stories.Spacing), /spacing.rules.json/);
+  changes.clear();
+
+  changes.set(spacingPath, [
+    '# Расстояния', 'Описание **шкалы**.', '## Размеры', '<!-- demo:scale -->',
+    '## Пример', '[Базовый шаг](spacing.json)', '<!-- demo:measure -->',
+  ].join('\n\n'));
+  const reorderedSpacing = await render(stories.Spacing);
+  assert.match(reorderedSpacing, /<h1>Расстояния<\/h1>\s*<p>Описание <strong>шкалы<\/strong>\.<\/p>/);
+  assert.match(reorderedSpacing, /<h2>Размеры<\/h2>[\s\S]*spacing-table[\s\S]*<h2>Пример<\/h2>[\s\S]*spacing-inspector/);
+  assert.ok(reorderedSpacing.includes('href="./docs/spacing/spacing.json"'));
+  assert.match(await render(stories.Overview), /<h2>Расстояния<\/h2>\s*<p>Описание <strong>шкалы<\/strong>\.<\/p>/);
+  changes.set(spacingPath, '# Отступы\n\nТолько текст.');
+  assert.doesNotMatch(await render(stories.Spacing), /<fieldset|<table/);
+  changes.set(spacingPath, '# Отступы\n\n<!-- demo:unknown -->');
+  await assert.rejects(render(stories.Spacing), /Нет примера «unknown»/);
+  changes.clear();
 
   const path = './docs/design-system-foundations.md';
   const original = readFileSync(path, 'utf8');

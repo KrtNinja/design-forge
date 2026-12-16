@@ -1,27 +1,26 @@
 import common from './guide.css?raw';
 import { loadDocuments } from './documents.js';
-import { textStyle, variables } from './web.js';
+import { rem, scaledSize, textStyle, variables } from './web.js';
 
-function dimensions(values, unit) {
+function dimensions(values, scale) {
   return Object.fromEntries(Object.entries(values)
     .filter(([, value]) => value !== null)
-    .map(([name, value]) => [name, `calc(${value} * var(--${unit}))`]));
+    .map(([name, value]) => [name.replaceAll('.', '-'), scaledSize(value, scale)]));
 }
 
-function baseStyles({ web, themes, type, distances, radii }) {
+function baseStyles({ web, themes, type, spacing, radii }) {
   const data = type['ds.sys.typescale.body-medium'];
   const heading = type['ds.sys.typescale.title-small'];
   return `.guide {
-  --u: calc(${web.unitRem}rem * var(--scale, 1));
   --edge: ${web.borderPx}px;
   --emphasis: ${heading.weight};
-  --data-size: ${data.size / 16}rem;
+  --data-size: ${rem(data.size)};
   --data-line: calc(${data['line-height']} / ${data.size});
   --font: ${JSON.stringify(web.font)}, system-ui, sans-serif;
 ${variables(web.guide)}
 ${variables(themes[0].colors)}
-${variables(dimensions(distances, 'space'), 'space-')}
-${variables(dimensions(radii, 'radius-unit'), 'radius-')}
+${variables(dimensions(spacing, 'spacing'))}
+${variables(dimensions(radii, 'radius'), 'radius-')}
   ${textStyle(type['ds.sys.typescale.body-large'])}
 }
 .guide .scale { ${textStyle(data)} }

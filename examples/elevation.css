@@ -69,18 +69,18 @@
     container-type: inline-size;
     --radius: var(--radius-medium);
     margin-block-start: 0.75rem;
-    padding: var(--space-card);
+    padding: var(--ds-sys-measurement-space200);
     color: var(--on-surface);
     background-color: var(--surface);
     border-radius: var(--radius);
     font-variant-numeric: tabular-nums;
   }
   & :is(table, aside) { background: var(--surface-container); border-radius: var(--radius); }
-  & aside { padding: var(--space-card); }
+  & aside { padding: var(--ds-sys-measurement-space200); }
   & .depth-stack { display: grid; }
   & table, & aside { grid-area: 1 / 1; }
   & table { inline-size: 100%; border-spacing: 0; text-align: start; }
-  & :is(th, td) { padding: var(--space-note) var(--space-card); font-weight: inherit; text-align: start; }
+  & :is(th, td) { padding: var(--ds-sys-measurement-space50) var(--ds-sys-measurement-space200); font-weight: inherit; text-align: start; }
 
   & tr > :last-child { text-align: end; }
   & tbody :is(th, td) { border-block-start: var(--edge) solid var(--outline-variant); }
@@ -88,7 +88,7 @@
     place-self: center;
     box-sizing: border-box;
     inline-size: min(18em, 80%);
-    margin-block: var(--space-item);
+    margin-block: var(--ds-sys-measurement-space150);
     border: var(--edge) solid var(--outline-variant);
     box-shadow: var(--panel-shadow);
   }
@@ -96,11 +96,11 @@
     & aside {
       justify-self: end;
       inline-size: min(18em, max(65%, 100% - 7.5em));
-      padding: var(--space-related);
+      padding: var(--ds-sys-measurement-space100);
     }
   }
   & h3 { font-size: inherit; }
-  & aside p { margin-block-start: var(--space-note); }
+  & aside p { margin-block-start: var(--ds-sys-measurement-space50); }
   & .depth-example:not(:has([name="show-panel"]:checked)) aside {
     display: none;
   }

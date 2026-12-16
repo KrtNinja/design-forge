@@ -1,5 +1,11 @@
 .spacing-guide {
   --measure: repeating-linear-gradient(135deg, var(--art-grid) 0 4px, var(--measure-line) 4px 5px);
+  & section > h2:not(:first-child) { margin-block-start: 2rem; }
+  & section > h3 { margin-block-start: 1.25rem; font-size: 1.125rem; line-height: 1.35; }
+  & :target { scroll-margin-block-start: 1rem; }
+  & pre { padding: .75rem; background: var(--plane); white-space: pre-wrap; }
+  & section > table:not(.scale) { margin-block-start: 1rem; font-size: var(--data-size); }
+  & code { font-size: .95em; }
   & .spacing-inspector {
     min-inline-size: 0;
     padding: 0;
@@ -14,12 +20,14 @@
     color: var(--muted);
   }
   & .spacing-options {
-    display: flex;
-    flex-wrap: wrap;
-    gap: .25rem 1rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+    gap: .5rem;
     padding: 0.5rem 1rem 0.75rem;
   }
-  & label { padding-inline: .5rem; border-radius: .5rem; }
+  & label { padding: .5rem .75rem; border-radius: .5rem; }
+  & label small { display: block; font-size: var(--data-size); }
+  & input { accent-color: var(--accent); }
   & label:has(:checked) {
     background: var(--measure-fill);
     color: var(--measure-text);
@@ -35,15 +43,15 @@
   }
   & .spacing-card {
     color: var(--on-surface);
-    margin-inline: var(--space-group);
-    padding: var(--space-card);
+    margin-inline: var(--ds-sys-measurement-space300);
+    padding: var(--ds-sys-measurement-space200);
     border: var(--edge) solid var(--outline);
     border-radius: var(--radius-medium);
     background: var(--surface-container);
   }
   & .spacing-program {
     display: grid;
-    gap: var(--space-related);
+    gap: var(--ds-sys-measurement-space150);
     background: var(--surface-container);
   }
   & .spacing-program > * {
@@ -52,7 +60,7 @@
   & .spacing-program p {
     display: grid;
     grid-template-columns: auto 1fr;
-    column-gap: var(--space-item);
+    column-gap: var(--ds-sys-measurement-space100);
   }
   & time {
     font-variant-numeric: tabular-nums;
@@ -63,7 +71,7 @@
   &:has([value="margin"]:checked) .spacing-boundary {
     background: var(--measure);
   }
-  & :is(.spacing-boundary, .spacing-card, .spacing-program h3) {
+  & :is(.spacing-boundary, .spacing-card, .spacing-program p) {
     position: relative;
   }
   & .spacing-bracket {
@@ -83,12 +91,12 @@
                 linear-gradient(var(--accent), var(--accent)) bottom left / 1px 5px no-repeat,
                 linear-gradient(var(--accent), var(--accent)) bottom right / 1px 5px no-repeat;
   }
-  & .margin-bracket { inline-size: var(--space-group); }
-  & .padding-bracket { inline-size: var(--space-card); }
+  & .margin-bracket { inline-size: var(--ds-sys-measurement-space300); }
+  & .padding-bracket { inline-size: var(--ds-sys-measurement-space200); }
   & .gap-bracket {
     inset-inline-end: 0;
     inset-block-start: 100%;
-    block-size: var(--space-related);
+    block-size: var(--ds-sys-measurement-space150);
     align-items: center;
     padding-inline-start: 0.5rem;
     background: linear-gradient(var(--accent), var(--accent)) left 2px center / 1px 100% no-repeat,
@@ -101,29 +109,14 @@
     display: inline-grid;
   }
 
-  & .spacing-readout {
-    padding: 1rem;
-  }
-  & .spacing-readout [data-part] {
-    display: none;
-    align-items: baseline;
-    gap: 0.25rem 1rem;
-    grid-template-columns: minmax(3rem, auto) 1fr;
-    font-size: var(--data-size);
-  }
-  & .spacing-readout strong {
-    color: var(--accent);
-  }
-  &:has([value="padding"]:checked) [data-part="padding"],
-  &:has([value="gap"]:checked) [data-part="gap"],
-  &:has([value="margin"]:checked) [data-part="margin"] {
-    display: grid;
-  }
-
-  & .spacing-table th:first-child {
-    white-space: nowrap;
+  & .spacing-table {
     font-variant-numeric: tabular-nums;
-    inline-size: 6rem;
+    table-layout: fixed;
+  }
+  & .spacing-table th small {
+    display: block;
+    font: normal .8rem/1.5 monospace;
+    color: var(--muted);
   }
   & .spacing-value {
     display: inline-block;
@@ -131,12 +124,15 @@
   }
   & .spacing-table i {
     display: inline-block;
-    inline-size: calc(var(--steps) * var(--space));
+    inline-size: var(--distance);
+    max-inline-size: 100%;
     block-size: 0.5rem;
     background: var(--measure-bar);
   }
-  & .spacing-table + p {
-    margin-block-start: 1rem;
-    font-size: var(--data-size);
+  @media (max-width: 35rem) {
+    & section > table :is(th, td) { padding: .5rem .25rem; }
+    & .spacing-table th:first-child { inline-size: 65%; }
+    & .spacing-table i { display: block; margin-block-start: .25rem; }
+    & .spacing-stage { padding-inline: .5rem; }
   }
 }
