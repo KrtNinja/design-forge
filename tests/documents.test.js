@@ -38,7 +38,7 @@ test('Каждая страница читает опубликованные д
       stories[name] = story;
       const result = await render(story);
       assert.equal(await render(story), result, file);
-      assert.doesNotMatch(result, /<!--|undefined|NaN|(?<![\w-])(?:roleNames|contrast|type)\.[\w-]+\b/, file);
+      assert.doesNotMatch(result, /<!--\s*(?:demo|rule):|undefined|NaN|(?<![\w-])(?:roleNames|contrast|type)\.[\w-]+\b/, file);
       const declarations = new Set([...result.matchAll(/--([\w-]+)\s*:/g)].map(m => m[1]));
       for (const [, id] of result.matchAll(/var\(--([\w-]+)\)/g)) {
         assert.ok(declarations.has(id), `В ${file} нет значения --${id}`);
@@ -58,13 +58,15 @@ test('Каждая страница читает опубликованные д
   const typePath = './docs/typography/typography.md';
   const source = readFileSync(typePath, 'utf8');
   changes.set(typePath, [
-    '# Виды текста\n\nТестовая вводная.\n\n',
-    '## Перенос\n\n<!-- demo:screen -->\n\n',
-    '## Размеры\n\n[Все значения](typography.json)\n\n<!-- demo:scale -->\n',
+    '\n<!-- Комментарий редактора -->\n\n# Виды текста\n\nТестовая вводная.\n\n',
+    '## Перенос\n\n[К шкале](#размеры-текста)\n\n<!-- demo:screen -->\n\n',
+    '## Размеры текста\n\n[Все значения](typography.json) и [шрифт](../web.json)\n\n<!-- demo:scale -->\n',
   ].join(''));
   const reordered = await render(stories.Screen);
-  assert.match(reordered, /<h1>Виды текста<\/h1>[\s\S]*<h2>Перенос<\/h2>[\s\S]*type-screen"[\s\S]*<h2>Размеры<\/h2>/);
+  assert.match(reordered, /<h1>Виды текста<\/h1>[\s\S]*<h2>Перенос<\/h2>[\s\S]*type-screen"[\s\S]*<h2 id="размеры-текста">Размеры текста<\/h2>/);
+  assert.ok(reordered.includes(`<a href="${encodeURI('#размеры-текста')}" target="_self">К шкале</a>`));
   assert.ok(reordered.includes('href="./docs/typography/typography.json"'));
+  assert.ok(reordered.includes('href="./docs/typography/../web.json"'));
   assert.match(await render(stories.Overview), /<h2>Виды текста<\/h2>\s*<p>Тестовая вводная\.<\/p>/);
   changes.set(typePath, source.replace('<!-- demo:screen -->', ''));
   assert.doesNotMatch(await render(stories.Screen), /<div class="type-screen"/);
@@ -73,7 +75,9 @@ test('Каждая страница читает опубликованные д
   const tokens = JSON.parse(readFileSync('docs/typography/typography.json'));
   for (const [, id] of source.matchAll(/`(ds\.[^`]+)`/g)) assert.ok(tokens[id], id);
   const screen = await render(stories.Screen);
-  assert.match(screen, /href="\.\/docs\/typography\/\.\.\/web\.json"/);
+  for (const [, target] of screen.matchAll(/href="#([^"]+)"/g)) {
+    assert.ok(screen.includes(`id="${decodeURIComponent(target)}"`), target);
+  }
   for (const [id, style] of Object.entries(tokens)) {
     assert.ok(screen.includes(`<span data-type="${id}">`), id);
     assert.ok(screen.includes(`<code>${id}</code>`), id);
@@ -81,17 +85,19 @@ test('Каждая страница читает опубликованные д
   }
   for (const [, id] of screen.matchAll(/ data-type="([^"]+)"/g)) assert.ok(tokens[id], id);
   const id = 'ds.sys.typescale.body-medium';
-  const updated = { size: 15, 'line-height': 23, weight: 450, tracking: 0.35 };
+  const updated = { ...tokens[id], tracking: 0.1255 };
   change('typography/typography.json', values => { values[id] = updated; });
   change('typography/typography-roles.json', roles => { roles.body.medium = 'Запись в журнале'; });
-  change('typography/typography.rules.json', rules => { rules.variants['ds.sys.typescale'] = 'Обычный'; });
+  change('typography/typography.rules.json', rules => { rules.variants.base.label = 'Обычный'; });
   const changed = await render(stories.Screen);
   assert.ok(changed.includes(`[data-type="${id}"] { ${textStyle(updated)} }`));
   assert.ok(changed.includes(`<span data-type="${id}">Запись в журнале</span>`));
-  assert.match(changed, /<td>15 \/ 23<\/td>\s*<td>450<\/td>\s*<td>0,35<\/td>/);
+  assert.match(changed, /Запись в журнале[\s\S]*?<td>0,1255<\/td>/);
   assert.match(changed, /Обычный<\/label>/);
   assert.ok((await render(stories.Elevation)).includes(textStyle(updated)));
-  change('typography/typography.rules.json', rules => { rules.minLineHeightRatio = 2; });
+  change('typography/typography.rules.json', rules => {
+    rules.minLineHeightRatio = updated['line-height'] / updated.size + 1;
+  });
   await assert.rejects(render(stories.Screen), /typography.rules.json/);
   changes.clear();
 

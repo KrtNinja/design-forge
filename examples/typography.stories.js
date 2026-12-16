@@ -8,14 +8,16 @@ import screen from './typography.html?raw';
 
 export default { title: 'Стили/Типографика' };
 
+const number = new Intl.NumberFormat('ru-RU', { maximumSignificantDigits: 21, useGrouping: false }).format;
+
 function showScale({ scale, web }) {
   const variants = scale.map(({ prefix, label, styles }, index) => {
     const rows = styles.map(({ id, name, style }) => `
       <tr>
         <th scope="row"><span data-type="${id}">${name}</span><code>${id}</code></th>
-        <td>${style.size.toLocaleString('ru-RU')} / ${style['line-height'].toLocaleString('ru-RU')}</td>
-        <td>${style.weight}</td>
-        <td>${style.tracking.toLocaleString('ru-RU')}</td>
+        <td>${number(style.size)} / ${number(style['line-height'])}</td>
+        <td>${number(style.weight)}</td>
+        <td>${number(style.tracking)}</td>
       </tr>`);
     return `<label><input type="radio" name="variant" value="${prefix}"${index === 0 ? ' checked' : ''}>${label}</label>
       <table class="scale" aria-label="${label} вариант">

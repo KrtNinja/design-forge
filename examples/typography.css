@@ -1,5 +1,11 @@
 .typography {
   & > section > h2:not(:first-child) { margin-block-start: 2rem; }
+  & > section > h3 { margin-block-start: 1.25rem; font-size: 1.125rem; line-height: 1.35; }
+  & > section > :is(ul, ol) { margin-block: .75rem; padding-inline-start: 1.5rem; max-inline-size: 70ch; }
+  & > section > ul { list-style: disc; }
+  & li + li { margin-block-start: .75rem; }
+  & :target { scroll-margin-block-start: 1rem; }
+  & pre { padding: .75rem; background: var(--plane); white-space: pre-wrap; }
   & code { font-size: .9em; letter-spacing: normal; }
   & .type-variants { display: flex; flex-wrap: wrap; align-items: center; margin-block-start: 1.25rem; }
   & .type-variants legend { color: var(--muted); }

@@ -37,7 +37,11 @@ function rulesFrom(source) {
 async function read(path) {
   const response = await fetch(`./docs/${path}`, { cache: 'no-store' });
   if (!response.ok) throw new Error(`docs/${path} — HTTP ${response.status}`);
-  return path.endsWith('.json') ? response.json() : response.text();
+  if (path.endsWith('.json')) return response.json();
+
+  // Вводную для обзора начинаем с заголовка. Пропускаем пустые строки и комментарии редактора.
+  const source = await response.text();
+  return source.trimStart().replace(/^(?:<!--(?!\s*(?:demo|rule):).*?-->\s*)+/s, '');
 }
 
 export const typographyPage = 'typography/typography.md';
@@ -55,7 +59,7 @@ export async function loadDocuments({ pagePath, overview } = {}) {
   ]);
 
   const scheme = colorScheme(palette, roles, colorRules);
-  const scale = withScale && typeScale(type, typeRoles, typeRules);
+  const scale = withScale && typeScale(type, typeRoles, typeRules, icons);
   const rules = rulesFrom(source);
   const indexTokens = markdown.lexer(index);
   const colorTitle = indexTokens[0].text;
