@@ -128,3 +128,37 @@ if (globalThis.customElements && !customElements.get('strict-color-match')) {
     }
   });
 }
+
+if (globalThis.customElements && !customElements.get('color-pair')) {
+  customElements.define('color-pair', class extends HTMLElement {
+    connectedCallback() {
+      const fields = [...this.querySelectorAll('input[type=color]')];
+      const byRole = new Map(fields.map(field => [field.name, field]));
+      const sample = this.querySelector('.fixed-samples, .color-swatch, .effect-preview');
+      const reset = this.querySelector('button');
+      const outputs = this.querySelectorAll('output');
+
+      const update = () => {
+        for (const field of fields) {
+          field.previousElementSibling.textContent = field.value.toUpperCase();
+          sample.style.setProperty('--' + field.name, field.value);
+        }
+        for (const output of outputs) {
+          const minimum = Number(output.dataset.minimum);
+          const { background, foreground } = output.dataset;
+          const ratio = contrast(byRole.get(background).value, byRole.get(foreground).value);
+          const warning = ratio < minimum ? ` · минимум ${formatContrast(minimum, {})}` : '';
+          output.textContent = `Контраст ${formatContrast(ratio, { minimum })}${warning}`;
+        }
+        reset.hidden = fields.every(field => field.value === field.defaultValue.toLowerCase());
+      };
+      this.oninput = update;
+      reset.onclick = () => {
+        for (const field of fields) field.value = field.defaultValue;
+        update();
+        fields[0].focus();
+      };
+      update();
+    }
+  });
+}

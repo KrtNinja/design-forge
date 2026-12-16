@@ -38,6 +38,11 @@ test('Иконки у текста масштабируются вместе с�
   assert.equal(iconSize(standalone), `calc(${standalone.sizeU} * var(--u))`);
 });
 
+test('В настройках веб-примера храним непрозрачность затемнения, цвета берём из палитры', () => {
+  assert.ok(Number.isFinite(web.scrimOpacity) && web.scrimOpacity >= 0 && web.scrimOpacity <= 100);
+  assert.ok(!Object.hasOwn(web.guide, 'shadow') && !Object.hasOwn(web.guide, 'scrim'));
+});
+
 test('Каждому общему уровню глубины соответствуют параметры тени для веба', () => {
   assert.deepEqual(Object.keys(web.shadows), levels.map(item => String(item.level)));
   for (const { level } of levels) {

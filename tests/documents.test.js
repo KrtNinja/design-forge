@@ -53,17 +53,34 @@ test('Каждая страница читает опубликованные д
     changes.set(path, JSON.stringify(value));
   }
 
-  assert.match(await render(stories.Baseline), /Все проверенные пары соответствуют/);
+  const baseline = await render(stories.Baseline);
+  assert.match(baseline, /Все проверенные пары соответствуют/);
+  assert.match(baseline, /<details>\s*<summary>[^<]+<\/summary>\s*<div class="scheme-values">/);
+  const groups = JSON.parse(readFileSync('docs/colors/color-roles.json'));
+  const names = Object.assign({}, ...Object.values(groups));
+  const { themes } = JSON.parse(readFileSync('docs/colors/colors.json')).palette;
+  for (const [name, values] of Object.entries(themes)) {
+    const rows = [...baseline.matchAll(/<ul class="palette-row pair-(\w+)">([\s\S]*?)<\/ul>/g)]
+      .filter(([, theme]) => theme === name).map(([,, row]) => row).join('');
+    const swatches = [...rows.matchAll(/data-role="([^"]+)"[^>]*>\s*<span>([^<]+)<\/span><code>([^<]+)<\/code>/g)];
+    assert.deepEqual(swatches.map(([, role]) => role).sort(), Object.keys(values).sort());
+    for (const [, role, label, hex] of swatches) {
+      assert.equal(label, names[role]);
+      assert.equal(hex, values[role]);
+    }
+  }
   change('colors/colors.json', scheme => {
     scheme.palette.description = 'Палитра расписания';
     const [theme] = Object.values(scheme.palette.themes);
     scheme.palette.themes = {
       light: { ...theme, primary: '#AABBCC', 'on-primary': '#AABBCC', success: '#BBDDCC', 'on-error': '#123456', 'on-warning': '#102030' },
-      dark: { ...theme, primary: '#FFCCBB', focus: '#BBDDCC' },
+      dark: { ...theme, primary: '#FFCCBB', focus: '#BBDDCC', 'inverse-primary': '#335577', shadow: '#123456', scrim: '#234567' },
     };
   });
   change('colors/color-roles.json', roles => {
     roles.primary.primary = 'Тестовое действие';
+    roles.inverse['inverse-on-surface'] = 'Тестовый текст';
+    roles.inverse['inverse-primary'] = 'Тестовый акцент';
   });
   const color = await render(stories.Color);
   assert.ok(color.includes('--primary: #AABBCC;'));
@@ -75,9 +92,19 @@ test('Каждая страница читает опубликованные д
   assert.ok(color.includes('Фон <code>primary</code></span> <code>#FFCCBB</code>'));
   assert.ok(color.includes('Текст <code>on-error</code></span> <code>#123456</code>'));
   assert.ok(color.includes('Текст <code>on-warning</code></span> <code>#102030</code>'));
-  assert.match(color, /<h3>Тестовое действие<\/h3>/);
+  assert.ok(color.includes('Действие <code>inverse-primary</code></span> <code>#335577</code>'));
+  assert.ok(color.includes('Тень <code>shadow</code></span> <code>#123456</code>'));
+  assert.ok(color.includes('Затемнение <code>scrim</code></span> <code>#234567</code>'));
+  assert.ok((await render(stories.Elevation)).includes('--shadow: #123456;'));
+  change('web.json', web => { web.scrimOpacity = 47; });
+  const effects = await render(stories.Color);
+  assert.ok(effects.includes('--scrim-opacity: 47%'));
+  assert.ok(effects.includes('Затемнение 47 %'));
+  assert.match(color, /class="sample-inverse-on-surface">Тестовый текст<\/span>\s*<span class="sample-inverse-primary"[^>]*>Тестовый акцент/);
+  assert.match(color, /class="sample-on-primary">Тестовое действие<\/span>/);
   const schemes = await render(stories.Baseline);
   assert.match(schemes, /light · on-primary на primary — 1:1, минимум 4,5:1/);
+  assert.match(schemes, /data-role="primary"[^>]+>\s*<span>Тестовое действие<\/span><code>#AABBCC<\/code>/);
   assert.match(schemes, /Тестовое действие<code>primary<\/code>/);
   assert.match(schemes, /<caption>Палитра расписания<\/caption>/);
   assert.match(schemes, /<code>primary<\/code>/);
@@ -89,45 +116,104 @@ test('Каждая страница читает опубликованные д
   });
   change('colors/colors.rules.json', rules => { rules.contrast.text = 5; });
   const custom = await render(stories.CustomBrand);
+  assert.match(custom, /class="match-sample"[^>]+>Тестовое действие<\/span>/);
+  assert.doesNotMatch(color + schemes + custom, /Записаться|Все даты|Новинка|Запись удалена|Открытый урок|Основы рисунка/);
+  const singlePalette = await render(stories.Baseline);
+  assert.doesNotMatch(singlePalette, /class="palette-row pair-light"/);
+  assert.match(singlePalette, /class="palette-row pair-dark"/);
   assert.match(custom, /<strict-color-match data-minimum="5">/);
   assert.match(custom, /id="match-fill" value="#123456"/);
   assert.match(custom, /id="match-text" value="#FEDCBA"/);
   assert.match(custom, /не ниже 5:1/);
+  const singleTheme = await render(stories.Color);
+  assert.match(singleTheme, /<color-pair class="pair-dark">/);
+  assert.match(singleTheme, /data-background="primary" data-foreground="on-primary" data-minimum="5"/);
+  assert.match(singleTheme, /<input type="color" name="primary" value="#123456" aria-label="Фон primary">/);
+  assert.doesNotMatch(singleTheme, /<color-pair class="pair-light"/);
   assert.doesNotMatch(custom, /data-scheme="light"/);
   const customPath = './docs/colors/custom-brand.md';
   changes.set(customPath, readFileSync(customPath, 'utf8').replace('<!-- demo:match -->', ''));
   assert.doesNotMatch(await render(stories.CustomBrand), /<strict-color-match/);
 
   // Каждая роль видна в справочнике. В таблицу схемы входят только роли со значениями.
-  const groups = JSON.parse(readFileSync('docs/colors/color-roles.json'));
-  const { palette } = JSON.parse(readFileSync('docs/colors/colors.json'));
-  const active = Object.values(palette.themes)[0];
+  const { pairs } = JSON.parse(readFileSync('docs/colors/colors.rules.json'));
+  const active = Object.values(themes)[0];
+  const disclosure = color.match(/<details>[\s\S]*?<\/details>/)?.[0] ?? '';
+  const visible = color.replace(disclosure, '');
+  const pending = Object.values(groups).flatMap(group => Object.keys(group)).filter(role => !Object.hasOwn(active, role));
+  assert.equal(Boolean(disclosure), pending.length > 0);
+  for (const background of pairs['on-surface-variant'].backgrounds) {
+    assert.ok(visible.includes(`name="surface-role" value="${background}"`));
+    for (const foreground of ['on-surface', 'on-surface-variant']) {
+      assert.ok(visible.includes(`background: var(--${background}); color: var(--${foreground})`));
+    }
+  }
+  for (const { foreground, contrast } of Object.values(pairs)) {
+    const size = contrast === 'largeText' ? ' sample-large' : '';
+    assert.ok(visible.includes(`class="sample-${foreground}${size}"`), foreground);
+  }
   for (const role of Object.values(groups).flatMap(group => Object.keys(group))) {
     assert.ok(color.includes(`<code>${role}</code>`), role);
     assert.equal(schemes.includes(`<code>${role}</code>`), Object.hasOwn(active, role), role);
-    assert.equal(color.includes(`<dt><code>${role}</code></dt>`), !Object.hasOwn(active, role), role);
+    assert.equal(visible.includes(`<code>${role}</code>`), Object.hasOwn(active, role), role);
+    assert.equal(disclosure.includes(`<dt><code>${role}</code></dt>`), !Object.hasOwn(active, role), role);
   }
 
+  // В одной карточке меняются обе заливки и два общих цвета текста.
+  for (const [role, pair] of Object.entries(pairs)) {
+    if (!Object.hasOwn(groups.fixed, role)) continue;
+    for (const background of pair.backgrounds) {
+      assert.ok(color.includes(`data-background="${background}" data-foreground="${role}"`));
+    }
+  }
+  change('colors/colors.json', ({ palette }) => {
+    for (const theme of Object.values(palette.themes)) theme['on-primary-fixed-variant'] = '#143014';
+  });
+  const fixed = await render(stories.Color);
+  assert.equal(fixed.match(/name="on-primary-fixed-variant" value="#143014"/g).length, 1);
+  assert.ok(fixed.includes('Пояснение <code>on-primary-fixed-variant</code></span> <code>#143014</code>'));
+  change('colors/colors.json', ({ palette }) => {
+    const [theme] = Object.values(palette.themes);
+    palette.themes = { light: { ...theme, 'primary-fixed': '#ABCDEF' }, dark: { ...theme, 'primary-fixed': '#ACDEFF' } };
+  });
+  for (const story of [stories.Baseline, stories.CustomBrand]) {
+    assert.match(await render(story), /primary-fixed — укажите один цвет во всех темах .*#ABCDEF.*#ACDEFF/);
+  }
+  const different = await render(stories.Color);
+  assert.match(different, /name="primary-fixed" value="#ABCDEF"/);
+  assert.match(different, /name="primary-fixed" value="#ACDEFF"/);
+  changes.clear();
+
   // Для новой текстовой пары достаточно добавить значения и правило в опубликованные JSON.
+  change('colors/color-roles.json', ({ surface }) => {
+    surface['example-container'] = 'Фон примера';
+    surface['on-example-container'] = 'Текст примера';
+  });
+  const rolesPath = './docs/colors/color-roles.md';
+  changes.set(rolesPath, readFileSync(rolesPath, 'utf8').replace('Дополнительные роли', 'Роли для согласования'));
+  const pendingPage = await render(stories.Color);
+  assert.match(pendingPage, /<details><summary>Роли для согласования<\/summary>[\s\S]*?<dt><code>example-container<\/code><\/dt>/);
+  assert.doesNotMatch(pendingPage, /<dt><code>primary-fixed<\/code>/);
   change('colors/colors.json', ({ palette }) => {
     for (const theme of Object.values(palette.themes)) {
-      theme['primary-container'] = theme['surface-container'];
-      theme['on-primary-container'] = theme['on-surface'];
+      theme['example-container'] = theme['surface-container'];
+      theme['on-example-container'] = theme['on-surface'];
     }
   });
   change('colors/colors.rules.json', ({ pairs }) => {
-    pairs['primary-container'] = {
-      foreground: 'on-primary-container', backgrounds: ['primary-container'], contrast: 'text',
+    pairs['example-container'] = {
+      foreground: 'on-example-container', backgrounds: ['example-container'], contrast: 'text',
     };
     pairs.warning.contrast = 'largeText';
   });
   const extended = await render(stories.Color);
-  assert.match(extended, /<span class="sample-on-primary-container">[^<\s][^<]*<\/span>/);
-  assert.ok(extended.includes('Текст <code>on-primary-container</code>'));
+  assert.match(await render(stories.Baseline), /data-role="on-example-container"/);
+  assert.match(extended, /<span class="sample-on-example-container">[^<\s][^<]*<\/span>/);
+  assert.ok(extended.includes('Текст <code>on-example-container</code>'));
   assert.ok(extended.includes('class="sample-on-warning sample-large"'));
   assert.ok(extended.includes('Линия <code>outline</code>'));
   assert.ok(extended.includes('Линия <code>outline-variant</code>'));
-  assert.doesNotMatch(extended, /<dt><code>(on-)?primary-container<\/code>/);
+  assert.doesNotMatch(extended, /<dt><code>(on-)?example-container<\/code>/);
   changes.clear();
 
   // Заголовки, текст, ссылки и порядок разделов задаёт Markdown.

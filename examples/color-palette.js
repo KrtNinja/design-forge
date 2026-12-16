@@ -3,9 +3,9 @@ import { variables } from './web.js';
 
 const labels = { light: 'Светлая тема', dark: 'Тёмная тема' };
 
-// Для схемы Strict нужны все роли, участвующие в её сочетаниях.
 export function colorScheme(palette, roles, rules) {
   const active = new Set(Object.values(rules.pairs).flatMap(pair => [pair.foreground, ...pair.backgrounds]));
+  for (const role of rules.unpaired) active.add(role);
   const names = Object.values(roles).flatMap(group => Object.entries(group));
   const roleNames = Object.fromEntries(names.filter(([role]) => active.has(role)));
   for (const role of active) {
@@ -32,6 +32,12 @@ export function colorThemes({ palette, roleNames }) {
   }
   if (!themes.length) throw new Error('В палитре нужна хотя бы одна тема');
   return themes;
+}
+
+export function themeDifferences(themes, { sameAcrossThemes, roles, roleNames }) {
+  const fixed = sameAcrossThemes.flatMap(group => Object.keys(roles[group]));
+  return fixed.filter(role => Object.hasOwn(roleNames, role) &&
+    new Set(themes.map(({ colors }) => colors[role].toUpperCase())).size > 1);
 }
 
 export function primaryTextRoles(colors) {
