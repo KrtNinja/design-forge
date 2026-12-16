@@ -1,8 +1,8 @@
 {
   "sizes": ["large", "medium", "small"],
   "variants": {
-    "md.sys.typescale": "Базовый",
-    "md.sys.typescale.emphasized": "Усиленный"
+    "ds.typescale": "Базовый",
+    "ds.typescale.emphasized": "Усиленный"
   },
   "positive": ["size", "weight"],
   "minLineHeightRatio": 1

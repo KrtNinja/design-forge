@@ -21,6 +21,6 @@ export const Icons = {
     const page = html.replace('<!-- scale -->', steps)
       .replace('class="icon-line"', `class="icon-line" style="--inline-icon: ${iconSize(scale.body)}"`);
 
-    return { html: page.replace('<!-- header -->', header(topics.icons)), css: css + `.icon-guide .icon-line { ${textStyle(type['md.sys.typescale.body-large'])} }` };
+    return { html: page.replace('<!-- header -->', header(topics.icons)), css: css + `.icon-guide .icon-line { ${textStyle(type['ds.typescale.body-large'])} }` };
   }),
 };

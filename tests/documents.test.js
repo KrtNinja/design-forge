@@ -71,6 +71,7 @@ test('Каждая страница читает опубликованные д
   changes.clear();
 
   const tokens = JSON.parse(readFileSync('docs/typography/typography.json'));
+  for (const [, id] of source.matchAll(/`(ds\.typescale\.[^`]+)`/g)) assert.ok(tokens[id], id);
   const screen = await render(stories.Screen);
   assert.match(screen, /href="\.\/docs\/typography\/\.\.\/web\.json"/);
   for (const [id, style] of Object.entries(tokens)) {
@@ -79,11 +80,11 @@ test('Каждая страница читает опубликованные д
     assert.ok(screen.includes(`[data-type="${id}"] { ${textStyle(style)} }`), id);
   }
   for (const [, id] of screen.matchAll(/ data-type="([^"]+)"/g)) assert.ok(tokens[id], id);
-  const id = 'md.sys.typescale.body-medium';
+  const id = 'ds.typescale.body-medium';
   const updated = { size: 15, 'line-height': 23, weight: 450, tracking: 0.35 };
   change('typography/typography.json', values => { values[id] = updated; });
   change('typography/typography-roles.json', roles => { roles.body.medium = 'Запись в журнале'; });
-  change('typography/typography.rules.json', rules => { rules.variants['md.sys.typescale'] = 'Обычный'; });
+  change('typography/typography.rules.json', rules => { rules.variants['ds.typescale'] = 'Обычный'; });
   const changed = await render(stories.Screen);
   assert.ok(changed.includes(`[data-type="${id}"] { ${textStyle(updated)} }`));
   assert.ok(changed.includes(`<span data-type="${id}">Запись в журнале</span>`));

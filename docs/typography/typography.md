@@ -12,7 +12,7 @@
 
 ## Шкала типографики
 
-В [шкале](typography.json) найдите токен по полному имени. Для данных таблицы это `md.sys.typescale.body-medium`, для выделенных данных — `md.sys.typescale.emphasized.body-medium`.
+В [шкале](typography.json) найдите токен по [полному имени](../product-requirements.md#имена-токенов). Для данных таблицы это `ds.typescale.body-medium`, для выделенных данных — `ds.typescale.emphasized.body-medium`.
 
 Кегль (`size`), высота строки (`line-height`) и межбуквенный интервал (`tracking`) указаны при масштабе текста 100 %. Интервал прибавляется к расстоянию между буквами. Насыщенность (`weight`) определяет начертание.
 
