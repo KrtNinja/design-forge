@@ -6,6 +6,19 @@ import { textStyle } from '../examples/web.js';
 
 const files = readdirSync('examples');
 
+function checkSystemName(text, source) {
+  // Технические имена вроде strict-color-match сохраняем.
+  const match = text.match(/(?<![\w-])(?:strict|srtict)(?![\w-])/i);
+  if (match) assert.fail(`Уберите «${match[0]}» из текста в ${source}`);
+}
+
+test('В пользовательской документации нет названия дизайн-системы', () => {
+  for (const file of readdirSync('docs', { recursive: true })) {
+    if (file === 'product-requirements.md' || !/\.(md|json)$/.test(file)) continue;
+    checkSystemName(readFileSync('docs/' + file, 'utf8'), 'docs/' + file);
+  }
+});
+
 test('В примерах нет копий цветов и встроенных при сборке правил', () => {
   for (const file of files) {
     const source = readFileSync('examples/' + file, 'utf8');
@@ -37,6 +50,7 @@ test('Каждая страница читает опубликованные д
       if (name === 'default') continue;
       stories[name] = story;
       const result = await render(story);
+      checkSystemName(`${module.default.title} ${story.name} ${result}`, `${file} (${name})`);
       assert.equal(await render(story), result, file);
       assert.doesNotMatch(result, /<!--\s*(?:demo|rule):|undefined|NaN|(?<![\w-])(?:roleNames|contrast|type)\.[\w-]+\b/, file);
       assert.doesNotMatch(result, /(?:\b|\d)U\b/, file);

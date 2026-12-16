@@ -15,7 +15,7 @@ function customScale(base = 6) {
   }));
 }
 
-test('В базовой шкале у каждой роли есть значение по правилам Strict', () => {
+test('Каждая роль получает размер своего токена из базовой шкалы', () => {
   const steps = JSON.parse(readFileSync(new URL('../docs/spacing/spacing.json', import.meta.url)));
   const distances = check(steps);
   for (const { id, token } of roles) {

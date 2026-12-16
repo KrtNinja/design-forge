@@ -29,7 +29,7 @@ function scale({ spacing, spacingRoles }) {
     </tr>`;
   });
   return `<table class="spacing-table scale">
-    <thead><tr><th scope="col">Токен</th><th scope="col">Размер</th><th scope="col">Назначение в Strict</th></tr></thead>
+    <thead><tr><th scope="col">Токен</th><th scope="col">Размер</th><th scope="col">Назначение</th></tr></thead>
     <tbody>${rows.join('\n')}</tbody>
   </table>`;
 }

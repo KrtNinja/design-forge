@@ -1,4 +1,4 @@
-# Основы Strict
+# Основы
 
 <!-- rule:overview -->
 
