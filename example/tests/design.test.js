@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { execFileSync } from 'node:child_process';
-import { readFileSync, readdirSync } from 'node:fs';
+import { mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import type from '../design/typography.json' with { type: 'json' };
 import web from '../config/web.json' with { type: 'json' };
 import { textStyle } from '../storybook/web.js';
@@ -16,6 +18,25 @@ for (const topic of ['colors', 'typography', 'spacing', 'shape', 'elevation']) {
 test('Команда svg проверяет все рисунки набора', () => {
   const files = readdirSync('example/design/icons').filter(name => name.endsWith('.svg'));
   execFileSync(process.execPath, ['core/check.js', 'svg', ...files.map(name => 'example/design/icons/' + name)]);
+});
+
+test('Сборка базового примера сохраняет цвета всех тем и оба варианта каждого стиля', t => {
+  const dir = mkdtempSync(join(tmpdir(), 'tokens-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const output = join(dir, 'tokens.json');
+  execFileSync(process.execPath, ['core/build.js', 'example/design/', output]);
+  const tokens = JSON.parse(readFileSync(output, 'utf8'));
+  const { color } = tokens.ds.sys;
+  const { palette } = JSON.parse(readFileSync('example/design/colors.json', 'utf8'));
+  for (const [theme, colors] of Object.entries(palette.themes)) {
+    assert.deepEqual(Object.keys(color).sort(), Object.keys(colors).sort());
+    for (const [role, hex] of Object.entries(colors)) assert.equal(color[role][theme], hex);
+  }
+  for (const [id, style] of Object.entries(type)) {
+    const value = id.split('.').reduce((group, key) => group[key], tokens);
+    const { size, 'line-height': line, weight, tracking } = style;
+    assert.deepEqual(value, { size, 'line-height': line, weight, tracking }, id);
+  }
 });
 
 test('Правила и подписи к примерам не привязаны к единицам CSS', () => {
