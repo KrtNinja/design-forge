@@ -316,9 +316,19 @@ test('Каждая страница читает опубликованные д
 
   changes.clear();
 
-  // Размеры иконок и радиусов независимы от шкалы отступов.
-  const shapeFile = 'example/design/shape.json';
-  change(shapeFile, data => { data['ds.sys.shape.corner.medium'] = 10; });
+  // Задаём обе шкалы целиком, чтобы проверка не зависела от оформления продукта.
+  const shapeFile = './example/design/shape.json';
+  const baseFile = 'example/design/spacing.json';
+  function setGeometry(small, medium, large, space100) {
+    changes.set(shapeFile, JSON.stringify({
+      'ds.sys.shape.corner.small': small,
+      'ds.sys.shape.corner.medium': medium,
+      'ds.sys.shape.corner.large': large,
+    }));
+    changes.set('./' + baseFile, JSON.stringify({ 'ds.sys.measurement.space100': space100 }));
+  }
+
+  setGeometry(3, 10, 14, 6);
   change('docs/icon-scale.json', data => { data.standalone.size = 28; });
   const geometry = await render(stories.Geometry);
   const icons = await render(stories.Icons);
@@ -332,36 +342,34 @@ test('Каждая страница читает опубликованные д
   assert.ok(icons.includes('<strong>28</strong>'));
   changes.clear();
 
-  change(shapeFile, data => {
-    data['ds.sys.shape.corner.medium'] = 20;
-    data['ds.sys.shape.corner.large'] = 60;
-  });
+  setGeometry(6, 20, 60, 6);
   const limited = await render(stories.Geometry);
   assert.ok(limited.includes('Снаружи <code>medium</code> · 20 → 16'));
   assert.ok(limited.includes('Внешний радиус <code>large</code> · 60 → 48'));
-  assert.ok(limited.includes('Внутренний радиус · 44'));
+  assert.ok(limited.includes('Внутренний радиус · 45</strong>'));
   changes.clear();
 
   const shapePath = './core/shape/shape.md';
+  setGeometry(2, 4, 8, 8);
   changes.set(shapePath, '# Углы\n\nНовая вводная.\n\n## Рамка\n\n<!-- demo:nested -->');
   const frame = await render(stories.Geometry);
   assert.match(frame, /<h1>Углы<\/h1>[\s\S]*<h2>Рамка<\/h2>[\s\S]*class="nested"/);
   assert.doesNotMatch(frame, /<ul class="radius-scale"|<div class="shape-groups"/);
+  // При внешнем радиусе 8 проверяем три расстояния — 4, 8 и 16.
+  assert.deepEqual([...frame.matchAll(/Внутренний радиус · ([^<]+)<\/strong>/g)].map(m => m[1]), ['4', '0', '0']);
   assert.match(await render(stories.Overview), /<h2>Углы<\/h2>\s*<p>Новая вводная\.<\/p>/);
-  change(shapeFile, data => { data['ds.sys.shape.corner.large'] = 15; });
-  change('example/design/spacing.json', data => { data['ds.sys.measurement.space100'] = 6.5; });
+  setGeometry(3, 7, 15, 6.5);
   const nested = await render(stories.Geometry);
-  assert.ok(nested.includes('Внутренний радиус · 8,5'));
+  assert.ok(nested.includes('Внутренний радиус · 8,5</strong>'));
   assert.ok(nested.includes('padding: 0.40625rem; border-radius: 0.9375rem'));
   assert.ok(nested.includes('border-radius: 0.53125rem'));
-  change(shapeFile, data => { data['ds.sys.shape.corner.small'] = 0; });
+  setGeometry(0, 7, 15, 6.5);
   await assert.rejects(render(stories.Geometry), /small.*больше нуля/);
-  changes.set('./' + shapeFile, '{"small":1,"small":4}');
+  changes.set(shapeFile, '{"small":1,"small":4}');
   await assert.rejects(render(stories.Geometry), /small повторяется в shape.json/);
   changes.clear();
 
   // Схема, таблица и CSS используют одну вычисленную шкалу.
-  const baseFile = 'example/design/spacing.json';
   const rulesFile = 'core/spacing/spacing.rules.json';
   const { percentages, prefix } = JSON.parse(readFileSync(rulesFile));
   const base = JSON.parse(readFileSync(baseFile))[prefix + 100];
