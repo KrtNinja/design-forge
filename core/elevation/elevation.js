@@ -1,6 +1,6 @@
-import { parseFlatSettings } from '../flat-settings.js';
+import { parseTokens } from '../parse-tokens.js';
 
-export const parseElevation = source => parseFlatSettings(source, 'elevation.json');
+export const parseElevation = source => parseTokens(source, 'elevation.json');
 
 function checkSettings(settings) {
   if (!settings || typeof settings !== 'object' || Array.isArray(settings)) {

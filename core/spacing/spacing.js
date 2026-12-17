@@ -1,6 +1,6 @@
-import { parseFlatSettings } from '../flat-settings.js';
+import { parseTokens } from '../parse-tokens.js';
 
-export const parseSpacing = source => parseFlatSettings(source, 'spacing.json');
+export const parseSpacing = source => parseTokens(source, 'spacing.json');
 
 export function spacingScale(settings, { prefix, percentages }) {
   const baseId = prefix + 100;
