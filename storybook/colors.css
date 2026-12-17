@@ -148,7 +148,7 @@
   &:has([value="dark"]:checked) .pair-light { display: none; }
 }
 
-.color-guide strict-color-match {
+.color-guide color-match {
   --match-fill: var(--primary);
   --match-text: var(--on-primary);
   display: grid;

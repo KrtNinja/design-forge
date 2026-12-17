@@ -39,7 +39,7 @@ test('Документация соблюдает правила названи�
   for (const path of [...files, ...projectDocs]) {
     if (!/\.(md|html|json)$/.test(path)) continue;
     const text = readFileSync(path, 'utf8');
-    assert.doesNotMatch(text, /(?<![\w-])(?:strict|srtict)(?![\w-])/i, path);
+    assert.doesNotMatch(text, /(?<![\w/-])(?:strict|srtict|design[ -]?forge)(?![\w/-])/i, path);
     if (!path.endsWith('.json') && (path.startsWith('core' + sep) || path === 'REQUIREMENTS.md')) {
       assert.doesNotMatch(text.replace(/<[^>]*>/g, ''), /\b(?:px|rem)\b|\d(?:px|rem)\b|корнев\S* кегл/iu, path);
     }

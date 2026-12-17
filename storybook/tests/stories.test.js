@@ -13,8 +13,7 @@ const files = readdirSync('storybook').filter(name => /\.(?:js|css|html)$/.test(
 const preview = new URL('https://example.org/pr/1/');
 
 function checkSystemName(text, source) {
-  // Технические имена вроде strict-color-match сохраняем.
-  const match = text.match(/(?<![\w-])(?:strict|srtict)(?![\w-])/i);
+  const match = text.match(/(?<![\w/-])(?:strict|srtict|design[ -]?forge)(?![\w/-])/i);
   if (match) assert.fail(`Уберите «${match[0]}» из текста в ${source}`);
 }
 
@@ -281,7 +280,7 @@ test('Storybook читает результат core/build.js при каждо�
       assert.doesNotMatch(color + palette + custom, /name="color-scheme"|Записаться|Все даты|Новинка|Запись удалена|Открытый урок|Основы рисунка/);
       assert.match(custom, /id="match-fill" value="#123456"/);
       assert.match(custom, /id="match-text" value="#FEDCBA"/);
-      assert.match(custom, /<strict-color-match data-minimum="4\.5">/);
+      assert.match(custom, /<color-match data-minimum="4\.5">/);
       assert.match(color, /data-background="primary" data-foreground="on-primary" data-minimum="4\.5"/);
       assert.match(color, /<input type="color" name="primary" value="#123456" aria-label="Фон primary">/);
     }
