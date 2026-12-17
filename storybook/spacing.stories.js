@@ -1,5 +1,5 @@
 import { preview } from './preview.js';
-import { scaledSize, textStyle } from './web.js';
+import { textStyle } from './web.js';
 import css from './spacing.css?raw';
 import inspector from './spacing.html?raw';
 
@@ -17,7 +17,7 @@ function measure({ spacing }) {
 function scale({ spacing }) {
   const rows = Object.entries(spacing).map(([id, size]) => `<tr>
       <th scope="row"><code>${shortName(id)}</code><small>${id}</small></th>
-      <td><span class="spacing-value">${distance(size)}</span><i aria-hidden="true" style="--distance: ${scaledSize(size, 'spacing')}"></i></td>
+      <td><span class="spacing-value">${distance(size)}</span><i aria-hidden="true" style="--distance: var(--ds-sys-measurement-${shortName(id)})"></i></td>
     </tr>`);
   return `<table class="spacing-table scale">
     <thead><tr><th scope="col">Токен</th><th scope="col">Размер</th></tr></thead>
@@ -31,7 +31,7 @@ export const Spacing = {
   name: 'Отступы',
   ...preview('spacing-guide', design => {
     const html = `${measure(design)}<h2>Шкала отступов</h2>${scale(design)}`;
-    const styles = `.spacing-guide .spacing-program p { ${textStyle(design.type['ds.sys.typescale.body-medium'])} }`;
+    const styles = `.spacing-guide .spacing-program p { ${textStyle('body-medium')} }`;
     return { html, css: css + styles };
   }),
 };

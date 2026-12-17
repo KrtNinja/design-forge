@@ -1,6 +1,5 @@
 import { preview } from './preview.js';
 import { innerRadius, radiusForBox } from '../core/shape/shape.js';
-import { rem } from './web.js';
 import css from './geometry.css?raw';
 
 const number = new Intl.NumberFormat('ru-RU', { maximumSignificantDigits: 15, useGrouping: false }).format;
@@ -24,7 +23,7 @@ function scale({ radii }) {
   return choices('shape', 'Форма и размер образца', boxes.map(([name, width, height]) => {
     const steps = Object.entries(radii).map(([id, value]) => {
       const actual = radiusForBox(value, width, height);
-      const radius = value === null ? rem(actual) : `var(--radius-${id})`;
+      const radius = `var(--ds-sys-shape-corner-${id})`;
       return `<li>
         <div class="sample-stage" aria-hidden="true"><i style="border-radius: ${radius}"></i></div>
         <code>${id}</code> <strong>${radiusLabel(value, actual)}</strong>
@@ -32,7 +31,7 @@ function scale({ radii }) {
     });
     return {
       label: `${name} · ${width} × ${height}`,
-      sample: `<ul class="radius-scale" style="--width: ${rem(width)}; --height: ${rem(height)}">${steps.join('')}</ul>`,
+      sample: `<ul class="radius-scale" style="--width: ${width}px; --height: ${height}px">${steps.join('')}</ul>`,
     };
   }));
 }
@@ -41,7 +40,7 @@ function group({ radii, spacing }) {
   const width = 48;
   const height = 32;
   const radius = radiusLabel(radii.medium, radiusForBox(radii.medium, width, height));
-  const parts = `<div class="parts" aria-hidden="true" style="--width: ${rem(width)}; --height: ${rem(height)}"><i></i><i></i><i></i></div>`;
+  const parts = `<div class="parts" aria-hidden="true" style="--width: ${width}px; --height: ${height}px"><i></i><i></i><i></i></div>`;
   return `<div class="shape-groups">
     <figure class="joined">${parts}
       <figcaption>Снаружи <code>medium</code> · ${radius}, на стыках <code>none</code> · ${number(radii.none)}</figcaption>
@@ -52,6 +51,17 @@ function group({ radii, spacing }) {
   </div>`;
 }
 
+// Браузер вычитает оба отступа в единицах подключённого CSS.
+function hasInnerSpace(height, inset) {
+  const box = document.createElement('div');
+  box.hidden = true;
+  box.style.height = `max(0px, ${height}px - 2 * ${inset})`;
+  document.body.append(box);
+  const remaining = getComputedStyle(box).height;
+  box.remove();
+  return Number.parseFloat(remaining) > 0;
+}
+
 function nested({ radii, spacing }) {
   const width = 160;
   const height = 96;
@@ -60,14 +70,15 @@ function nested({ radii, spacing }) {
     const distance = spacing['ds.sys.measurement.' + id];
     const inner = innerRadius(outer, distance);
     const label = `<code>${id}</code> · ${number(distance)}`;
-    if (2 * distance >= height) {
+    const inset = `var(--ds-sys-measurement-${id})`;
+    if (!hasInnerSpace(height, inset)) {
       return { label, sample: `<p>При высоте ${height} для внутреннего контура нет места. Уменьшите расстояние.</p>` };
     }
     return {
       label,
       sample: `<figure class="nested">
-        <div aria-hidden="true" style="width: ${rem(width)}; height: ${rem(height)}; padding: ${rem(distance)}; border-radius: ${rem(outer)}">
-          <i style="border-radius: ${rem(inner)}"></i>
+        <div aria-hidden="true" style="--width: ${width}px; --height: ${height}px; --inset: ${inset}">
+          <i></i>
         </div>
         <figcaption>Внешний радиус <code>large</code> · ${radiusLabel(radii.large, outer)}<br>
           Расстояние · ${number(distance)}<br>

@@ -5,6 +5,7 @@ export default {
   // Вкладка Code показывает HTML и CSS текущего примера.
   addons: ['@storybook/addon-docs'],
   staticDirs: [
+    { from: '../web/tokens.css', to: '/tokens.css' },
     { from: '../example-design/tokens.json', to: '/tokens.json' },
     { from: '../example-design/icons', to: '/icons' },
   ],

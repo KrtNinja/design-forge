@@ -1,7 +1,8 @@
 .depth-guide {
   & code { font-size: .95em; }
   & .scale { font-variant-numeric: tabular-nums; }
-  & .depth-example { margin-block: 1.5rem; color-scheme: only light; }
+  & .depth-example { margin-block: 1.5rem; }
+  & .depth-example fieldset, & .depth-example > label { color-scheme: only light; }
   & .depth-example figcaption { color: var(--guide-text); font-weight: var(--emphasis); font-size: 1rem; }
   & .depth-example fieldset { margin-block-end: 0; }
   & .depth-example fieldset > label { margin-inline-end: 1.25rem; }
@@ -12,8 +13,8 @@
     display: grid;
     grid-template-columns: repeat(6, minmax(0, 1fr));
     gap: 0.5rem;
-    color: var(--on-surface);
-    background-color: var(--surface);
+    color: var(--ds-sys-color-on-surface);
+    background-color: var(--ds-sys-color-surface);
     border-radius: 0.5rem;
     padding: 0.5rem;
   }
@@ -36,29 +37,29 @@
   & .depth-sample {
     inline-size: min(4.5rem, 80%);
     block-size: 2.75rem;
-    background-color: var(--surface-container);
+    background-color: var(--ds-sys-color-surface-container);
     border-radius: 0.5rem;
     margin-block-end: 1.25rem;
   }
-  & .depth-scale span:last-child { color: var(--on-surface-variant); }
+  & .depth-scale span:last-child { color: var(--ds-sys-color-on-surface-variant); }
   & .depth-screen {
     container-type: inline-size;
-    --radius: var(--radius-medium);
+    --radius: var(--ds-sys-shape-corner-medium);
     margin-block-start: 0.75rem;
     padding: var(--ds-sys-measurement-space200);
-    color: var(--on-surface);
-    background-color: var(--surface);
+    color: var(--ds-sys-color-on-surface);
+    background-color: var(--ds-sys-color-surface);
     border-radius: var(--radius);
     font-variant-numeric: tabular-nums;
   }
-  & .depth-stack :is(table, aside) { background: var(--surface-container); border-radius: var(--radius); }
+  & .depth-stack :is(table, aside) { background: var(--ds-sys-color-surface-container); border-radius: var(--radius); }
   & .depth-stack { display: grid; }
   & .depth-stack > * { grid-area: 1 / 1; }
   & .depth-stack table { inline-size: 100%; border-spacing: 0; text-align: start; }
   & .depth-stack :is(th, td) { padding: var(--ds-sys-measurement-space50) var(--ds-sys-measurement-space200); font-weight: inherit; text-align: start; }
 
   & .depth-stack tr > :last-child { text-align: end; }
-  & .depth-stack tbody :is(th, td) { border-block-start: var(--edge) solid var(--outline-variant); }
+  & .depth-stack tbody :is(th, td) { border-block-start: var(--edge) solid var(--ds-sys-color-outline-variant); }
   & aside {
     place-self: center;
     box-sizing: border-box;
@@ -67,9 +68,9 @@
     padding: var(--ds-sys-measurement-space200);
     border: var(--edge) solid transparent;
   }
-  & .depth-example:has([name="panel-tone"]:checked) aside { background: var(--surface-container-high); }
-  & .depth-example:has([name="panel-shadow"]:checked) aside { box-shadow: var(--panel-shadow); }
-  & .depth-example:has([name="panel-outline"]:checked) aside { border-color: var(--outline); }
+  & .depth-example:has([name="panel-tone"]:checked) aside { background: var(--ds-sys-color-surface-container-high); }
+  & .depth-example:has([name="panel-shadow"]:checked) aside { box-shadow: var(--ds-sys-shadow-level2); }
+  & .depth-example:has([name="panel-outline"]:checked) aside { border-color: var(--ds-sys-color-outline); }
   @media (max-width: 35rem) {
     & section > table.scale :is(th, td) { padding: .5rem .125rem; }
     & .scale { table-layout: fixed; font-size: .8rem; }

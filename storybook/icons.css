@@ -24,6 +24,8 @@
   }
   & .icon-samples small { display: block; margin-block-start: .5rem; }
   & .icon-row {
+    color: var(--ds-sys-color-on-surface);
+    background: var(--ds-sys-color-surface);
     display: flex;
     align-items: center;
     justify-content: space-around;

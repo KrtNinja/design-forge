@@ -37,8 +37,10 @@ export const Screen = {
   name: 'Типографика',
   ...preview('typography', design => {
     const html = `<h2>Текст на экране</h2>${screen}<h2>Шкала типографики</h2>${showScale(design)}`;
-    const styles = Object.entries(design.type).map(([id, style]) =>
-      `.typography [data-type="${id}"] { ${textStyle(style)} }`);
+    const styles = Object.keys(design.type).map(id => {
+      const name = id.slice('ds.sys.typescale.'.length).replaceAll('.', '-');
+      return `.typography [data-type="${id}"] { ${textStyle(name)} }`;
+    });
     return { html, css: css + styles.join('\n') };
   }),
 };

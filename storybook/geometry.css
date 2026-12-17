@@ -1,5 +1,5 @@
 .geometry-guide {
-  --tint: color-mix(in srgb, var(--primary) 25%, var(--guide-background));
+  --tint: color-mix(in srgb, var(--ds-sys-color-primary) 25%, var(--guide-background));
   & code { font-size: .95em; }
   & fieldset { margin-block: 1.25rem; }
   & legend { color: var(--muted); }
@@ -38,21 +38,34 @@
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
     gap: 1rem;
   }
-  & .parts i { border-radius: var(--radius-medium); }
+  & .parts i { border-radius: var(--ds-sys-shape-corner-medium); }
   & .parts i:nth-child(2) { background: var(--guide-background); }
   & .joined i:not(:first-child) {
     border-inline-start: 0;
-    border-start-start-radius: var(--radius-none);
-    border-end-start-radius: var(--radius-none);
+    border-start-start-radius: var(--ds-sys-shape-corner-none);
+    border-end-start-radius: var(--ds-sys-shape-corner-none);
   }
   & .joined i:not(:last-child) {
-    border-start-end-radius: var(--radius-none);
-    border-end-end-radius: var(--radius-none);
+    border-start-end-radius: var(--ds-sys-shape-corner-none);
+    border-end-end-radius: var(--ds-sys-shape-corner-none);
   }
   & .separate .parts { gap: var(--ds-sys-measurement-space50); }
   & .nested { flex-wrap: wrap; gap: 1rem 2rem; padding: 1.5rem 1rem; margin: 0; }
-  & .nested div { box-sizing: border-box; background: var(--tint); }
-  & .nested i { display: block; block-size: 100%; background: var(--accent); }
+  & .nested div {
+    --outer: min(var(--ds-sys-shape-corner-large), var(--width) / 2, var(--height) / 2);
+    box-sizing: border-box;
+    width: var(--width);
+    height: var(--height);
+    padding: var(--inset);
+    border-radius: var(--outer);
+    background: var(--tint);
+  }
+  & .nested i {
+    display: block;
+    block-size: 100%;
+    border-radius: max(0px, var(--outer) - var(--inset));
+    background: var(--accent);
+  }
   & .nested figcaption { margin: 0; line-height: 1.8; }
   & .nested strong { color: var(--guide-text); }
 }

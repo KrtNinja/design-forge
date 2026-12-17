@@ -9,7 +9,7 @@ const number = new Intl.NumberFormat('ru-RU', { maximumSignificantDigits: 21 }).
 
 function samples({ themes }, sizes, line) {
   const signs = drawings.map(sign).join('');
-  const rows = themes.map(({ colors }) => `<span class="icon-row" style="color: ${colors['on-surface']}; background: ${colors.surface}">${signs}</span>`);
+  const rows = themes.map(({ name }) => `<span class="icon-row" data-scheme="${name}">${signs}</span>`);
   const options = sizes.map((size, index) => `<label style="--size: ${scaledSize(size)}">
     <span><input type="radio" name="icon-size" value="${index}"${index === 0 ? ' checked' : ''}> ${number(size)}</span>
     ${rows.join('')}
@@ -39,6 +39,6 @@ export const Icons = {
         --size: ${scaledSize(size)};
         --inline-size: ${scaledSize(size, 'text')};
       }`);
-    return { html, css: css + `.icon-guide .icon-line { ${textStyle(style)} }` + selection.join('\n') };
+    return { html, css: css + `.icon-guide .icon-line { ${textStyle('body-large')} }` + selection.join('\n') };
   }),
 };

@@ -1,5 +1,11 @@
 import { contrast } from '../core/colors/color-contrast.js';
-import { variables } from './web.js';
+
+const preference = globalThis.matchMedia?.('(prefers-color-scheme: dark)');
+
+export function preferredTheme(themes) {
+  const name = preference?.matches ? 'dark' : 'light';
+  return themes.find(theme => theme.name === name) ?? themes[0];
+}
 
 export function primaryTextRoles(colors) {
   const ratio = role => contrast(colors['on-primary'], colors[role]);
@@ -10,15 +16,28 @@ export function primaryTextRoles(colors) {
 
 export function themePicker(themes) {
   if (themes.length === 1) return `<p>${themes[0].label}</p>`;
-  const radios = themes.map(({ name, label }, index) =>
-    `<label><input type="radio" name="color-scheme" value="${name}"${index === 0 ? ' checked' : ''}>${label}</label>`);
+  const active = preferredTheme(themes);
+  const radios = themes.map(({ name, label }) =>
+    `<label><input type="radio" name="color-scheme" value="${name}"${name === active.name ? ' checked' : ''}>${label}</label>`);
   return `<fieldset class="scheme-picker"><legend>Тема оформления</legend>\n${radios.join('\n')}</fieldset>`;
 }
 
-export function themeStyles(themes, selector) {
-  return themes.map(({ name, colors }, index) => {
-    const target = index === 0 ? selector : `${selector}:has([value="${name}"]:checked)`;
-    const preview = selector === '.color-guide' ? `, [data-scheme="${name}"]` : '';
-    return `${target}${preview} {\n  color-scheme: ${name};\n${variables(colors)}\n}`;
-  }).join('\n');
+function switchTheme({ target }) {
+  if (target.matches('.scheme-picker input[name="color-scheme"]')) {
+    target.closest('section').dataset.scheme = target.value;
+  }
 }
+
+function followPreference({ matches }) {
+  const name = matches ? 'dark' : 'light';
+  // Без явного выбора цвета следуют системной теме через CSS.
+  const selector = `.guide > section:not([data-scheme]) .scheme-picker input[value="${name}"]`;
+  for (const radio of document.querySelectorAll(selector)) radio.checked = true;
+}
+
+preference?.addEventListener('change', followPreference);
+globalThis.document?.addEventListener('change', switchTheme);
+import.meta.hot?.dispose(() => {
+  preference?.removeEventListener('change', followPreference);
+  document.removeEventListener('change', switchTheme);
+});

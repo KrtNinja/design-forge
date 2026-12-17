@@ -1,4 +1,5 @@
 import { contrast, formatContrast, isOpaqueHex } from '../core/colors/color-contrast.js';
+import { preferredTheme } from './color-palette.js';
 
 function field(id, label, value) {
   return `<div class="match-field">
@@ -23,7 +24,7 @@ function preview(title, themes, sample) {
 }
 
 export function colorPicker({ themes, scheme }, sample) {
-  const { colors } = themes[0];
+  const { colors } = preferredTheme(themes);
   const pair = scheme.pairs.primary;
   const minimum = scheme.contrast[pair.contrast];
   return `<color-match data-minimum="${minimum}">
@@ -50,6 +51,7 @@ function readHex(input) {
 function show(card, fill, text, minimum) {
   const ratio = contrast(text, fill);
   card.hidden = false;
+  // Сравниваем одну выбранную пару на поверхностях обеих тем.
   card.style.setProperty('--match-fill', fill);
   card.style.setProperty('--match-text', text);
   card.querySelector('code').textContent = fill;
@@ -133,20 +135,22 @@ if (globalThis.customElements && !customElements.get('color-pair')) {
   customElements.define('color-pair', class extends HTMLElement {
     connectedCallback() {
       const fields = [...this.querySelectorAll('input[type=color]')];
-      const byRole = new Map(fields.map(field => [field.name, field]));
       const sample = this.querySelector('.fixed-samples, .color-swatch, .effect-preview');
       const reset = this.querySelector('button');
       const outputs = this.querySelectorAll('output');
 
       const update = () => {
         for (const field of fields) {
+          const key = '--ds-sys-color-' + field.name;
           field.previousElementSibling.textContent = field.value.toUpperCase();
-          sample.style.setProperty('--' + field.name, field.value);
+          if (field.value === field.defaultValue.toLowerCase()) sample.style.removeProperty(key);
+          else sample.style.setProperty(key, field.value);
         }
+        const colors = Object.fromEntries(fields.map(field => [field.name, field.value]));
         for (const output of outputs) {
           const minimum = Number(output.dataset.minimum);
           const { background, foreground } = output.dataset;
-          const ratio = contrast(byRole.get(background).value, byRole.get(foreground).value);
+          const ratio = contrast(colors[background], colors[foreground]);
           const warning = ratio < minimum ? ` · минимум ${formatContrast(minimum, {})}` : '';
           output.textContent = `Контраст ${formatContrast(ratio, { minimum })}${warning}`;
         }

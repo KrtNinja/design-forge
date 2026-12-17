@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   tokens:
-    name: Проверить example-design/tokens.json
+    name: Проверить example-design/tokens.json и web/tokens.css
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6

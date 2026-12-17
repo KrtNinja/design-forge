@@ -3,15 +3,42 @@ import roles from '../core/colors/color-roles.json' with { type: 'json' };
 import rules from '../core/colors/colors.rules.json' with { type: 'json' };
 import web from './config/web.json' with { type: 'json' };
 
-// В файле цвета сгруппированы по ролям. Для показа собираем палитру каждой темы.
-function palette(color) {
-  const themes = Object.create(null);
-  for (const [role, values] of Object.entries(color)) {
-    for (const [theme, value] of Object.entries(values)) {
-      (themes[theme] ??= Object.create(null))[role] = value;
-    }
+// В переменной может остаться light-dark(). Браузер выбирает цвет в свойстве фона.
+function readColors(name, roles) {
+  const scope = document.createElement('div');
+  scope.hidden = true;
+  scope.dataset.scheme = name;
+  scope.style.forcedColorAdjust = 'none';
+  const samples = roles.map(role => {
+    const sample = document.createElement('span');
+    sample.style.backgroundColor = `var(--ds-sys-color-${role})`;
+    scope.append(sample);
+    return sample;
+  });
+  document.body.append(scope);
+  try {
+    return Object.fromEntries(roles.map((role, i) => {
+      const color = getComputedStyle(samples[i]).backgroundColor;
+      const rgb = color.match(/^rgb\((\d+), (\d+), (\d+)\)$/);
+      if (!rgb) throw new Error(`Проверьте --ds-sys-color-${role} в tokens.css для темы ${name}.`);
+      const hex = rgb.slice(1).map(channel => Number(channel).toString(16).padStart(2, '0')).join('');
+      return [role, '#' + hex.toUpperCase()];
+    }));
+  } finally {
+    scope.remove();
   }
-  return { themes };
+}
+
+function readScheme() {
+  const scheme = colorScheme({ themes: {} }, roles, rules);
+  const supported = getComputedStyle(document.documentElement).colorScheme.split(/\s+/);
+  for (const name of ['light', 'dark']) {
+    if (supported.includes(name)) scheme.palette.themes[name] = readColors(name, Object.keys(scheme.roleNames));
+  }
+  if (!Object.keys(scheme.palette.themes).length) {
+    throw new Error('В tokens.css нет доступных тем. Проверьте подключение файла.');
+  }
+  return scheme;
 }
 
 function named(group, prefix) {
@@ -24,10 +51,10 @@ export async function loadDesign() {
   const tokens = await response.json();
   const sys = tokens?.ds?.sys;
   if (!sys) throw new Error('В tokens.json нет ds.sys');
-  const scheme = colorScheme(palette(sys.color), roles, rules);
+  const scheme = readScheme();
   const { emphasized, ...base } = sys.typescale;
   return {
-    web, scheme, themes: colorThemes(scheme),
+    web, scheme, themes: colorThemes(scheme), sourceColors: sys.color,
     type: { ...named(base, 'ds.sys.typescale.'), ...named(emphasized, 'ds.sys.typescale.emphasized.') },
     spacing: named(sys.measurement, 'ds.sys.measurement.'),
     radii: sys.shape.corner,

@@ -4,7 +4,6 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync, readdirSync } from 'node:fs';
 import type from '../../example-design/typography.json' with { type: 'json' };
 import web from '../config/web.json' with { type: 'json' };
-import { textStyle } from '../web.js';
 import { primaryTextRoles } from '../color-palette.js';
 
 for (const topic of ['colors', 'typography', 'spacing', 'shape', 'elevation']) {
@@ -47,13 +46,14 @@ test('К светлой и тёмной надписям пример подби
 });
 
 test('Все параметры текста из шкалы передаются в CSS', () => {
+  const css = readFileSync('web/tokens.css', 'utf8');
   for (const [id, style] of Object.entries(type)) {
     const { size, 'line-height': line, weight, tracking } = style;
-    const css = textStyle(style);
-    assert.ok(css.includes(`${size / 16}rem * var(--scale, 1) * var(--text-scale, 1)`), id);
-    assert.ok(css.includes(`${line} / ${size}`), id);
-    assert.ok(css.includes(`font-weight: ${weight}`), id);
-    assert.ok(css.includes(`letter-spacing: calc(${tracking}em / ${size})`), id);
+    const prefix = '--' + id.replaceAll('.', '-');
+    assert.ok(css.includes(`${prefix}-size: ${size / 16}rem;`), id);
+    assert.ok(css.includes(`${prefix}-line-height: calc(${line} / ${size});`), id);
+    assert.ok(css.includes(`${prefix}-weight: ${weight};`), id);
+    assert.ok(css.includes(`${prefix}-tracking: calc(${tracking}em / ${size});`), id);
   }
 });
 
