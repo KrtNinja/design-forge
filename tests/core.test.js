@@ -1,20 +1,20 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { cpSync, mkdtempSync, readdirSync, readFileSync, readlinkSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, readlinkSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve, sep } from 'node:path';
 import test from 'node:test';
 import spacing from '../core/spacing/spacing.rules.json' with { type: 'json' };
 import { customPalette, customScale } from './values.js';
 
-test('Код, данные и документация ядра не ссылаются на docs/, example-design/ и Storybook', () => {
+test('Код, данные и документация ядра не ссылаются на REQUIREMENTS.md, example-design/ и Storybook', () => {
   const violations = [];
   for (const entry of readdirSync('core', { recursive: true, withFileTypes: true })) {
     if (entry.isDirectory()) continue;
     const file = join(entry.parentPath, entry.name);
     const source = entry.isSymbolicLink() ? readlinkSync(file) : readFileSync(file, 'utf8');
     for (const [index, line] of source.split(/\r?\n/).entries()) {
-      if (/\b(?:example(?:-design)?|docs)(?=[/\\"'`)>?#]|$)|\bstorybook\b|<!--\s*demo:/i.test(line)) {
+      if (/\b(?:example(?:-design)?|docs)(?=[/\\"'`)>?#]|$)|\b(?:storybook|REQUIREMENTS\.md)\b|<!--\s*demo:/i.test(line)) {
         violations.push(`${file}:${index + 1} — ${line.trim()}`);
       }
     }
@@ -33,37 +33,44 @@ test('Токены из руководств по типографике и от
 });
 
 test('Документация соблюдает правила названий и единиц измерения', () => {
-  for (const dir of ['core', 'docs']) {
-    for (const file of readdirSync(dir, { recursive: true })) {
-      if (!/\.(md|html|json)$/.test(file)) continue;
-      const path = join(dir, file);
-      const text = readFileSync(path, 'utf8');
-      if (path !== join('docs', 'product-requirements.md')) {
-        assert.doesNotMatch(text, /(?<![\w-])(?:strict|srtict)(?![\w-])/i, path);
-      }
-      if (!file.endsWith('.json')) {
-        assert.doesNotMatch(text.replace(/<[^>]*>/g, ''), /\b(?:px|rem)\b|\d(?:px|rem)\b|корнев\S* кегл/iu, path);
-      }
+  const files = readdirSync('core', { recursive: true }).map(file => join('core', file));
+  for (const path of [...files, 'REQUIREMENTS.md']) {
+    if (!/\.(md|html|json)$/.test(path)) continue;
+    const text = readFileSync(path, 'utf8');
+    if (path !== 'REQUIREMENTS.md') {
+      assert.doesNotMatch(text, /(?<![\w-])(?:strict|srtict)(?![\w-])/i, path);
+    }
+    if (!path.endsWith('.json')) {
+      assert.doesNotMatch(text.replace(/<[^>]*>/g, ''), /\b(?:px|rem)\b|\d(?:px|rem)\b|корнев\S* кегл/iu, path);
     }
   }
 });
 
-test('Все локальные ссылки в документации ядра открываются внутри core/', () => {
-  const root = resolve('core');
-  for (const path of readdirSync(root, { recursive: true }).filter(path => path.endsWith('.md'))) {
+function checkLinks(root, paths) {
+  for (const path of paths) {
     const file = join(root, path);
     for (const [, href] of readFileSync(file, 'utf8').matchAll(/\]\((?!https?:)([^)]+)\)/g)) {
       const [target, section] = href.split('#');
       const dest = target ? resolve(dirname(file), target) : file;
       const message = `${path} → ${href}`;
       assert.ok(dest.startsWith(root + sep), message);
-      const content = readFileSync(dest, 'utf8');
+      assert.ok(existsSync(dest), message);
       if (!section) continue;
+      const content = readFileSync(dest, 'utf8');
       const headings = [...content.matchAll(/^#+ (.+)$/gm)].map(([, title]) =>
         title.toLowerCase().replace(/[^\p{L}\p{M}\p{N}_ -]/gu, '').replaceAll(' ', '-'));
       assert.ok(headings.includes(section), message);
     }
   }
+}
+
+test('Все локальные ссылки в документации ядра открываются внутри core/', () => {
+  const root = resolve('core');
+  checkLinks(root, readdirSync(root, { recursive: true }).filter(path => path.endsWith('.md')));
+});
+
+test('Ссылки из корневых документов и руководства по Storybook ведут к существующим файлам, папкам и разделам', () => {
+  checkLinks(resolve('.'), ['README.md', 'REQUIREMENTS.md', 'AGENTS.md', 'storybook/README.md']);
 });
 
 test('Для проверки JSON продукта достаточно одной папки core/', t => {
