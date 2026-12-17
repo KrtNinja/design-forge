@@ -1,0 +1,43 @@
+{
+  "levels": [
+    {
+      "height": 0, "use": "Обычная панель",
+      "layers": []
+    },
+    {
+      "height": 1, "use": "Приподнятая карточка",
+      "layers": [
+        {"offsetY": 1, "blur": 2, "spread": 0},
+        {"offsetY": 1, "blur": 3, "spread": 1}
+      ]
+    },
+    {
+      "height": 3, "use": "Меню над данными",
+      "layers": [
+        {"offsetY": 1, "blur": 2, "spread": 0},
+        {"offsetY": 2, "blur": 6, "spread": 2}
+      ]
+    },
+    {
+      "height": 6, "use": "Модальный диалог",
+      "layers": [
+        {"offsetY": 1, "blur": 3, "spread": 0},
+        {"offsetY": 4, "blur": 8, "spread": 3}
+      ]
+    },
+    {
+      "height": 8, "use": "Перетаскивание карточки",
+      "layers": [
+        {"offsetY": 2, "blur": 3, "spread": 0},
+        {"offsetY": 6, "blur": 10, "spread": 4}
+      ]
+    },
+    {
+      "height": 12, "use": "Перетаскивание над поверхностью +4",
+      "layers": [
+        {"offsetY": 4, "blur": 4, "spread": 0},
+        {"offsetY": 8, "blur": 12, "spread": 6}
+      ]
+    }
+  ]
+}

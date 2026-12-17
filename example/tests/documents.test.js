@@ -4,7 +4,7 @@ import { sep } from 'node:path';
 import test from 'node:test';
 import { createServer } from 'vite';
 import storybook from '../../.storybook/main.js';
-import { textStyle } from '../storybook/web.js';
+import { shadowCSS, textStyle } from '../storybook/web.js';
 
 const files = readdirSync('example/storybook');
 const preview = new URL('https://example.org/pr/1/');
@@ -34,7 +34,8 @@ test('Код ядра и Storybook не содержит копий цветов
   for (const file of [...modules.map(f => 'core/' + f), ...files.map(f => 'example/storybook/' + f)]) {
     const source = readFileSync(file, 'utf8');
     assert.doesNotMatch(source, /#(?:[\da-f]{3,4}|[\da-f]{6}|[\da-f]{8})\b/i, file);
-    assert.doesNotMatch(source, /['"]\.{1,2}\/[^'"]+\.(?:md|json)/, file);
+    // Разрешаем относительные ссылки между страницами в таблице переходов.
+    assert.doesNotMatch(source, /['"]\.{1,2}\/[^'"]+\.(?:md(?!['"]\s*:)|json)/, file);
   }
 });
 
@@ -177,7 +178,7 @@ test('Каждая страница читает опубликованные д
   assert.ok(color.includes('Тень <code>shadow</code></span> <code>#123456</code>'));
   assert.ok(color.includes('Затемнение <code>scrim</code></span> <code>#234567</code>'));
   assert.ok((await render(stories.Elevation)).includes('--shadow: #123456;'));
-  change('docs/web.json', web => { web.scrimOpacity = 47; });
+  change('example/design/elevation.json', data => { data.scrimOpacity = 47; });
   const effects = await render(stories.Color);
   assert.ok(effects.includes('--scrim-opacity: 47%'));
   assert.ok(effects.includes('Затемнение 47 %'));
@@ -314,6 +315,42 @@ test('Каждая страница читает опубликованные д
     assert.equal(page.match(/aria-current="page"/g)?.length, 1);
   }
 
+  changes.clear();
+
+  // Одна шкала задаёт образцы, панель над таблицей и диалог на странице цвета.
+  const elevationPath = './core/elevation/elevation.md';
+  const shadowFile = 'example/design/elevation.json';
+  change(shadowFile, data => Object.assign(data, {
+    shadowScale: 1.25, keyOpacity: 19.5, ambientOpacity: 12, scrimOpacity: 37.5,
+  }));
+  change('core/elevation/elevation.rules.json', ({ levels }) => {
+    levels[2].use = 'Панель над расписанием';
+    levels[2].layers[1].blur = 7;
+    levels[3].layers[1].spread = 4;
+  });
+  const depth = await render(stories.Elevation);
+  const panel = shadowCSS([
+    { offsetX: 0, offsetY: 1.25, blur: 2.5, spread: 0, opacity: 19.5 },
+    { offsetX: 0, offsetY: 2.5, blur: 8.75, spread: 2.5, opacity: 12 },
+  ]);
+  assert.ok(depth.includes('Панель над расписанием'));
+  assert.ok(depth.includes('box-shadow: ' + panel));
+  assert.ok(depth.includes('--panel-shadow: ' + panel));
+  assert.ok(depth.includes('2,5 / 8,75 / 2,5'));
+  assert.ok(depth.includes('Ближний слой · 19,5 %'));
+  assert.ok(depth.includes('Затемнение — 37,5 %'));
+  assert.ok(dataLinks(depth).includes('/pr/1/example/design/elevation.json'));
+  const dialog = await render(stories.Color);
+  assert.ok(dialog.includes('--scrim-opacity: 37.5%'));
+  assert.ok(dialog.includes('Затемнение 37,5 %'));
+  assert.match(dialog, /--dialog-shadow: .*19\.5%.*calc\(5px .*12%/);
+  changes.set(elevationPath, '# Глубина\n\nВыберите уровень.\n\n## Размеры\n\n<!-- demo:values -->');
+  const short = await render(stories.Elevation);
+  assert.match(short, /<h1>Глубина<\/h1>[\s\S]*<h2>Размеры<\/h2>[\s\S]*<table class="scale"/);
+  assert.doesNotMatch(short, /<figure|<ul class="depth-scale"/);
+  assert.match(await render(stories.Overview), /<h2>Глубина<\/h2>\s*<p>Выберите уровень\.<\/p>/);
+  changes.set('./' + shadowFile, '{"keyOpacity": 8, "keyOpacity": 9}');
+  await assert.rejects(render(stories.Elevation), /keyOpacity повторяется/);
   changes.clear();
 
   // Размеры иконок и радиусов независимы от шкалы отступов.

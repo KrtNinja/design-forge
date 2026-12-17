@@ -10,7 +10,7 @@ export const topics = {
       <path d="M290 44a80 80 0 0 1 0 124 80 80 0 0 1 0-124" fill="color-mix(in srgb, var(--art-right), var(--primary))"/>`,
   },
   elevation: {
-    title: 'Тени и глубина', id: 'стили-тени-и-глубина--elevation',
+    id: 'стили-тени-и-глубина--elevation',
     rule: 'elevation',
     background: 'var(--depth-background)',
     drawing: `<g transform="translate(240 145) scale(.93 .39) rotate(45)">

@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { colorScheme, colorThemes, paletteIssues } from './colors/color-palette.js';
+import { elevationScale, parseElevation } from './elevation/elevation.js';
 import { parseSpacing, spacingScale } from './spacing/spacing.js';
 import { typeScale } from './typography/typography.js';
 
@@ -29,6 +30,8 @@ function check(topic, files) {
   const [file, icons] = files;
   if (topic === 'colors' && files.length === 1) {
     checkColors(json(file));
+  } else if (topic === 'elevation' && files.length === 1) {
+    elevationScale(parseElevation(readFileSync(file, 'utf8')), rules('elevation/elevation.rules.json'));
   } else if (topic === 'spacing' && files.length === 1) {
     spacingScale(parseSpacing(readFileSync(file, 'utf8')), rules('spacing/spacing.rules.json'));
   } else if (topic === 'typography' && files.length === 2) {
@@ -37,6 +40,7 @@ function check(topic, files) {
     throw new Error('Укажите основу и файлы данных\n' +
       'node core/check.js colors colors.json\n' +
       'node core/check.js typography typography.json icon-scale.json\n' +
+      'node core/check.js elevation elevation.json\n' +
       'node core/check.js spacing spacing.json');
   }
 }

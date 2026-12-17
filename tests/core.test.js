@@ -36,6 +36,9 @@ test('Для проверки файлов продукта достаточно
     if (error) assert.match(stderr, error);
   }
 
+  const depth = { shadowScale: 0.9, keyOpacity: 26, ambientOpacity: 14, scrimOpacity: 38 };
+  check('elevation', depth);
+  check('elevation', { ...depth, scrimOpacity: 100 }, /scrimOpacity/);
   const palette = customPalette();
   check('colors', { palette });
   palette.themes.dark.primary = palette.themes.dark['on-primary'];

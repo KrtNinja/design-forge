@@ -30,29 +30,5 @@
     "icon-stroke": "#607BA4",
     "icon-line": "#D8E3F2"
   },
-  "borderPx": 1,
-  "scrimOpacity": 32,
-  "shadows": {
-    "0": [],
-    "1": [
-      {"offsetY": 1, "blur": 2, "spread": 0, "opacity": 30},
-      {"offsetY": 1, "blur": 3, "spread": 1, "opacity": 15}
-    ],
-    "2": [
-      {"offsetY": 1, "blur": 2, "spread": 0, "opacity": 30},
-      {"offsetY": 2, "blur": 6, "spread": 2, "opacity": 15}
-    ],
-    "3": [
-      {"offsetY": 1, "blur": 3, "spread": 0, "opacity": 30},
-      {"offsetY": 4, "blur": 8, "spread": 3, "opacity": 15}
-    ],
-    "4": [
-      {"offsetY": 2, "blur": 3, "spread": 0, "opacity": 30},
-      {"offsetY": 6, "blur": 10, "spread": 4, "opacity": 15}
-    ],
-    "5": [
-      {"offsetY": 4, "blur": 4, "spread": 0, "opacity": 30},
-      {"offsetY": 8, "blur": 12, "spread": 6, "opacity": 15}
-    ]
-  }
+  "borderPx": 1
 }

@@ -5,12 +5,11 @@ import { readFileSync, readdirSync } from 'node:fs';
 import type from '../design/typography.json' with { type: 'json' };
 import typeRules from '../../core/typography/typography.rules.json' with { type: 'json' };
 import icons from '../../docs/icon-scale.json' with { type: 'json' };
-import levels from '../../docs/elevation-scale.json' with { type: 'json' };
 import web from '../../docs/web.json' with { type: 'json' };
 import { iconSize, textStyle } from '../storybook/web.js';
 import { primaryTextRoles } from '../storybook/color-palette.js';
 
-for (const topic of ['colors', 'typography', 'spacing']) {
+for (const topic of ['colors', 'typography', 'spacing', 'elevation']) {
   test(`Ядро проверяет файл оформления ${topic}.json`, () => {
     const files = [`example/design/${topic}.json`];
     if (topic === 'typography') files.push('docs/icon-scale.json');
@@ -54,19 +53,7 @@ test('Иконки у текста масштабируются вместе с�
   assert.equal(iconSize(standalone), `calc(${standalone.size / 16}rem * var(--scale, 1))`);
 });
 
-test('В настройках веб-примера храним непрозрачность затемнения, цвета берём из палитры', () => {
-  assert.ok(Number.isFinite(web.scrimOpacity) && web.scrimOpacity >= 0 && web.scrimOpacity <= 100);
+test('Настройки веб-примера не дублируют параметры теней и палитру', () => {
+  assert.ok(!Object.hasOwn(web, 'shadows') && !Object.hasOwn(web, 'scrimOpacity'));
   assert.ok(!Object.hasOwn(web.guide, 'shadow') && !Object.hasOwn(web.guide, 'scrim'));
-});
-
-test('Каждому общему уровню глубины соответствуют параметры тени для веба', () => {
-  assert.deepEqual(Object.keys(web.shadows), levels.map(item => String(item.level)));
-  for (const { level } of levels) {
-    const shadows = web.shadows[level];
-    assert.equal(shadows.length, level === 0 ? 0 : 2);
-    for (const { offsetY, blur, spread, opacity } of shadows) {
-      assert.ok([offsetY, blur, spread, opacity].every(Number.isFinite));
-      assert.ok(blur >= 0 && opacity >= 0 && opacity <= 100);
-    }
-  }
 });

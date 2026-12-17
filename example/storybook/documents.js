@@ -1,4 +1,5 @@
 import { Marked } from 'marked';
+import { elevationScale, parseElevation } from '../../core/elevation/elevation.js';
 import { typeScale } from '../../core/typography/typography.js';
 import { parseSpacing, spacingScale } from '../../core/spacing/spacing.js';
 import { colorScheme, colorThemes } from '../../core/colors/color-palette.js';
@@ -47,23 +48,26 @@ async function read(path, parse) {
 }
 
 export const typographyPage = 'core/typography/typography.md';
+export const elevationPage = 'core/elevation/elevation.md';
 export const spacingPage = 'core/spacing/spacing.md';
 export const designFiles = {
   color: 'example/design/colors.json',
   typography: 'example/design/typography.json',
   spacing: 'example/design/spacing.json',
+  elevation: 'example/design/elevation.json',
 };
 
 export async function loadDocuments({ pagePath, overview } = {}) {
   const withScale = pagePath === typographyPage;
   const [source, index, roles, { palette }, colorRules, type, icons, spacingBase, spacingRules,
-    geometry, levels, web, page, typeRoles, typeRules, typeIntro, spacingIntro] = await Promise.all([
+    geometry, elevation, elevationRules, web, page, typeRoles, typeRules, typeIntro, spacingIntro, elevationIntro] = await Promise.all([
     read('docs/design-system-foundations.md'), read('core/colors/color.md'), read('core/colors/color-roles.json'),
     read(designFiles.color), read('core/colors/colors.rules.json'), read(designFiles.typography),
     read('docs/icon-scale.json'), read(designFiles.spacing, parseSpacing), read('core/spacing/spacing.rules.json'),
-    read('docs/geometry-scale.json'), read('docs/elevation-scale.json'), read('docs/web.json'), pagePath && read(pagePath),
+    read('docs/geometry-scale.json'), read(designFiles.elevation, parseElevation), read('core/elevation/elevation.rules.json'),
+    read('docs/web.json'), pagePath && read(pagePath),
     withScale && read('core/typography/typography-roles.json'), withScale && read('core/typography/typography.rules.json'),
-    overview && read(typographyPage), overview && read(spacingPage),
+    overview && read(typographyPage), overview && read(spacingPage), overview && read(elevationPage),
   ]);
 
   const scheme = colorScheme(palette, roles, colorRules);
@@ -74,7 +78,7 @@ export async function loadDocuments({ pagePath, overview } = {}) {
   const navigation = indexTokens.filter(token => token.type === 'list');
   const titles = { color: colorTitle };
   if (overview) {
-    for (const [name, text] of Object.entries({ typography: typeIntro, spacing: spacingIntro })) {
+    for (const [name, text] of Object.entries({ typography: typeIntro, spacing: spacingIntro, elevation: elevationIntro })) {
       const intro = markdown.lexer(text);
       titles[name] = intro[0].text;
       rules[name] = markdown.parser(intro.filter(t => t.type === 'paragraph').slice(0, 1));
@@ -85,7 +89,7 @@ export async function loadDocuments({ pagePath, overview } = {}) {
   const themes = colorThemes(scheme);
   const spacing = spacingScale(spacingBase, spacingRules);
   const radii = Object.fromEntries(geometry.map(({ id, size }) => [id, size]));
-  const depth = Object.fromEntries(levels.map(({ id, level }) => [id, level]));
+  const depth = elevationScale(elevation, elevationRules);
   return { rules, scheme, themes, colorTitle, navigation, pagePath, content, type, titles, scale,
-    icons, spacing, geometry, radii, levels, depth, web };
+    icons, spacing, geometry, radii, levels: elevationRules.levels, depth, elevation, web };
 }

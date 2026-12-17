@@ -1,58 +1,28 @@
-<article class="guide depth-guide" lang="ru">
-  <!-- header -->
-
-  <ul class="depth-rules">
-    <li>
-      <div class="depth-diagram adjacent" aria-hidden="true"><i></i><i></i></div>
-      <h2>Фон</h2>
-      <!-- rule:panels -->
-    </li>
-    <li>
-      <div class="depth-diagram joined" aria-hidden="true"><i></i><i></i></div>
-      <h2>Разделитель</h2>
-      <!-- rule:divider -->
-    </li>
-    <li>
-      <div class="depth-diagram overlapping" aria-hidden="true"><i></i><i></i></div>
-      <h2>Тень</h2>
-      <!-- rule:shadow -->
-    </li>
-  </ul>
-
-  <section class="depth-example">
-    <h2>Как выбрать уровень глубины</h2>
-    <!-- rule:levels -->
-    <!-- themes -->
-    <div class="depth-options">
-      <ul class="depth-scale"><!-- scale --></ul>
+<figure class="depth-example">
+  <figcaption>Панель «История» уровня +2 над таблицей уровня 0</figcaption>
+  <fieldset>
+    <legend>Как отделить панель от таблицы</legend>
+    <label><input type="checkbox" name="panel-tone">Другой фон</label>
+    <label><input type="checkbox" name="panel-shadow" checked>Тень</label>
+    <label><input type="checkbox" name="panel-outline">Контур</label>
+  </fieldset>
+  <div class="depth-screen">
+    <div class="depth-stack">
+      <table>
+        <thead><tr><th scope="col">Раздел</th><th scope="col">На руках</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Проза</th><td>856</td></tr>
+          <tr><th scope="row">История</th><td>532</td></tr>
+          <tr><th scope="row">Искусство</th><td>416</td></tr>
+          <tr><th scope="row">Поэзия</th><td>200</td></tr>
+          <tr><th scope="row">Наука</th><td>120</td></tr>
+        </tbody>
+      </table>
+      <aside>
+        <h3>История</h3>
+        <p>До пятницы нужно вернуть 48 книг.</p>
+      </aside>
     </div>
-
-    <h2>Панель поверх таблицы</h2>
-    <p>У таблицы уровень <!-- panel -->. У панели «История» уровень <!-- overlay -->. Её тень отделяет край панели от строк того же цвета.</p>
-    <label><input type="checkbox" name="show-panel" checked>Показать панель «История»</label>
-
-    <div class="depth-screen">
-      <div class="depth-stack">
-        <table>
-          <thead><tr><th scope="col">Раздел</th><th scope="col">На руках</th></tr></thead>
-          <tbody>
-            <tr><th scope="row">Проза</th><td>856</td></tr>
-            <tr><th scope="row">История</th><td>532</td></tr>
-            <tr><th scope="row">Искусство</th><td>416</td></tr>
-            <tr><th scope="row">Поэзия</th><td>200</td></tr>
-            <tr><th scope="row">Наука</th><td>120</td></tr>
-          </tbody>
-        </table>
-        <aside>
-          <h3>История</h3>
-          <p>До пятницы нужно вернуть 48 книг.</p>
-        </aside>
-      </div>
-    </div>
-  </section>
-
-  <section>
-    <h2>Если тени не видно</h2>
-    <!-- rule:forced-colors -->
-  </section>
-</article>
+  </div>
+  <label><input type="checkbox" name="show-panel" checked>Показать панель «История»</label>
+</figure>
