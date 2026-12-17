@@ -5,7 +5,7 @@ export default {
   // Вкладка Code показывает HTML и CSS текущего примера.
   addons: ['@storybook/addon-docs'],
   staticDirs: [
-    { from: '../storybook/tokens.json', to: '/tokens.json' },
+    { from: '../example-design/tokens.json', to: '/tokens.json' },
     { from: '../example-design/icons', to: '/icons' },
   ],
   viteFinal(config) {
