@@ -2,23 +2,41 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { cpSync, mkdtempSync, readdirSync, readFileSync, readlinkSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join, resolve, sep } from 'node:path';
 import test from 'node:test';
 import { customPalette, customScale } from './values.js';
 
-test('Код, данные и документация ядра не ссылаются на example/ и Storybook', () => {
+test('Код, данные и документация ядра не ссылаются на docs/, example/ и Storybook', () => {
   const violations = [];
   for (const entry of readdirSync('core', { recursive: true, withFileTypes: true })) {
     if (entry.isDirectory()) continue;
     const file = join(entry.parentPath, entry.name);
     const source = entry.isSymbolicLink() ? readlinkSync(file) : readFileSync(file, 'utf8');
     for (const [index, line] of source.split(/\r?\n/).entries()) {
-      if (/\bexample(?=[/\\"'`)>?#]|$)|\bstorybook\b/i.test(line)) {
+      if (/\b(?:example|docs)(?=[/\\"'`)>?#]|$)|\bstorybook\b/i.test(line)) {
         violations.push(`${file}:${index + 1} — ${line.trim()}`);
       }
     }
   }
   assert.equal(violations.length, 0, violations.join('\n'));
+});
+
+test('Все локальные ссылки в документации ядра открываются внутри core/', () => {
+  const root = resolve('core');
+  for (const path of readdirSync(root, { recursive: true }).filter(path => path.endsWith('.md'))) {
+    const file = join(root, path);
+    for (const [, href] of readFileSync(file, 'utf8').matchAll(/\]\((?!https?:)([^)]+)\)/g)) {
+      const [target, section] = href.split('#');
+      const dest = target ? resolve(dirname(file), target) : file;
+      const message = `${path} → ${href}`;
+      assert.ok(dest.startsWith(root + sep), message);
+      const content = readFileSync(dest, 'utf8');
+      if (!section) continue;
+      const headings = [...content.matchAll(/^#+ (.+)$/gm)].map(([, title]) =>
+        title.toLowerCase().replace(/[^\p{L}\p{M}\p{N}_ -]/gu, '').replaceAll(' ', '-'));
+      assert.ok(headings.includes(section), message);
+    }
+  }
 });
 
 test('Для проверки JSON продукта достаточно одной папки core/', t => {

@@ -39,22 +39,11 @@ export function documented(createPage, options) {
     loaders: [async () => ({ docs: await loadDocuments(options) })],
     render: (_, { loaded: { docs } }) => {
       const { html, css } = createPage(docs);
-      const content = html.replace(/<!-- rule:([\w-]+) -->/g, (_, key) => {
-        if (!docs.rules[key]) throw new Error(`В design-system-foundations.md отсутствует правило «${key}»`);
-        return docs.rules[key];
-      });
-      return `<style>\n${common}\n${baseStyles(docs)}\n${css}</style>\n${content}`;
+      return `<style>\n${common}\n${baseStyles(docs)}\n${css}</style>\n${html}`;
     },
   };
 }
 
 export function diagram({ background, drawing }) {
   return `<svg class="diagram" aria-hidden="true" viewBox="0 0 480 212" style="background:${background}">${drawing}</svg>`;
-}
-
-export function header(topic) {
-  return `<header>
-    <div><h1>${topic.title}</h1><!-- rule:${topic.rule} --></div>
-    ${diagram(topic)}
-  </header>`;
 }

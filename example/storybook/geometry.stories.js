@@ -1,5 +1,4 @@
 import { innerRadius, radiusForBox } from '../../core/shape/shape.js';
-import { shapePage } from './documents.js';
 import { documented } from './guide.js';
 import { markdownPage } from './markdown-page.js';
 import { topics } from './styles.js';
@@ -90,5 +89,5 @@ export const Geometry = {
       topic: topics.geometry, className: 'geometry-guide', demos: { scale, group, nested },
     }),
     css,
-  }), { pagePath: shapePage }),
+  }), { pagePath: topics.geometry.page }),
 };

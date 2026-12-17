@@ -1,4 +1,3 @@
-import { iconsPage } from './documents.js';
 import { documented } from './guide.js';
 import { markdownPage } from './markdown-page.js';
 import { topics } from './styles.js';
@@ -48,5 +47,5 @@ export const Icons = {
         --inline-size: ${scaledSize(size, 'text')};
       }`);
     return { html, css: css + `.icon-guide .icon-line { ${textStyle(style)} }` + selection.join('\n') };
-  }, { pagePath: iconsPage }),
+  }, { pagePath: topics.icons.page }),
 };

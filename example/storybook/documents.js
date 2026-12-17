@@ -1,4 +1,5 @@
 import { Marked } from 'marked';
+import { topics } from './styles.js';
 import { elevationScale, parseElevation } from '../../core/elevation/elevation.js';
 import { parseShape, shapeScale } from '../../core/shape/shape.js';
 import { typeScale } from '../../core/typography/typography.js';
@@ -25,18 +26,6 @@ function resolveContrast(source, scheme) {
   });
 }
 
-function rulesFrom(source) {
-  const rules = {};
-  const blocks = source.split(/^<!-- rule:([\w-]+) -->\s*$/m);
-  for (let i = 1; i < blocks.length; i += 2) {
-    const key = blocks[i];
-    const text = blocks[i + 1].split(/^#{1,6} /m, 1)[0].trim();
-    if (!text || Object.hasOwn(rules, key)) throw new Error(`Проверьте правило «${key}» в design-system-foundations.md`);
-    rules[key] = markdown.parse(text).trim();
-  }
-  return rules;
-}
-
 async function read(path, parse) {
   const response = await fetch(`./${path}`, { cache: 'no-store' });
   if (!response.ok) throw new Error(`${path} — HTTP ${response.status}`);
@@ -45,14 +34,20 @@ async function read(path, parse) {
 
   // Вводную для обзора начинаем с заголовка. Пропускаем пустые строки и комментарии редактора.
   const source = await response.text();
-  return source.trimStart().replace(/^(?:<!--(?!\s*(?:demo|rule):).*?-->\s*)+/s, '');
+  return source.trimStart().replace(/^(?:<!--(?!\s*demo:).*?-->\s*)+/s, '');
 }
 
-export const iconsPage = 'core/icons/icons.md';
-export const typographyPage = 'core/typography/typography.md';
-export const elevationPage = 'core/elevation/elevation.md';
-export const spacingPage = 'core/spacing/spacing.md';
-export const shapePage = 'core/shape/shape.md';
+async function readOverview() {
+  return Promise.all(Object.values(topics).map(async topic => {
+    const tokens = markdown.lexer(await read(topic.page));
+    const paragraph = tokens.find(token => token.type === 'paragraph');
+    if (tokens[0]?.type !== 'heading' || !paragraph) {
+      throw new Error(`Для карточки в ${topic.page} нужны заголовок и вводный абзац`);
+    }
+    return { ...topic, title: tokens[0].text, intro: markdown.parser([paragraph]) };
+  }));
+}
+
 export const designFiles = {
   color: 'example/design/colors.json',
   typography: 'example/design/typography.json',
@@ -69,40 +64,29 @@ async function readElevation() {
 }
 
 export async function loadDocuments({ pagePath, overview } = {}) {
-  const withScale = pagePath === typographyPage;
-  const withElevation = pagePath === elevationPage || pagePath === 'core/colors/color-roles.md';
-  const [source, index, roles, { palette }, colorRules, type, spacingBase, spacingRules,
-    shape, shapeRules, shadows, web, page, typeRoles, typeRules, typeIntro, spacingIntro, shapeIntro, iconsIntro, elevationIntro] = await Promise.all([
-    read('docs/design-system-foundations.md'), read('core/colors/color.md'), read('core/colors/color-roles.json'),
+  const withScale = pagePath === topics.typography.page;
+  const withElevation = pagePath === topics.elevation.page || pagePath === 'core/colors/color-roles.md';
+  const [cards, index, roles, { palette }, colorRules, type, spacingBase, spacingRules,
+    shape, shapeRules, shadows, web, page, typeRoles, typeRules] = await Promise.all([
+    overview && readOverview(), pagePath?.startsWith('core/colors/') && read(topics.color.page),
+    read('core/colors/color-roles.json'),
     read(designFiles.color), read('core/colors/colors.rules.json'), read(designFiles.typography),
     read(designFiles.spacing, parseSpacing), read('core/spacing/spacing.rules.json'),
     read(designFiles.shape, parseShape), read('core/shape/shape.rules.json'),
-    withElevation && readElevation(), read('docs/web.json'), pagePath && read(pagePath),
+    withElevation && readElevation(), read('example/config/web.json'), pagePath && read(pagePath),
     withScale && read('core/typography/typography-roles.json'), withScale && read('core/typography/typography.rules.json'),
-    overview && read(typographyPage), overview && read(spacingPage), overview && read(shapePage), overview && read(iconsPage),
-    overview && read(elevationPage),
   ]);
 
   const scheme = colorScheme(palette, roles, colorRules);
   const scale = withScale && typeScale(type, typeRoles, typeRules);
-  const rules = rulesFrom(source);
-  const indexTokens = markdown.lexer(index);
-  const colorTitle = indexTokens[0].text;
+  const indexTokens = index ? markdown.lexer(index) : [];
+  const colorTitle = indexTokens[0]?.text;
   const navigation = indexTokens.filter(token => token.type === 'list');
-  const titles = { color: colorTitle };
-  if (overview) {
-    for (const [name, text] of Object.entries({ typography: typeIntro, spacing: spacingIntro, shape: shapeIntro, icons: iconsIntro, elevation: elevationIntro })) {
-      const intro = markdown.lexer(text);
-      titles[name] = intro[0].text;
-      rules[name] = markdown.parser(intro.filter(t => t.type === 'paragraph').slice(0, 1));
-    }
-    rules.color = markdown.parser(indexTokens.filter(token => token.type === 'paragraph'));
-  }
   const content = page && resolveContrast(page, scheme);
   const themes = colorThemes(scheme);
   const spacing = spacingScale(spacingBase, spacingRules);
   const corners = shapeScale(shape, shapeRules);
   const radii = Object.fromEntries(Object.entries(corners).map(([id, size]) => [id.slice(shapeRules.prefix.length), size]));
-  return { rules, scheme, themes, colorTitle, navigation, pagePath, content, type, titles, scale,
+  return { cards, scheme, themes, colorTitle, navigation, pagePath, content, type, scale,
     spacing, radii, ...shadows, web };
 }

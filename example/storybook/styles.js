@@ -1,7 +1,8 @@
 export const topics = {
   color: {
     id: 'стили-цвет--color',
-    rule: 'color',
+    data: 'color',
+    page: 'core/colors/color.md',
     background: 'var(--art-foreground)',
     drawing: `<circle cx="140" cy="106" r="80" fill="var(--art-left)"/>
       <circle cx="340" cy="106" r="80" fill="var(--art-right)"/>
@@ -11,7 +12,8 @@ export const topics = {
   },
   elevation: {
     id: 'стили-тени-и-глубина--elevation',
-    rule: 'elevation',
+    data: 'elevation',
+    page: 'core/elevation/elevation.md',
     background: 'var(--depth-background)',
     drawing: `<g transform="translate(240 145) scale(.93 .39) rotate(45)">
       <rect x="-110" y="-110" width="220" height="220" rx="28" fill="var(--art-foreground)"/>
@@ -21,7 +23,7 @@ export const topics = {
   },
   icons: {
     id: 'стили-иконки--icons',
-    rule: 'icons',
+    page: 'core/icons/icons.md',
     background: 'var(--art-highlight)',
     drawing: `<g fill="none" stroke="var(--art-foreground)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
       <circle cx="108" cy="106" r="43"/><path d="M108 80v26l18 11"/>
@@ -31,7 +33,8 @@ export const topics = {
   },
   geometry: {
     id: 'стили-скругления--geometry',
-    rule: 'shape',
+    data: 'shape',
+    page: 'core/shape/shape.md',
     background: 'color-mix(in srgb, var(--primary) 28%, var(--guide-background))',
     drawing: `<rect x="46" y="50" width="112" height="112" fill="var(--art-foreground)"/>
       <rect x="184" y="50" width="112" height="112" rx="28" fill="var(--primary)"/>
@@ -39,14 +42,16 @@ export const topics = {
   },
   typography: {
     id: 'стили-типографика--screen',
-    rule: 'typography',
+    data: 'typography',
+    page: 'core/typography/typography.md',
     background: 'var(--art-contrast)',
     drawing: `<path d="M0 50h480M0 168h480" stroke="var(--art-baseline)" stroke-dasharray="6 6"/>
       <text x="240" y="168" text-anchor="middle" fill="color-mix(in srgb, var(--primary) 24%, var(--guide-background))" font-size="164" font-weight="var(--emphasis)">Аа<tspan fill="var(--art-highlight)">Бб</tspan></text>`,
   },
   spacing: {
     id: 'стили-отступы--spacing',
-    rule: 'spacing',
+    data: 'spacing',
+    page: 'core/spacing/spacing.md',
     background: 'var(--art-grid)',
     drawing: `<g fill="var(--art-contrast)">
       <rect x="44" y="46" width="72" height="88" rx="14"/>

@@ -3,7 +3,7 @@ import test from 'node:test';
 import { execFileSync } from 'node:child_process';
 import { readFileSync, readdirSync } from 'node:fs';
 import type from '../design/typography.json' with { type: 'json' };
-import web from '../../docs/web.json' with { type: 'json' };
+import web from '../config/web.json' with { type: 'json' };
 import { textStyle } from '../storybook/web.js';
 import { primaryTextRoles } from '../storybook/color-palette.js';
 

@@ -1,7 +1,6 @@
 import { shadowCSS, textStyle } from './web.js';
 import { documented } from './guide.js';
 import { markdownPage } from './markdown-page.js';
-import { elevationPage } from './documents.js';
 import { topics } from './styles.js';
 import { themePicker, themeStyles } from './color-palette.js';
 import css from './elevation.css?raw';
@@ -55,5 +54,5 @@ export const Elevation = {
 }
 .depth-guide .depth-screen thead th { ${textStyle(type['ds.sys.typescale.title-small'])} }`;
     return { html, css: css + styles + themeStyles(themes, '.depth-guide > section') };
-  }, { pagePath: elevationPage }),
+  }, { pagePath: topics.elevation.page }),
 };
