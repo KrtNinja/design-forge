@@ -37,20 +37,20 @@
     border-inline: 1px dashed var(--measure-border);
   }
   & .spacing-card {
-    color: var(--on-surface);
+    color: var(--ds-sys-color-on-surface);
     margin-inline: var(--ds-sys-measurement-space300);
     padding: var(--ds-sys-measurement-space200);
-    border: var(--edge) solid var(--outline);
-    border-radius: var(--radius-medium);
-    background: var(--surface-container);
+    border: var(--edge) solid var(--ds-sys-color-outline);
+    border-radius: var(--ds-sys-shape-corner-medium);
+    background: var(--ds-sys-color-surface-container);
   }
   & .spacing-program {
     display: grid;
     gap: var(--ds-sys-measurement-space150);
-    background: var(--surface-container);
+    background: var(--ds-sys-color-surface-container);
   }
   & .spacing-program > * {
-    background: var(--surface-container);
+    background: var(--ds-sys-color-surface-container);
   }
   & .spacing-program p {
     display: grid;
@@ -59,7 +59,7 @@
   }
   & time {
     font-variant-numeric: tabular-nums;
-    color: var(--on-surface-variant);
+    color: var(--ds-sys-color-on-surface-variant);
   }
   &:has([value="padding"]:checked) .spacing-card,
   &:has([value="gap"]:checked) .spacing-program,

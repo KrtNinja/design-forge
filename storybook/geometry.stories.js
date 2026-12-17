@@ -24,7 +24,7 @@ function scale({ radii }) {
   return choices('shape', 'Форма и размер образца', boxes.map(([name, width, height]) => {
     const steps = Object.entries(radii).map(([id, value]) => {
       const actual = radiusForBox(value, width, height);
-      const radius = value === null ? rem(actual) : `var(--radius-${id})`;
+      const radius = `var(--ds-sys-shape-corner-${id})`;
       return `<li>
         <div class="sample-stage" aria-hidden="true"><i style="border-radius: ${radius}"></i></div>
         <code>${id}</code> <strong>${radiusLabel(value, actual)}</strong>
@@ -66,8 +66,8 @@ function nested({ radii, spacing }) {
     return {
       label,
       sample: `<figure class="nested">
-        <div aria-hidden="true" style="width: ${rem(width)}; height: ${rem(height)}; padding: ${rem(distance)}; border-radius: ${rem(outer)}">
-          <i style="border-radius: ${rem(inner)}"></i>
+        <div aria-hidden="true" style="--width: ${rem(width)}; --height: ${rem(height)}; --inset: var(--ds-sys-measurement-${id})">
+          <i></i>
         </div>
         <figcaption>Внешний радиус <code>large</code> · ${radiusLabel(radii.large, outer)}<br>
           Расстояние · ${number(distance)}<br>

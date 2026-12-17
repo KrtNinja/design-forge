@@ -1,29 +1,18 @@
 import common from './preview.css?raw';
 import { loadDesign } from './design.js';
-import { rem, scaledSize, textStyle, variables } from './web.js';
+import { textStyle } from './web.js';
 
-function dimensions(values, scale) {
-  return Object.fromEntries(Object.entries(values)
-    .filter(([, value]) => value !== null)
-    .map(([name, value]) => [name.replaceAll('.', '-'), scaledSize(value, scale)]));
-}
-
-function baseStyles({ web, themes, type, spacing, radii }) {
-  const data = type['ds.sys.typescale.body-medium'];
-  const heading = type['ds.sys.typescale.title-small'];
+function baseStyles({ web }) {
   return `.guide {
   --edge: ${web.borderPx}px;
-  --emphasis: ${heading.weight};
-  --data-size: ${rem(data.size)};
+  --emphasis: var(--ds-sys-typescale-title-small-weight);
+  --data-size: var(--ds-sys-typescale-body-medium-size);
   --font: ${JSON.stringify(web.font)}, system-ui, sans-serif;
-${variables(web.guide)}
-${variables(themes[0].colors)}
-${variables(dimensions(spacing, 'spacing'))}
-${variables(dimensions(radii, 'radius'), 'radius-')}
-  ${textStyle(type['ds.sys.typescale.body-large'])}
+${Object.entries(web.guide).map(([key, value]) => `  --${key}: ${value};`).join('\n')}
+  ${textStyle('body-large')}
 }
-.guide .scale { ${textStyle(data)} }
-.guide h3 { ${textStyle(heading)} }`;
+.guide .scale { ${textStyle('body-medium')} }
+.guide h3 { ${textStyle('title-small')} }`;
 }
 
 export function preview(className, createPage) {
@@ -41,7 +30,7 @@ export function preview(className, createPage) {
       return `<style>\n${common}\n${baseStyles(design)}\n${css}</style>
         <main class="guide ${className}" lang="ru">
           <h1>${name}</h1>
-          <section>${html}</section>
+          <section data-scheme="${design.themes[0].name}">${html}</section>
         </main>`;
     },
   };

@@ -7,17 +7,17 @@
   & a {
     display: grid;
     grid-template-rows: 1fr auto;
-    border-radius: var(--radius-large);
-    border: var(--edge) solid var(--outline-variant);
-    background: var(--surface);
-    color: var(--on-surface);
+    border-radius: var(--ds-sys-shape-corner-large);
+    border: var(--edge) solid var(--ds-sys-color-outline-variant);
+    background: var(--ds-sys-color-surface);
+    color: var(--ds-sys-color-on-surface);
     text-decoration: none;
   }
-  & a:is(:hover, :focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }
+  & a:is(:hover, :focus-visible) { outline: 2px solid var(--ds-sys-color-focus); outline-offset: 2px; }
   & h2 {
     padding: var(--ds-sys-measurement-space200);
     font-size: 1.125rem;
-    border-block-start: var(--edge) solid var(--outline-variant);
+    border-block-start: var(--edge) solid var(--ds-sys-color-outline-variant);
   }
   & a > div {
     display: flex;
@@ -30,9 +30,9 @@
   }
   & i { display: block; inline-size: 2.5rem; block-size: 2.5rem; }
   & .swatch { border-radius: 50%; }
-  & .sheet { background: var(--surface-container); border-radius: var(--radius-medium); }
-  & .corner { background: var(--primary-container); border: var(--edge) solid var(--primary); }
+  & .sheet { background: var(--ds-sys-color-surface-container); border-radius: var(--ds-sys-shape-corner-medium); }
+  & .corner { background: var(--ds-sys-color-primary-container); border: var(--edge) solid var(--ds-sys-color-primary); }
   & .icon { background: currentColor; mask: center / contain no-repeat; inline-size: 2rem; block-size: 2rem; }
   & .gap { display: flex; }
-  & .gap i { inline-size: .75rem; background: var(--primary); border-radius: var(--radius-small); }
+  & .gap i { inline-size: .75rem; background: var(--ds-sys-color-primary); border-radius: var(--ds-sys-shape-corner-small); }
 }

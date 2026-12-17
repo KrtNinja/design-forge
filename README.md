@@ -6,7 +6,7 @@
 
 ## Как посмотреть пример и собрать токены
 
-Готовый [`example-design/tokens.json`](example-design/tokens.json) можно взять из репозитория без сборки. [Storybook](https://krtninja.github.io/design-forge/) читает этот же файл и отдельно загружает [иконки SVG](example-design/icons/). В «Обзоре» можно сравнить темы и открыть любую из шести основ.
+Готовые [токены продукта](example-design/tokens.json) и [стили для веба](web/tokens.css) можно взять из репозитория без сборки. [Storybook](https://krtninja.github.io/design-forge/) показывает образцы с этими стилями, берёт исходные значения для подписей из JSON и отдельно загружает [иконки SVG](example-design/icons/). В «Обзоре» можно сравнить темы и открыть любую из шести основ.
 
 После изменения [исходных данных примера](#как-проверить-значения-продукта) или правил расчёта обновите токены из корня репозитория. Понадобится Node.js 24 с npm.
 
@@ -14,7 +14,7 @@
 npm run build-tokens
 ```
 
-Команда проверит пять исходных файлов JSON и обновит `example-design/tokens.json`. Включите изменения токенов в тот же PR. [GitHub Actions](.github/workflows/tokens.yml) сравнит сохранённый файл с результатом сборки побайтно.
+Команда проверит пять исходных файлов JSON, обновит `example-design/tokens.json` и соберёт из него `web/tokens.css`. Включите изменения обоих файлов в тот же PR. [GitHub Actions](.github/workflows/tokens.yml) сравнит каждый файл с результатом сборки побайтно.
 
 ## Как применить правила к своему продукту
 
@@ -26,6 +26,12 @@ npm run build-tokens
 
    ```sh
    node core/build.js design/ tokens.json
+   ```
+
+   Для веба можно скопировать [`web/build.js`](web/build.js), собрать CSS и [подключить стили](web/README.md#подключение).
+
+   ```sh
+   node web/build.js tokens.json tokens.css
    ```
 
 4. Отдельно [проверьте SVG](core/icons/icons.md#проверка-svg) и [оцените оформление на экране](core/README.md#проверка-на-экране). Для сравнения можно [открыть Storybook со своими данными](storybook/README.md#как-проверить-своё-оформление).

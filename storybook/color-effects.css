@@ -9,8 +9,8 @@
   & .effect-preview {
     display: grid;
     isolation: isolate;
-    background: var(--surface);
-    color: var(--on-surface);
+    background: var(--ds-sys-color-surface);
+    color: var(--ds-sys-color-on-surface);
   }
   & .effect-preview > *, & .effect-preview::after { grid-area: 1 / 1; }
   & .effect-summary {
@@ -26,16 +26,16 @@
   & .effect-window {
     place-self: center;
     z-index: 1;
-    background: var(--surface-container);
+    background: var(--ds-sys-color-surface-container);
     margin: var(--ds-sys-measurement-space300);
     padding: var(--ds-sys-measurement-space300);
-    border-radius: var(--radius-large);
+    border-radius: var(--ds-sys-shape-corner-large);
   }
-  & .effect-editor:has([name="show-shadow"]:checked) .effect-window { box-shadow: var(--dialog-shadow); }
+  & .effect-editor:has([name="show-shadow"]:checked) .effect-window { box-shadow: var(--ds-sys-shadow-level3); }
   & .effect-editor:has([name="show-scrim"]:checked) .effect-preview::after {
     content: "";
-    background: var(--scrim);
-    opacity: var(--scrim-opacity);
+    background: var(--ds-sys-color-scrim);
+    opacity: var(--ds-sys-opacity-scrim);
   }
   @media (forced-colors: active) {
     & .effect-window { outline: var(--edge) solid CanvasText; }

@@ -19,6 +19,9 @@ function named(group, prefix) {
 }
 
 export async function loadDesign() {
+  if (globalThis.document && !getComputedStyle(document.documentElement).getPropertyValue('--ds-sys-color-primary')) {
+    throw new Error('Проверьте подключение tokens.css. Нет переменной --ds-sys-color-primary');
+  }
   const response = await fetch('./tokens.json', { cache: 'no-store' });
   if (!response.ok) throw new Error(`tokens.json — HTTP ${response.status}`);
   const tokens = await response.json();

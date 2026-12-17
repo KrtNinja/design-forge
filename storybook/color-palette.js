@@ -1,5 +1,4 @@
 import { contrast } from '../core/colors/color-contrast.js';
-import { variables } from './web.js';
 
 export function primaryTextRoles(colors) {
   const ratio = role => contrast(colors['on-primary'], colors[role]);
@@ -15,10 +14,11 @@ export function themePicker(themes) {
   return `<fieldset class="scheme-picker"><legend>Тема оформления</legend>\n${radios.join('\n')}</fieldset>`;
 }
 
-export function themeStyles(themes, selector) {
-  return themes.map(({ name, colors }, index) => {
-    const target = index === 0 ? selector : `${selector}:has([value="${name}"]:checked)`;
-    const preview = selector === '.color-guide' ? `, [data-scheme="${name}"]` : '';
-    return `${target}${preview} {\n  color-scheme: ${name};\n${variables(colors)}\n}`;
-  }).join('\n');
+function switchTheme({ target }) {
+  if (target.matches('.scheme-picker input[name="color-scheme"]')) {
+    target.closest('section').dataset.scheme = target.value;
+  }
 }
+
+globalThis.document?.addEventListener('change', switchTheme);
+import.meta.hot?.dispose(() => document.removeEventListener('change', switchTheme));

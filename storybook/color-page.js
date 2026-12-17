@@ -1,8 +1,8 @@
 import { preview } from './preview.js';
-import { shadowCSS, textStyle } from './web.js';
+import { textStyle } from './web.js';
 import { contrast, contrastingLabel, formatContrast } from '../core/colors/color-contrast.js';
 import { paletteIssues, themeDifferences } from '../core/colors/color-palette.js';
-import { primaryTextRoles, themePicker, themeStyles } from './color-palette.js';
+import { primaryTextRoles, themePicker } from './color-palette.js';
 import { colorPicker } from './color-picker.js';
 import css from './colors.css?raw';
 import effectsCSS from './color-effects.css?raw';
@@ -22,8 +22,8 @@ function pairCard({ themes, scheme }, role, background = scheme.pairs[role].back
   const isText = kind === 'text' || kind === 'largeText';
   const label = scheme.roleNames[role];
   const cards = themes.map(({ name, colors }) => {
-    return `<color-pair class="pair-${name}">
-      <div class="color-swatch" style="background: var(--${background}); color: var(--${foreground})">
+    return `<color-pair class="pair-${name}" data-scheme="${name}">
+      <div class="color-swatch" style="background: var(--ds-sys-color-${background}); color: var(--ds-sys-color-${foreground})">
         <span class="sample-${foreground}${kind === 'largeText' ? ' sample-large' : ''}">${isText ? label : ''}</span>
       </div>
       <div class="pair-caption">
@@ -41,7 +41,7 @@ function pairCard({ themes, scheme }, role, background = scheme.pairs[role].back
 }
 
 function roleOption(label, group, background, foreground, index, cards) {
-  return `<label style="background: var(--${background}); color: var(--${foreground})">
+  return `<label style="background: var(--ds-sys-color-${background}); color: var(--ds-sys-color-${foreground})">
     <input type="radio" name="${group}-role" value="${background}"${index === 0 ? ' checked' : ''}>
     ${label}
   </label>
@@ -74,15 +74,15 @@ function fixedPicker({ themes, scheme }) {
     // У одинаковых цветов один редактор. При расхождении покажем фактические значения каждой темы.
     const shared = !roles.some(role => differences.includes(role));
     const samples = text.backgrounds.map(background => `
-      <div class="color-swatch" style="background: var(--${background}); color: var(--${text.foreground})">
+      <div class="color-swatch" style="background: var(--ds-sys-color-${background}); color: var(--ds-sys-color-${text.foreground})">
         <div><span class="sample-${text.foreground}">${scheme.roleNames[background]}</span>
           ${contrastOutput(background, text, contrast, 'названия')}</div>
-        <div style="color: var(--${note.foreground})"><span class="sample-${note.foreground}">${scheme.roleNames[note.foreground]}</span>
+        <div style="color: var(--ds-sys-color-${note.foreground})"><span class="sample-${note.foreground}">${scheme.roleNames[note.foreground]}</span>
           ${contrastOutput(background, note, contrast, 'пояснения')}</div>
       </div>`).join('');
     const cards = (shared ? themes.slice(0, 1) : themes).map(({ name, colors }) => `
       <color-pair class="pair-${shared ? 'fixed' : name}">
-        <div class="fixed-samples">${samples}</div>
+        <div class="fixed-samples" data-scheme="${name}">${samples}</div>
         <div class="pair-caption">
           <div class="pair-values">
             ${colorField('Фон', base, colors[base])}
@@ -105,10 +105,10 @@ function notice({ themes, scheme }) {
   const action = pairs['inverse-primary'];
   const [background] = message.backgrounds;
   const cards = themes.map(({ name, colors }) => `
-    <color-pair class="pair-${name}">
-      <div class="color-swatch" style="background: var(--${background}); color: var(--${message.foreground})">
+    <color-pair class="pair-${name}" data-scheme="${name}">
+      <div class="color-swatch" style="background: var(--ds-sys-color-${background}); color: var(--ds-sys-color-${message.foreground})">
         <span class="sample-${message.foreground}">${scheme.roleNames[message.foreground]}</span>
-        <span class="sample-${action.foreground}" style="color: var(--${action.foreground})">${scheme.roleNames[action.foreground]}</span>
+        <span class="sample-${action.foreground}" style="color: var(--ds-sys-color-${action.foreground})">${scheme.roleNames[action.foreground]}</span>
       </div>
       <div class="pair-caption">
         <div class="pair-values">
@@ -125,11 +125,10 @@ function notice({ themes, scheme }) {
 }
 
 function effects({ themes, depth, scheme }) {
-  const styles = `--dialog-shadow: ${shadowCSS(depth.shadow.level3)}; --scrim-opacity: ${depth.opacity.scrim}%;`;
   const cards = themes.map(({ name, colors }) => `
     <color-pair class="pair-${name}">
       <div class="effect-editor">
-        <div class="effect-preview" style="${styles}">
+        <div class="effect-preview" data-scheme="${name}">
           <dl class="effect-summary" aria-hidden="true">
             <dt>Выдано книг</dt><dd>128</dd>
             <dt>Возвращено</dt><dd>96</dd>
@@ -162,7 +161,7 @@ function primaryComparison({ colors, name }, caption, { contrast: thresholds, ro
     const ratio = contrast(contentColor, fill);
     const verdict = ratio >= thresholds.text ? 'Подходит для обычного текста' : 'Недостаточно для обычного текста';
     return `<li>
-      <div class="color-swatch" data-scheme="${name}" style="background: var(--primary); color: var(--${role})" aria-hidden="true">${roleNames.primary}</div>
+      <div class="color-swatch" data-scheme="${name}" style="background: var(--ds-sys-color-primary); color: var(--ds-sys-color-${role})" aria-hidden="true">${roleNames.primary}</div>
       <div class="pair-caption">${role === 'on-primary' ? 'Текст <code>on-primary</code>' : 'Для сравнения'} · <code>${contentColor}</code><br><strong>${formatContrast(ratio, thresholds)}</strong> · ${verdict}</div>
     </li>`;
   });
@@ -173,7 +172,7 @@ function primaryComparison({ colors, name }, caption, { contrast: thresholds, ro
 function schemeRow(themes, [role, label]) {
   const values = themes.map(({ colors, name }) => {
     const hex = colors[role];
-    return `<td><i aria-hidden="true" data-scheme="${name}" style="background-color: var(--${role})"></i><code>${hex}</code></td>`;
+    return `<td><i aria-hidden="true" data-scheme="${name}" style="background-color: var(--ds-sys-color-${role})"></i><code>${hex}</code></td>`;
   }).join('');
   return `<tr><th scope="row">${label}<code>${role}</code></th>${values}</tr>`;
 }
@@ -201,8 +200,8 @@ function swatch({ pairs, roleNames, contrast: thresholds }, colors, role) {
   const pair = pairs[role] ?? Object.values(pairs).find(p => p.contrast === 'text' && p.backgrounds.includes(role));
   const ink = pair?.foreground;
   const color = ink && ink !== role && contrast(colors[role], colors[ink]) >= thresholds.text
-    ? `var(--${ink})` : contrastingLabel(colors[role]);
-  return `<div data-role="${role}" style="background: var(--${role}); color: ${color}">
+    ? `var(--ds-sys-color-${ink})` : contrastingLabel(colors[role]);
+  return `<div data-role="${role}" style="background: var(--ds-sys-color-${role}); color: ${color}">
     <span>${roleNames[role]}</span><code>${colors[role]}</code>
   </div>`;
 }
@@ -269,7 +268,7 @@ function report({ themes, scheme }) {
   const confirmation = themes.length > 1 ? ' Фиксированные цвета в обеих темах совпадают.' : '';
   return issues.length
     ? `<p><strong>Проверьте цветовую схему</strong></p><ul>${issues.map(issue => `<li>${issue}</li>`).join('')}</ul>`
-    : `<p>Все проверенные пары соответствуют порогам контраста.${confirmation}</p>`;
+    : `<p>Все проверенные пары соответствуют порогам контраста в исходной палитре.${confirmation}</p>`;
 }
 
 export function roles(design) {
@@ -302,27 +301,27 @@ export function match(design) {
     <h2>Палитра примера</h2>${comparison(design, 'Сравнить надписи на основной заливке')}${report(design)}`;
 }
 
-function colorStyles({ type, themes }) {
+function colorStyles() {
   const styles = `
-.color-guide .role-palette h2 { ${textStyle(type['ds.sys.typescale.title-medium'])} }
-.color-guide .palette-row li > div:first-child span { ${textStyle(type['ds.sys.typescale.title-small'])} }
+.color-guide .role-palette h2 { ${textStyle('title-medium')} }
+.color-guide .palette-row li > div:first-child span { ${textStyle('title-small')} }
 @container (min-width: 12rem) {
-  .color-guide .palette-row li > div:first-child span { ${textStyle(type['ds.sys.typescale.title-medium'])} }
+  .color-guide .palette-row li > div:first-child span { ${textStyle('title-medium')} }
 }
-.color-guide :is(.palette-row, .color-swatch, .effect-editor, .scheme-values table, .scheme-samples, color-match) { ${textStyle(type['ds.sys.typescale.body-medium'])} }
-.color-guide .color-swatch > span { ${textStyle(type['ds.sys.typescale.title-small'])} }
-.color-guide .color-swatch .sample-large { ${textStyle(type['ds.sys.typescale.headline-small'])} }
-.color-guide .fixed-samples .color-swatch { ${textStyle(type['ds.sys.typescale.body-large'])} }
-.color-guide .fixed-samples .color-swatch > div:first-child span { ${textStyle(type['ds.sys.typescale.title-medium'])} }
-.color-guide .fixed-samples output { ${textStyle(type['ds.sys.typescale.body-medium'])} }
-.color-guide .pair-values { ${textStyle(type['ds.sys.typescale.body-small'])} }`;
+.color-guide :is(.palette-row, .color-swatch, .effect-editor, .scheme-values table, .scheme-samples, color-match) { ${textStyle('body-medium')} }
+.color-guide .color-swatch > span { ${textStyle('title-small')} }
+.color-guide .color-swatch .sample-large { ${textStyle('headline-small')} }
+.color-guide .fixed-samples .color-swatch { ${textStyle('body-large')} }
+.color-guide .fixed-samples .color-swatch > div:first-child span { ${textStyle('title-medium')} }
+.color-guide .fixed-samples output { ${textStyle('body-medium')} }
+.color-guide .pair-values { ${textStyle('body-small')} }`;
 
-  return themeStyles(themes, '.color-guide') + css + styles;
+  return css + styles;
 }
 
 export function colorPage(render) {
   return preview('color-guide', design => ({
     html: render(design),
-    css: colorStyles(design) + (render === roles ? effectsCSS : ''),
+    css: colorStyles() + (render === roles ? effectsCSS : ''),
   }));
 }
