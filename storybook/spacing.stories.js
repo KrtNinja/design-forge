@@ -1,7 +1,5 @@
-import { markdownPage } from './markdown-page.js';
+import { preview } from './preview.js';
 import { scaledSize, textStyle } from './web.js';
-import { documented } from './guide.js';
-import { topics } from './styles.js';
 import css from './spacing.css?raw';
 import inspector from './spacing.html?raw';
 
@@ -31,11 +29,9 @@ export default { title: 'Стили/Отступы' };
 
 export const Spacing = {
   name: 'Отступы',
-  ...documented(docs => {
-    const html = markdownPage(docs, {
-      topic: topics.spacing, className: 'spacing-guide', demos: { measure, scale },
-    });
-    const styles = `.spacing-guide .spacing-program p { ${textStyle(docs.type['ds.sys.typescale.body-medium'])} }`;
+  ...preview('spacing-guide', design => {
+    const html = `${measure(design)}<h2>Шкала отступов</h2>${scale(design)}`;
+    const styles = `.spacing-guide .spacing-program p { ${textStyle(design.type['ds.sys.typescale.body-medium'])} }`;
     return { html, css: css + styles };
-  }, { pagePath: topics.spacing.page }),
+  }),
 };

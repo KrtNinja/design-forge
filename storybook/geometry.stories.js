@@ -1,7 +1,5 @@
-import { innerRadius, radiusForBox } from '../../core/shape/shape.js';
-import { documented } from './guide.js';
-import { markdownPage } from './markdown-page.js';
-import { topics } from './styles.js';
+import { preview } from './preview.js';
+import { innerRadius, radiusForBox } from '../core/shape/shape.js';
 import { rem } from './web.js';
 import css from './geometry.css?raw';
 
@@ -84,10 +82,10 @@ export default { title: 'Стили/Скругления' };
 
 export const Geometry = {
   name: 'Скругления',
-  ...documented(docs => ({
-    html: markdownPage(docs, {
-      topic: topics.geometry, className: 'geometry-guide', demos: { scale, group, nested },
-    }),
+  ...preview('geometry-guide', design => ({
+    html: `${scale(design)}
+      <h2>Группы и стыки</h2>${group(design)}
+      <h2>Вложенные контуры</h2>${nested(design)}`,
     css,
-  }), { pagePath: topics.geometry.page }),
+  })),
 };

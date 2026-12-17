@@ -1,11 +1,4 @@
 .icon-guide {
-  & section > h2:not(:first-child) { margin-block-start: 2rem; }
-  & section > h3 { margin-block-start: 1.25rem; font-size: 1.125rem; }
-  & section > :is(ul, ol) { margin-block: .75rem; padding-inline-start: 1.5rem; max-inline-size: 70ch; }
-  & section > ul { list-style: disc; }
-  & section > :is(ul, ol) li + li { margin-block-start: .5rem; }
-  & section > table { margin-block-start: 1rem; font-size: var(--data-size); }
-  & :target { scroll-margin-block-start: 1rem; }
   & code { font-size: .9em; letter-spacing: normal; }
   & i {
     display: block;

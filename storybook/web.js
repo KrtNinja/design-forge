@@ -24,3 +24,6 @@ export function textStyle({ size, 'line-height': line, weight, tracking }) {
   font-weight: ${weight};
   letter-spacing: calc(${tracking}em / ${size});`;
 }
+
+export const drawings = ['clock', 'add', 'mail', 'document'];
+export const sign = name => `<i class="icon" aria-hidden="true" style="mask-image: url('./example-design/icons/${name}.svg')"></i>`;

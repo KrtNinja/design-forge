@@ -1,6 +1,4 @@
-import { documented } from './guide.js';
-import { markdownPage } from './markdown-page.js';
-import { topics } from './styles.js';
+import { preview } from './preview.js';
 import { textStyle } from './web.js';
 import css from './typography.css?raw';
 import screen from './typography.html?raw';
@@ -31,12 +29,10 @@ function showScale({ scale, web }) {
 
 export const Screen = {
   name: 'Типографика',
-  ...documented(docs => {
-    const html = markdownPage(docs, {
-      topic: topics.typography, className: 'typography', demos: { scale: showScale, screen: () => screen },
-    });
-    const styles = Object.entries(docs.type).map(([id, style]) =>
+  ...preview('typography', design => {
+    const html = `<h2>Текст на экране</h2>${screen}<h2>Шкала типографики</h2>${showScale(design)}`;
+    const styles = Object.entries(design.type).map(([id, style]) =>
       `.typography [data-type="${id}"] { ${textStyle(style)} }`);
     return { html, css: css + styles.join('\n') };
-  }, { pagePath: topics.typography.page }),
+  }, { typography: true }),
 };

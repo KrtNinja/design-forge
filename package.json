@@ -4,13 +4,12 @@
   "type": "module",
   "scripts": {
     "storybook": "storybook dev -p 6006",
-    "prebuild-storybook": "node --test",
+    "prebuild-storybook": "node --test storybook/tests/*.test.js",
     "build-storybook": "storybook build"
   },
   "devDependencies": {
     "@storybook/addon-docs": "11.0.3",
     "@storybook/html-vite": "11.0.3",
-    "marked": "18.4.2",
     "saxes": "6.0.0",
     "storybook": "11.0.3",
     "vite": "8.4.2"
