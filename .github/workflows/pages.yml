@@ -72,13 +72,16 @@ jobs:
           npm ci
           if test -f storybook-static/index.html; then
             node --test
-            for dir in docs core example/design; do
-              rm -rf "storybook-static/$dir"
-              if test -d "$dir"; then
-                mkdir -p "storybook-static/$dir"
-                cp -R "$dir/." "storybook-static/$dir/"
-              fi
-            done
+            node --input-type=module -e '
+              import { cpSync, rmSync } from "node:fs";
+              import { join } from "node:path";
+              import config from "./.storybook/main.js";
+              for (const { from, to } of config.staticDirs) {
+                const dir = join("storybook-static", to);
+                rmSync(dir, { recursive: true, force: true });
+                cpSync(join(".storybook", from), dir, { recursive: true });
+              }
+            '
           else
             npm run build-storybook
           fi

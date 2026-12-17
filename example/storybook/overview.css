@@ -16,3 +16,13 @@
   & h2 { margin: 1rem 1.25rem .375rem; }
   & p { margin: 0 1.25rem 1.5rem; color: var(--muted); }
 }
+
+.guide.reference {
+  & h1 { font-size: 2rem; }
+  & h2, & h3 { margin-block-start: 1.5rem; scroll-margin-block-start: 1rem; }
+  & ul { list-style: disc; padding-inline-start: 1.25rem; }
+  & li, & table { margin-block-start: .5rem; }
+  & section { margin-block-start: 0; overflow-x: auto; }
+  & section > table { min-inline-size: 38rem; overflow-wrap: normal; }
+  & section > table code { overflow-wrap: anywhere; }
+}

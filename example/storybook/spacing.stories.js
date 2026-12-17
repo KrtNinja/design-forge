@@ -1,5 +1,4 @@
 import { markdownPage } from './markdown-page.js';
-import { spacingPage } from './documents.js';
 import { scaledSize, textStyle } from './web.js';
 import { documented } from './guide.js';
 import { topics } from './styles.js';
@@ -38,5 +37,5 @@ export const Spacing = {
     });
     const styles = `.spacing-guide .spacing-program p { ${textStyle(docs.type['ds.sys.typescale.body-medium'])} }`;
     return { html, css: css + styles };
-  }, { pagePath: spacingPage }),
+  }, { pagePath: topics.spacing.page }),
 };

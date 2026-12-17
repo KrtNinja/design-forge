@@ -34,19 +34,19 @@
 | --- | --- | --- |
 | `color` | [Палитра](colors/custom-brand.md#подготовьте-темы) в `colors.json` | Сгруппируйте цвета по ролям. Для каждой роли сохраните все темы продукта (`light`, `dark` или обе), даже если цвета совпадают. Так, `palette.themes.light.primary` переходит в `ds.sys.color.primary.light`. |
 | `typescale` | [Шкала текста](typography/typography.md#имена-токенов) в `typography.json` | Уберите из ключей префикс `ds.sys.typescale.`. Базовые стили запишите по коротким именам, усиленные — под теми же именами внутри `emphasized`. Для каждого стиля сохраните `size`, `line-height`, `weight` и `tracking`. |
-| `measurement` | [Базовый шаг](spacing/spacing.md#токены) `ds.sys.measurement.space100` в `spacing.json` | Для каждого процента из `percentages` в [правилах шкалы](spacing/spacing.rules.json) запишите рассчитанное значение `space100 × процент / 100` без округления. Имя составьте из `space` и процента. |
+| `measurement` | [Базовый шаг](spacing/spacing.md#токены) `ds.sys.measurement.space100` в `spacing.json` | Запишите всю рассчитанную шкалу под короткими именами, например `space150`. |
 | `shape` | [Радиусы](shape/shape.md#своя-шкала) в `shape.json` | Внутри `shape.corner` сохраните числа `small`, `medium` и `large`. Добавьте `none` (0) и `full` (`null`) из [правил](shape/shape.rules.json). |
 | `elevation` | [Уровни глубины](elevation/elevation.rules.json) | Для `level0`…`level5` запишите высоту `height` каждого уровня. |
 | `shadow` | [Параметры теней](elevation/elevation.md#рассчитайте-тени) в `elevation.json` | Для `level0` запишите пустой массив. Для `level1`…`level5` запишите два рассчитанных слоя в порядке от ближнего к рассеянному. Каждый слой содержит размеры `offsetX`, `offsetY`, `blur`, `spread` и непрозрачность `opacity` в процентах. |
 | `opacity` | `scrimOpacity` в `elevation.json` | В `scrim` запишите непрозрачность затемнения в процентах. |
 
-Для `ds.sys.shape.corner.full` значение `null` означает половину меньшей стороны элемента. Вычисляйте его и [радиус вложенного контура](shape/shape.md#вложенные-контуры) по размерам на экране. Эти результаты в файл не входят.
+Значение `null` у `ds.sys.shape.corner.full` обозначает [полное скругление](shape/shape.md#шкала-радиусов). Фактический радиус и [радиус вложенного контура](shape/shape.md#вложенные-контуры) зависят от размеров на экране и в файл не входят.
 
 Функция `elevationScale` из [расчёта теней](elevation/elevation.js) принимает значения продукта и правила шкалы. Полученные группы `elevation`, `shadow` и `opacity` перенесите в `ds.sys` без изменений.
 
 ### Пример для двух тем
 
-При базовом шаге 6,5 отступ `space150` равен 9,75. Ниже показан фрагмент `tokens.json`. Параметры теней взяты из [расчёта своей шкалы](elevation/elevation.md#своя-шкала). В полный файл включите все значения каждой группы.
+В этом фрагменте `tokens.json` показаны [отступы с базовым шагом 6,5](spacing/spacing.md#сохраните-базовый-шаг) и [тени с масштабом 0,75](elevation/elevation.md#своя-шкала). В полный файл включите все значения каждой группы.
 
 ```json
 {

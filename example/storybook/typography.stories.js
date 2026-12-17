@@ -1,4 +1,3 @@
-import { typographyPage } from './documents.js';
 import { documented } from './guide.js';
 import { markdownPage } from './markdown-page.js';
 import { topics } from './styles.js';
@@ -39,5 +38,5 @@ export const Screen = {
     const styles = Object.entries(docs.type).map(([id, style]) =>
       `.typography [data-type="${id}"] { ${textStyle(style)} }`);
     return { html, css: css + styles.join('\n') };
-  }, { pagePath: typographyPage }),
+  }, { pagePath: topics.typography.page }),
 };

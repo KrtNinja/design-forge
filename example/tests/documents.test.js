@@ -10,7 +10,9 @@ const files = readdirSync('example/storybook');
 const preview = new URL('https://example.org/pr/1/');
 
 function dataLinks(html) {
-  return [...html.matchAll(/href="(\.[^"]+\.(?:json|md))"/g)].map(([, href]) => new URL(href, preview).pathname);
+  return [...html.matchAll(/href="(\.[^"]+)"/g)]
+    .map(([, href]) => new URL(href, preview).pathname)
+    .filter(path => /\.(?:json|md)$/.test(path));
 }
 
 function checkSystemName(text, source) {
@@ -20,7 +22,7 @@ function checkSystemName(text, source) {
 }
 
 test('В пользовательской документации нет названия дизайн-системы', () => {
-  for (const dir of ['docs', 'core', 'example/design']) {
+  for (const dir of ['docs', 'core', 'example/design', 'example/config']) {
     for (const file of readdirSync(dir, { recursive: true })) {
       const path = dir + '/' + file;
       if (path === 'docs/product-requirements.md' || !/\.(md|json)$/.test(file)) continue;
@@ -49,7 +51,7 @@ test('Каждая страница читает опубликованные д
   const requests = new Set();
   t.mock.method(globalThis, 'fetch', async (path, options) => {
     requests.add(path);
-    assert.match(path, /^\.\/(?:docs|core|example\/design)\/(?:[\w-]+\/)*[\w-]+(?:\.rules)?\.(md|json)$/);
+    assert.match(path, /^\.\/(?:core|example\/(?:design|config))\/(?:[\w-]+\/)*[\w-]+(?:\.rules)?\.(md|json)$/);
     assert.equal(options.cache, 'no-store');
     assert.ok(published.has(new URL(path, preview).pathname), path);
     return new Response(changes.get(path) ?? readFileSync(path));
@@ -79,6 +81,15 @@ test('Каждая страница читает опубликованные д
     }
   }
 
+  await t.test('Страница открывается даже при неверной кодировке фрагмента адреса', async t => {
+    const icons = await render(stories.Icons);
+    t.after(() => { delete globalThis.location; });
+    for (const hash of ['#100%', '#%D0', '#%ZZ']) {
+      globalThis.location = new URL(hash, preview);
+      assert.equal(await render(stories.Icons), icons);
+    }
+  });
+
   // Меняем ответы сервера, сохраняя загруженные модули Storybook.
   function change(file, update) {
     const path = './' + file;
@@ -86,6 +97,29 @@ test('Каждая страница читает опубликованные д
     update(value);
     changes.set(path, JSON.stringify(value));
   }
+
+  // Карточки и вводная фраза используют одни и те же опубликованные заголовки.
+  const overview = await render(stories.Overview);
+  const titles = [...overview.matchAll(/<h2>([^<]+)<\/h2>/g)].map(([, title]) => title.toLowerCase());
+  assert.equal(titles.length, 6);
+  const intro = overview.match(/<header>[^]*?<p>([^<]+)<\/p>/)[1];
+  assert.ok(intro.toLowerCase().startsWith(new Intl.ListFormat('ru').format(titles)));
+  assert.ok(requests.has('./example/config/web.json'));
+
+  // Ссылки открывают раздел в текущей сборке, включая версию из PR.
+  const { markdownPage, referencePage } = await vite.ssrLoadModule('/example/storybook/markdown-page.js');
+  const depthPage = await render(stories.Elevation);
+  const links = [...depthPage.matchAll(/href="([^"]+&reference=[^"]+)"/g)];
+  assert.ok(links.length);
+  for (const [, href] of links) {
+    const url = new URL(href, preview);
+    assert.equal(url.pathname, '/pr/1/iframe.html');
+    const pagePath = referencePage(url.search);
+    assert.ok(published.has('/pr/1/' + pagePath));
+    const page = markdownPage({ pagePath, content: readFileSync(pagePath, 'utf8') }, {});
+    if (url.hash) assert.ok(page.includes(`id="${decodeURIComponent(url.hash.slice(1))}"`), href);
+  }
+  assert.equal(referencePage('?reference=../private.md'), null);
 
   // Оба варианта шкалы и пример зависят от опубликованных документов.
   const typePath = './core/typography/typography.md';
@@ -103,6 +137,7 @@ test('Каждая страница читает опубликованные д
     '/pr/1/example/design/typography.json',
   ]);
   assert.match(await render(stories.Overview), /<h2>Виды текста<\/h2>\s*<p>Тестовая вводная\.<\/p>/);
+  assert.match(await render(stories.Overview), /<header>[^]*?<p>[^<]*виды текста/);
   changes.set(typePath, source.replace('<!-- demo:screen -->', ''));
   assert.doesNotMatch(await render(stories.Screen), /<div class="type-screen"/);
   changes.clear();
@@ -305,6 +340,7 @@ test('Каждая страница читает опубликованные д
   changes.set(index, readFileSync(index, 'utf8')
     .replace('# Цвет', '# Палитра')
     .replace('[Основа]', '[Готовая схема]'));
+  assert.match(await render(stories.Overview), /<header>[^]*?<p>Палитра,/);
   assert.match(await render(stories.Overview), /<h2>Палитра<\/h2>/);
   for (const [file, story] of [['color-roles', stories.Color], ['baseline', stories.Baseline], ['custom-brand', stories.CustomBrand]]) {
     const path = `./core/colors/${file}.md`;
@@ -504,20 +540,20 @@ test('Каждая страница читает опубликованные д
   assert.ok(dataLinks(baseIcons).includes('/pr/1/core/icons/icons.rules.json'));
   assert.ok(!dataLinks(baseIcons).some(path => path.startsWith('/pr/1/example/design/')));
   const typography = await render(stories.Screen);
-  change('docs/web.json', web => { web.iconPreviewSizes = [19.5]; });
+  change('example/config/web.json', web => { web.iconPreviewSizes = [19.5]; });
   const customIcons = await render(stories.Icons);
   assert.equal(customIcons.match(/<input type="radio" name="icon-size"/g).length, 1);
   assert.ok(customIcons.includes('19,5'));
   assert.ok(customIcons.includes('--size: calc(1.21875rem * var(--scale, 1))'));
   assert.ok(customIcons.includes('--inline-size: calc(1.21875rem * var(--scale, 1) * var(--text-scale, 1))'));
   assert.equal(await render(stories.Screen), typography);
-  change('docs/web.json', web => { web.iconPreviewSizes = [0]; });
+  change('example/config/web.json', web => { web.iconPreviewSizes = [0]; });
   await assert.rejects(render(stories.Icons), /iconPreviewSizes/);
   assert.equal(await render(stories.Screen), typography);
   changes.clear();
 
   // Сочетание проверяем на примере, не ограничивая высоту строки в типографике.
-  change('docs/web.json', web => { web.iconPreviewSizes = [16, 18, 20]; });
+  change('example/config/web.json', web => { web.iconPreviewSizes = [16, 18, 20]; });
   change('example/design/typography.json', values => {
     values['ds.sys.typescale.body-large']['line-height'] = 18;
     values['ds.sys.typescale.emphasized.body-large']['line-height'] = 18;
