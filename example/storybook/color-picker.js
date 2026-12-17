@@ -1,4 +1,4 @@
-import { contrast, formatContrast, isOpaqueHex } from './color-contrast.js';
+import { contrast, formatContrast, isOpaqueHex } from '../../core/colors/color-contrast.js';
 
 function field(id, label, value) {
   return `<div class="match-field">

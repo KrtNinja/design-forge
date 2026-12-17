@@ -1,5 +1,4 @@
-import { contrast, isOpaqueHex } from './color-contrast.js';
-import { variables } from './web.js';
+import { contrastIssues, isOpaqueHex } from './color-contrast.js';
 
 const labels = { light: 'Светлая тема', dark: 'Тёмная тема' };
 
@@ -40,24 +39,10 @@ export function themeDifferences(themes, { sameAcrossThemes, roles, roleNames })
     new Set(themes.map(({ colors }) => colors[role].toUpperCase())).size > 1);
 }
 
-export function primaryTextRoles(colors) {
-  const ratio = role => contrast(colors['on-primary'], colors[role]);
-  const alternative = ['surface-container', 'surface', 'on-surface'].reduce((best, role) =>
-    ratio(role) > ratio(best) ? role : best);
-  return [alternative, 'on-primary'];
-}
-
-export function themePicker(themes) {
-  if (themes.length === 1) return `<p>${themes[0].label}</p>`;
-  const radios = themes.map(({ name, label }, index) =>
-    `<label><input type="radio" name="color-scheme" value="${name}"${index === 0 ? ' checked' : ''}>${label}</label>`);
-  return `<fieldset class="scheme-picker"><legend>Тема оформления</legend>\n${radios.join('\n')}</fieldset>`;
-}
-
-export function themeStyles(themes, selector) {
-  return themes.map(({ name, colors }, index) => {
-    const target = index === 0 ? selector : `${selector}:has([value="${name}"]:checked)`;
-    const preview = selector === '.color-guide' ? `, [data-scheme="${name}"]` : '';
-    return `${target}${preview} {\n  color-scheme: ${name};\n${variables(colors)}\n}`;
-  }).join('\n');
+export function paletteIssues(themes, scheme) {
+  const issues = themeDifferences(themes, scheme).map(role => {
+    const values = themes.map(({ name, colors }) => `${name} ${colors[role]}`);
+    return `${role} — укажите один цвет во всех темах (${values.join(', ')})`;
+  });
+  return issues.concat(themes.flatMap(theme => contrastIssues(theme, scheme)));
 }

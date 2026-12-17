@@ -1,14 +1,13 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import rules from '../docs/spacing/spacing.rules.json' with { type: 'json' };
-import { parseSpacing, spacingScale } from '../examples/spacing.js';
+import rules from '../core/spacing/spacing.rules.json' with { type: 'json' };
+import { parseSpacing, spacingScale } from '../core/spacing/spacing.js';
 
 const baseId = 'ds.sys.measurement.space100';
 const scale = size => spacingScale({ [baseId]: size }, rules);
 
-test('Шкала из опубликованных данных содержит токен для каждого процента', () => {
-  const settings = parseSpacing(readFileSync(new URL('../docs/spacing/spacing.json', import.meta.url), 'utf8'));
+test('Шкала из файла продукта содержит токен для каждого процента', () => {
+  const settings = parseSpacing('{"ds.sys.measurement.space100": 7.5}');
   const tokens = spacingScale(settings, rules);
   assert.equal(tokens[baseId], settings[baseId]);
   assert.deepEqual(new Set(Object.keys(tokens)), new Set(rules.percentages.map(p => rules.prefix + p)));

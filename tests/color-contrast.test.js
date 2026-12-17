@@ -1,13 +1,14 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import colorsFile from '../docs/colors/colors.json' with { type: 'json' };
-import roles from '../docs/colors/color-roles.json' with { type: 'json' };
-import rules from '../docs/colors/colors.rules.json' with { type: 'json' };
-import { contrast, contrastIssues, formatContrast as format } from '../examples/color-contrast.js';
-import { nearestFill } from '../examples/color-match.js';
-import { primaryTextRoles, colorScheme, colorThemes, themeDifferences } from '../examples/color-palette.js';
+import roles from '../core/colors/color-roles.json' with { type: 'json' };
+import rules from '../core/colors/colors.rules.json' with { type: 'json' };
+import { contrast, contrastIssues, formatContrast as format } from '../core/colors/color-contrast.js';
+import { nearestFill } from '../core/colors/color-match.js';
+import { colorScheme, colorThemes, themeDifferences } from '../core/colors/color-palette.js';
 
-const scheme = colorScheme(colorsFile.palette, roles, rules);
+import { customPalette } from './values.js';
+
+const scheme = colorScheme(customPalette(), roles, rules);
 const aaContrast = rules.contrast;
 const formatContrast = ratio => format(ratio, aaContrast);
 
@@ -65,12 +66,6 @@ test('Оба цвета для расчёта контраста должны и
   }
 });
 
-test('В файле палитры только описание и значения тем', () => {
-  assert.deepEqual(Object.keys(colorsFile), ['palette']);
-  assert.deepEqual(Object.keys(scheme.palette).sort(), ['description', 'themes']);
-  assert.ok(scheme.palette.description.trim());
-});
-
 test('Список ролей Material 3 отделён от дополнений и значений палитры', () => {
   const { text, focus, states, ...material } = roles;
   const entries = Object.values(material).flatMap(group => Object.entries(group));
@@ -91,7 +86,7 @@ test('Для каждой пары известны роли, фоны и пор
     active.add(pair.foreground);
     for (const background of pair.backgrounds) active.add(background);
   }
-  assert.deepEqual(active, new Set(Object.keys(Object.values(colorsFile.palette.themes)[0])));
+  assert.deepEqual(active, new Set(Object.keys(scheme.roleNames)));
 });
 
 test('Цвета тени и затемнения обязательны в каждой теме и проверяются без пары', () => {
@@ -201,12 +196,6 @@ test('Для одной темы достаточно её значений', ()
 
 test('Без темы палитра неполна', () => {
   assert.throws(() => colorThemes({ ...scheme, palette: { themes: {} } }), /хотя бы одна тема/);
-});
-
-test('К светлой и тёмной надписям пример подбирает разные варианты для сравнения', () => {
-  const neutrals = { 'surface-container': '#FFFFFF', surface: '#F2F3F6', 'on-surface': '#262626' };
-  assert.deepEqual(primaryTextRoles({ ...neutrals, 'on-primary': '#FFFFFF' }), ['on-surface', 'on-primary']);
-  assert.deepEqual(primaryTextRoles({ ...neutrals, 'on-primary': '#131618' }), ['surface-container', 'on-primary']);
 });
 
 test('Проверка находит все нарушения, в том числе на втором фоне, и сохраняет цвета', () => {

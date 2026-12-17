@@ -1,4 +1,5 @@
 import { Marked } from 'marked';
+import { designFiles } from './documents.js';
 import { diagram } from './guide.js';
 
 export function markdownPage(docs, { topic, className, demos, stories = {}, navigation, navLabel }) {
@@ -20,7 +21,7 @@ export function markdownPage(docs, { topic, className, demos, stories = {}, navi
           const selected = folder + href === pagePath ? ' aria-current="page"' : '';
           return `<a target="_top" href="./?path=/story/${stories[href]}"${selected}>${label}</a>`;
         }
-        const url = href.startsWith('https://') ? href : `./docs/${folder}${href}`;
+        const url = href.startsWith('https://') ? href : `./${folder}${href}`;
         return `<a href="${url}" target="_blank" rel="noopener">${label}</a>`;
       },
     },
@@ -33,10 +34,13 @@ export function markdownPage(docs, { topic, className, demos, stories = {}, navi
   const intro = tokens.splice(0, start < 0 ? tokens.length : start);
   const nav = navigation
     ? `<nav class="sections" aria-label="${navLabel}">${markdown.parser(navigation)}</nav>` : '';
+  const file = designFiles[topic.rule];
+  const data = file
+    ? `<p>Данные примера — <a href="./${file}" target="_blank" rel="noopener">${file.split('/').at(-1)}</a></p>` : '';
   const html = `<article class="guide ${className}" lang="ru">
     <header><div>${markdown.parser(intro)}</div>${diagram(topic)}</header>
     ${nav}
-    <section>${markdown.parser(tokens)}</section>
+    <section>${markdown.parser(tokens)}${data}</section>
   </article>`;
 
   return html.replace(/<!-- demo:([\w-]+)(?: ([\p{L}\d -]+))? -->/gu, (_, name, argument) => {

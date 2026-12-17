@@ -1,7 +1,7 @@
 import { Marked } from 'marked';
-import { typeScale } from './typography.js';
-import { parseSpacing, spacingScale } from './spacing.js';
-import { colorScheme, colorThemes } from './color-palette.js';
+import { typeScale } from '../../core/typography/typography.js';
+import { parseSpacing, spacingScale } from '../../core/spacing/spacing.js';
+import { colorScheme, colorThemes } from '../../core/colors/color-palette.js';
 
 // В Markdown ссылки на шкалы нужны для чтения в репозитории.
 // В Storybook сами шкалы уже показаны рядом с текстом.
@@ -18,7 +18,7 @@ const markdown = new Marked({
 
 function resolveContrast(source, scheme) {
   return source.replace(/`contrast\.([\w-]+)`/g, (_, name) => {
-    if (!Object.hasOwn(scheme.contrast, name)) throw new Error(`Нет значения contrast.${name} в docs`);
+    if (!Object.hasOwn(scheme.contrast, name)) throw new Error(`Нет значения contrast.${name} в правилах`);
     return scheme.contrast[name].toLocaleString('ru-RU') + ':1';
   });
 }
@@ -29,15 +29,15 @@ function rulesFrom(source) {
   for (let i = 1; i < blocks.length; i += 2) {
     const key = blocks[i];
     const text = blocks[i + 1].split(/^#{1,6} /m, 1)[0].trim();
-    if (!text || Object.hasOwn(rules, key)) throw new Error(`Проверьте правило «${key}» в docs`);
+    if (!text || Object.hasOwn(rules, key)) throw new Error(`Проверьте правило «${key}» в design-system-foundations.md`);
     rules[key] = markdown.parse(text).trim();
   }
   return rules;
 }
 
 async function read(path, parse) {
-  const response = await fetch(`./docs/${path}`, { cache: 'no-store' });
-  if (!response.ok) throw new Error(`docs/${path} — HTTP ${response.status}`);
+  const response = await fetch(`./${path}`, { cache: 'no-store' });
+  if (!response.ok) throw new Error(`${path} — HTTP ${response.status}`);
   if (parse) return parse(await response.text());
   if (path.endsWith('.json')) return response.json();
 
@@ -46,18 +46,23 @@ async function read(path, parse) {
   return source.trimStart().replace(/^(?:<!--(?!\s*(?:demo|rule):).*?-->\s*)+/s, '');
 }
 
-export const typographyPage = 'typography/typography.md';
-export const spacingPage = 'spacing/spacing.md';
+export const typographyPage = 'core/typography/typography.md';
+export const spacingPage = 'core/spacing/spacing.md';
+export const designFiles = {
+  color: 'example/design/colors.json',
+  typography: 'example/design/typography.json',
+  spacing: 'example/design/spacing.json',
+};
 
 export async function loadDocuments({ pagePath, overview } = {}) {
   const withScale = pagePath === typographyPage;
   const [source, index, roles, { palette }, colorRules, type, icons, spacingBase, spacingRules,
     geometry, levels, web, page, typeRoles, typeRules, typeIntro, spacingIntro] = await Promise.all([
-    read('design-system-foundations.md'), read('colors/color.md'), read('colors/color-roles.json'),
-    read('colors/colors.json'), read('colors/colors.rules.json'), read('typography/typography.json'),
-    read('icon-scale.json'), read('spacing/spacing.json', parseSpacing), read('spacing/spacing.rules.json'),
-    read('geometry-scale.json'), read('elevation-scale.json'), read('web.json'), pagePath && read(pagePath),
-    withScale && read('typography/typography-roles.json'), withScale && read('typography/typography.rules.json'),
+    read('docs/design-system-foundations.md'), read('core/colors/color.md'), read('core/colors/color-roles.json'),
+    read(designFiles.color), read('core/colors/colors.rules.json'), read(designFiles.typography),
+    read('docs/icon-scale.json'), read(designFiles.spacing, parseSpacing), read('core/spacing/spacing.rules.json'),
+    read('docs/geometry-scale.json'), read('docs/elevation-scale.json'), read('docs/web.json'), pagePath && read(pagePath),
+    withScale && read('core/typography/typography-roles.json'), withScale && read('core/typography/typography.rules.json'),
     overview && read(typographyPage), overview && read(spacingPage),
   ]);
 
