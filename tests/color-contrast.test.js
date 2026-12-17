@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import colorsFile from '../docs/colors/colors.json' with { type: 'json' };
-import roles from '../docs/colors/color-roles.json' with { type: 'json' };
-import rules from '../docs/colors/colors.rules.json' with { type: 'json' };
-import { contrast, contrastIssues, formatContrast as format } from '../examples/color-contrast.js';
-import { nearestFill } from '../examples/color-match.js';
-import { primaryTextRoles, colorScheme, colorThemes, themeDifferences } from '../examples/color-palette.js';
+import colorsFile from '../example/design/colors.json' with { type: 'json' };
+import roles from '../core/colors/color-roles.json' with { type: 'json' };
+import rules from '../core/colors/colors.rules.json' with { type: 'json' };
+import { contrast, contrastIssues, formatContrast as format } from '../core/colors/color-contrast.js';
+import { nearestFill } from '../core/colors/color-match.js';
+import { colorScheme, colorThemes, themeDifferences } from '../core/colors/color-palette.js';
+import { primaryTextRoles } from '../example/storybook/color-palette.js';
 
 const scheme = colorScheme(colorsFile.palette, roles, rules);
 const aaContrast = rules.contrast;

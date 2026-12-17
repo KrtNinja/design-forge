@@ -1,10 +1,17 @@
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
+import { sep } from 'node:path';
 import test from 'node:test';
 import { createServer } from 'vite';
-import { textStyle } from '../examples/web.js';
+import storybook from '../.storybook/main.js';
+import { textStyle } from '../example/storybook/web.js';
 
-const files = readdirSync('examples');
+const files = readdirSync('example/storybook');
+const preview = new URL('https://example.org/pr/1/');
+
+function dataLinks(html) {
+  return [...html.matchAll(/href="(\.[^"]+\.(?:json|md))"/g)].map(([, href]) => new URL(href, preview).pathname);
+}
 
 function checkSystemName(text, source) {
   // Технические имена вроде strict-color-match сохраняем.
@@ -13,17 +20,22 @@ function checkSystemName(text, source) {
 }
 
 test('В пользовательской документации нет названия дизайн-системы', () => {
-  for (const file of readdirSync('docs', { recursive: true })) {
-    if (file === 'product-requirements.md' || !/\.(md|json)$/.test(file)) continue;
-    checkSystemName(readFileSync('docs/' + file, 'utf8'), 'docs/' + file);
+  for (const dir of ['docs', 'core', 'example/design']) {
+    for (const file of readdirSync(dir, { recursive: true })) {
+      const path = dir + '/' + file;
+      if (path === 'docs/product-requirements.md' || !/\.(md|json)$/.test(file)) continue;
+      checkSystemName(readFileSync(path, 'utf8'), path);
+    }
   }
 });
 
-test('В примерах нет копий цветов и встроенных при сборке правил', () => {
-  for (const file of files) {
-    const source = readFileSync('examples/' + file, 'utf8');
+test('Код ядра и Storybook не содержит копий цветов и встроенных при сборке данных', () => {
+  const modules = readdirSync('core', { recursive: true }).filter(file => file.endsWith('.js'));
+  for (const file of [...modules.map(f => 'core/' + f), ...files.map(f => 'example/storybook/' + f)]) {
+    const source = readFileSync(file, 'utf8');
     assert.doesNotMatch(source, /#(?:[\da-f]{3,4}|[\da-f]{6}|[\da-f]{8})\b/i, file);
-    assert.doesNotMatch(source, /['"]\.\.\/docs\//, file);
+    assert.doesNotMatch(source, /['"]\.{1,2}\/[^'"]+\.(?:md|json)/, file);
+    if (file.startsWith('core/')) assert.doesNotMatch(source, /['"](?:\.\.\/)+example\//, file);
   }
 });
 
@@ -31,10 +43,13 @@ test('Каждая страница читает опубликованные д
   const vite = await createServer({ server: { middlewareMode: true, hmr: false, watch: null } });
   t.after(() => vite.close());
 
+  const published = new Set(storybook.staticDirs.flatMap(({ from, to }) =>
+    readdirSync('.storybook/' + from, { recursive: true }).map(file => `/pr/1${to}/${file.replaceAll(sep, '/')}`)));
   const changes = new Map();
   t.mock.method(globalThis, 'fetch', async (path, options) => {
-    assert.match(path, /^\.\/docs\/(?:[\w-]+\/)*[\w-]+(?:\.rules)?\.(md|json)$/);
+    assert.match(path, /^\.\/(?:docs|core|example\/design)\/(?:[\w-]+\/)*[\w-]+(?:\.rules)?\.(md|json)$/);
     assert.equal(options.cache, 'no-store');
+    assert.ok(published.has(new URL(path, preview).pathname), path);
     return new Response(changes.get(path) ?? readFileSync(path));
   });
 
@@ -45,11 +60,12 @@ test('Каждая страница читает опубликованные д
 
   const stories = {};
   for (const file of files.filter(name => name.endsWith('.stories.js'))) {
-    const module = await vite.ssrLoadModule('/examples/' + file);
+    const module = await vite.ssrLoadModule('/example/storybook/' + file);
     for (const [name, story] of Object.entries(module)) {
       if (name === 'default') continue;
       stories[name] = story;
       const result = await render(story);
+      for (const link of dataLinks(result)) assert.ok(published.has(link), link);
       checkSystemName(`${module.default.title} ${story.name} ${result}`, `${file} (${name})`);
       assert.equal(await render(story), result, file);
       assert.doesNotMatch(result, /<!--\s*(?:demo|rule):|undefined|NaN|(?<![\w-])(?:roleNames|contrast|type)\.[\w-]+\b/, file);
@@ -63,31 +79,30 @@ test('Каждая страница читает опубликованные д
 
   // Меняем ответы сервера, сохраняя загруженные модули Storybook.
   function change(file, update) {
-    const path = './docs/' + file;
+    const path = './' + file;
     const value = JSON.parse(readFileSync(path));
     update(value);
     changes.set(path, JSON.stringify(value));
   }
 
   // Оба варианта шкалы и пример зависят от опубликованных документов.
-  const typePath = './docs/typography/typography.md';
+  const typePath = './core/typography/typography.md';
   const source = readFileSync(typePath, 'utf8');
   changes.set(typePath, [
     '\n<!-- Комментарий редактора -->\n\n# Виды текста\n\nТестовая вводная.\n\n',
     '## Перенос\n\n[К шкале](#размеры-текста)\n\n<!-- demo:screen -->\n\n',
-    '## Размеры текста\n\n[Все значения](typography.json) и [шрифт](../web.json)\n\n<!-- demo:scale -->\n',
+    '## Размеры текста\n\n[Все значения](../../example/design/typography.json) и [шрифт](../../docs/web.json)\n\n<!-- demo:scale -->\n',
   ].join(''));
   const reordered = await render(stories.Screen);
   assert.match(reordered, /<h1>Виды текста<\/h1>[\s\S]*<h2>Перенос<\/h2>[\s\S]*type-screen"[\s\S]*<h2 id="размеры-текста">Размеры текста<\/h2>/);
   assert.ok(reordered.includes(`<a href="${encodeURI('#размеры-текста')}" target="_self">К шкале</a>`));
-  assert.ok(reordered.includes('href="./docs/typography/typography.json"'));
-  assert.ok(reordered.includes('href="./docs/typography/../web.json"'));
+  assert.deepEqual(dataLinks(reordered), ['/pr/1/example/design/typography.json', '/pr/1/docs/web.json']);
   assert.match(await render(stories.Overview), /<h2>Виды текста<\/h2>\s*<p>Тестовая вводная\.<\/p>/);
   changes.set(typePath, source.replace('<!-- demo:screen -->', ''));
   assert.doesNotMatch(await render(stories.Screen), /<div class="type-screen"/);
   changes.clear();
 
-  const tokens = JSON.parse(readFileSync('docs/typography/typography.json'));
+  const tokens = JSON.parse(readFileSync('example/design/typography.json'));
   for (const [, id] of source.matchAll(/`(ds\.[^`]+)`/g)) assert.ok(tokens[id], id);
   const screen = await render(stories.Screen);
   for (const [, target] of screen.matchAll(/href="#([^"]+)"/g)) {
@@ -101,16 +116,16 @@ test('Каждая страница читает опубликованные д
   for (const [, id] of screen.matchAll(/ data-type="([^"]+)"/g)) assert.ok(tokens[id], id);
   const id = 'ds.sys.typescale.body-medium';
   const updated = { ...tokens[id], tracking: 0.1255 };
-  change('typography/typography.json', values => { values[id] = updated; });
-  change('typography/typography-roles.json', roles => { roles.body.medium = 'Запись в журнале'; });
-  change('typography/typography.rules.json', rules => { rules.variants.base.label = 'Обычный'; });
+  change('example/design/typography.json', values => { values[id] = updated; });
+  change('core/typography/typography-roles.json', roles => { roles.body.medium = 'Запись в журнале'; });
+  change('core/typography/typography.rules.json', rules => { rules.variants.base.label = 'Обычный'; });
   const changed = await render(stories.Screen);
   assert.ok(changed.includes(`[data-type="${id}"] { ${textStyle(updated)} }`));
   assert.ok(changed.includes(`<span data-type="${id}">Запись в журнале</span>`));
   assert.match(changed, /Запись в журнале[\s\S]*?<td>0,1255<\/td>/);
   assert.match(changed, /Обычный<\/label>/);
   assert.ok((await render(stories.Elevation)).includes(textStyle(updated)));
-  change('typography/typography.rules.json', rules => {
+  change('core/typography/typography.rules.json', rules => {
     rules.minLineHeightRatio = updated['line-height'] / updated.size + 1;
   });
   await assert.rejects(render(stories.Screen), /typography.rules.json/);
@@ -119,9 +134,9 @@ test('Каждая страница читает опубликованные д
   const baseline = await render(stories.Baseline);
   assert.match(baseline, /Все проверенные пары соответствуют/);
   assert.match(baseline, /<details>\s*<summary>[^<]+<\/summary>\s*<div class="scheme-values">/);
-  const groups = JSON.parse(readFileSync('docs/colors/color-roles.json'));
+  const groups = JSON.parse(readFileSync('core/colors/color-roles.json'));
   const names = Object.assign({}, ...Object.values(groups));
-  const { themes } = JSON.parse(readFileSync('docs/colors/colors.json')).palette;
+  const { themes } = JSON.parse(readFileSync('example/design/colors.json')).palette;
   for (const [name, values] of Object.entries(themes)) {
     const rows = [...baseline.matchAll(/<ul class="palette-row pair-(\w+)">([\s\S]*?)<\/ul>/g)]
       .filter(([, theme]) => theme === name).map(([,, row]) => row).join('');
@@ -132,7 +147,7 @@ test('Каждая страница читает опубликованные д
       assert.equal(hex, values[role]);
     }
   }
-  change('colors/colors.json', scheme => {
+  change('example/design/colors.json', scheme => {
     scheme.palette.description = 'Палитра расписания';
     const [theme] = Object.values(scheme.palette.themes);
     scheme.palette.themes = {
@@ -140,7 +155,7 @@ test('Каждая страница читает опубликованные д
       dark: { ...theme, primary: '#FFCCBB', focus: '#BBDDCC', 'inverse-primary': '#335577', shadow: '#123456', scrim: '#234567' },
     };
   });
-  change('colors/color-roles.json', roles => {
+  change('core/colors/color-roles.json', roles => {
     roles.primary.primary = 'Тестовое действие';
     roles.inverse['inverse-on-surface'] = 'Тестовый текст';
     roles.inverse['inverse-primary'] = 'Тестовый акцент';
@@ -159,7 +174,7 @@ test('Каждая страница читает опубликованные д
   assert.ok(color.includes('Тень <code>shadow</code></span> <code>#123456</code>'));
   assert.ok(color.includes('Затемнение <code>scrim</code></span> <code>#234567</code>'));
   assert.ok((await render(stories.Elevation)).includes('--shadow: #123456;'));
-  change('web.json', web => { web.scrimOpacity = 47; });
+  change('docs/web.json', web => { web.scrimOpacity = 47; });
   const effects = await render(stories.Color);
   assert.ok(effects.includes('--scrim-opacity: 47%'));
   assert.ok(effects.includes('Затемнение 47 %'));
@@ -174,10 +189,10 @@ test('Каждая страница читает опубликованные д
   assert.match(await render(stories.Overview), /--primary: #AABBCC;/);
 
   // Поля и порог подбора меняются вместе с документами, без повторной сборки.
-  change('colors/colors.json', ({ palette }) => {
+  change('example/design/colors.json', ({ palette }) => {
     palette.themes = { dark: { ...palette.themes.dark, primary: '#123456', 'on-primary': '#FEDCBA' } };
   });
-  change('colors/colors.rules.json', rules => { rules.contrast.text = 5; });
+  change('core/colors/colors.rules.json', rules => { rules.contrast.text = 5; });
   const custom = await render(stories.CustomBrand);
   assert.match(custom, /class="match-sample"[^>]+>Тестовое действие<\/span>/);
   assert.doesNotMatch(color + schemes + custom, /Записаться|Все даты|Новинка|Запись удалена|Открытый урок|Основы рисунка/);
@@ -194,12 +209,12 @@ test('Каждая страница читает опубликованные д
   assert.match(singleTheme, /<input type="color" name="primary" value="#123456" aria-label="Фон primary">/);
   assert.doesNotMatch(singleTheme, /<color-pair class="pair-light"/);
   assert.doesNotMatch(custom, /data-scheme="light"/);
-  const customPath = './docs/colors/custom-brand.md';
+  const customPath = './core/colors/custom-brand.md';
   changes.set(customPath, readFileSync(customPath, 'utf8').replace('<!-- demo:match -->', ''));
   assert.doesNotMatch(await render(stories.CustomBrand), /<strict-color-match/);
 
   // Каждая роль видна в справочнике. В таблицу схемы входят только роли со значениями.
-  const { pairs } = JSON.parse(readFileSync('docs/colors/colors.rules.json'));
+  const { pairs } = JSON.parse(readFileSync('core/colors/colors.rules.json'));
   const active = Object.values(themes)[0];
   const disclosure = color.match(/<details>[\s\S]*?<\/details>/)?.[0] ?? '';
   const visible = color.replace(disclosure, '');
@@ -229,13 +244,13 @@ test('Каждая страница читает опубликованные д
       assert.ok(color.includes(`data-background="${background}" data-foreground="${role}"`));
     }
   }
-  change('colors/colors.json', ({ palette }) => {
+  change('example/design/colors.json', ({ palette }) => {
     for (const theme of Object.values(palette.themes)) theme['on-primary-fixed-variant'] = '#143014';
   });
   const fixed = await render(stories.Color);
   assert.equal(fixed.match(/name="on-primary-fixed-variant" value="#143014"/g).length, 1);
   assert.ok(fixed.includes('Пояснение <code>on-primary-fixed-variant</code></span> <code>#143014</code>'));
-  change('colors/colors.json', ({ palette }) => {
+  change('example/design/colors.json', ({ palette }) => {
     const [theme] = Object.values(palette.themes);
     palette.themes = { light: { ...theme, 'primary-fixed': '#ABCDEF' }, dark: { ...theme, 'primary-fixed': '#ACDEFF' } };
   });
@@ -248,22 +263,22 @@ test('Каждая страница читает опубликованные д
   changes.clear();
 
   // Для новой текстовой пары достаточно добавить значения и правило в опубликованные JSON.
-  change('colors/color-roles.json', ({ surface }) => {
+  change('core/colors/color-roles.json', ({ surface }) => {
     surface['example-container'] = 'Фон примера';
     surface['on-example-container'] = 'Текст примера';
   });
-  const rolesPath = './docs/colors/color-roles.md';
+  const rolesPath = './core/colors/color-roles.md';
   changes.set(rolesPath, readFileSync(rolesPath, 'utf8').replace('Дополнительные роли', 'Роли для согласования'));
   const pendingPage = await render(stories.Color);
   assert.match(pendingPage, /<details><summary>Роли для согласования<\/summary>[\s\S]*?<dt><code>example-container<\/code><\/dt>/);
   assert.doesNotMatch(pendingPage, /<dt><code>primary-fixed<\/code>/);
-  change('colors/colors.json', ({ palette }) => {
+  change('example/design/colors.json', ({ palette }) => {
     for (const theme of Object.values(palette.themes)) {
       theme['example-container'] = theme['surface-container'];
       theme['on-example-container'] = theme['on-surface'];
     }
   });
-  change('colors/colors.rules.json', ({ pairs }) => {
+  change('core/colors/colors.rules.json', ({ pairs }) => {
     pairs['example-container'] = {
       foreground: 'on-example-container', backgrounds: ['example-container'], contrast: 'text',
     };
@@ -280,13 +295,13 @@ test('Каждая страница читает опубликованные д
   changes.clear();
 
   // Заголовки, текст, ссылки и порядок разделов задаёт Markdown.
-  const index = './docs/colors/color.md';
+  const index = './core/colors/color.md';
   changes.set(index, readFileSync(index, 'utf8')
     .replace('# Цвет', '# Палитра')
     .replace('[Основа]', '[Готовая схема]'));
   assert.match(await render(stories.Overview), /<h2>Палитра<\/h2>/);
   for (const [file, story] of [['color-roles', stories.Color], ['baseline', stories.Baseline], ['custom-brand', stories.CustomBrand]]) {
-    const path = `./docs/colors/${file}.md`;
+    const path = `./core/colors/${file}.md`;
     const source = readFileSync(path, 'utf8');
     changes.set(path, source.replace(/^# .+/m, '# Другая страница') + '\n## Новый раздел\n\nИспользуйте **пару**.\n');
     const page = await render(story);
@@ -299,8 +314,8 @@ test('Каждая страница читает опубликованные д
   changes.clear();
 
   // Размеры иконок и радиусов независимы от шкалы отступов.
-  change('geometry-scale.json', data => { data.find(item => item.id === 'medium').size = 10; });
-  change('icon-scale.json', data => { data.standalone.size = 28; });
+  change('docs/geometry-scale.json', data => { data.find(item => item.id === 'medium').size = 10; });
+  change('docs/icon-scale.json', data => { data.standalone.size = 28; });
   const geometry = await render(stories.Geometry);
   const icons = await render(stories.Icons);
   assert.ok(geometry.includes('--radius-medium: calc(0.625rem * var(--scale, 1) * var(--radius-scale, 1))'));
@@ -310,11 +325,11 @@ test('Каждая страница читает опубликованные д
   changes.clear();
 
   // Схема, таблица и CSS используют одну вычисленную шкалу.
-  const baseFile = 'spacing/spacing.json';
-  const rulesFile = 'spacing/spacing.rules.json';
-  const { percentages, prefix } = JSON.parse(readFileSync('docs/' + rulesFile));
-  const base = JSON.parse(readFileSync('docs/' + baseFile))[prefix + 100];
-  const spacingPath = './docs/spacing/spacing.md';
+  const baseFile = 'example/design/spacing.json';
+  const rulesFile = 'core/spacing/spacing.rules.json';
+  const { percentages, prefix } = JSON.parse(readFileSync(rulesFile));
+  const base = JSON.parse(readFileSync(baseFile))[prefix + 100];
+  const spacingPath = './core/spacing/spacing.md';
   const originalSpacing = await render(stories.Spacing);
   assert.ok(originalSpacing.includes(`href="${encodeURI('#токены')}" target="_self"`));
   assert.ok(originalSpacing.includes('<h2 id="токены">Токены</h2>'));
@@ -339,7 +354,7 @@ test('Каждая страница читает опубликованные д
 
   change(rulesFile, data => { data.percentages.reverse(); });
   assert.equal(await render(stories.Spacing), originalSpacing);
-  changes.set('./docs/' + baseFile, '{"ds.sys.measurement.space100": 6, "ds.sys.measurement.space100": 8}');
+  changes.set('./' + baseFile, '{"ds.sys.measurement.space100": 6, "ds.sys.measurement.space100": 8}');
   await assert.rejects(render(stories.Spacing), /space100 повторяется/);
   changes.clear();
 
@@ -372,12 +387,12 @@ test('Каждая страница читает опубликованные д
 
   changes.set(spacingPath, [
     '# Расстояния', 'Описание **шкалы**.', '## Размеры', '<!-- demo:scale -->',
-    '## Пример', '[Базовый шаг](spacing.json)', '<!-- demo:measure -->',
+    '## Пример', '[Базовый шаг](../../example/design/spacing.json)', '<!-- demo:measure -->',
   ].join('\n\n'));
   const reorderedSpacing = await render(stories.Spacing);
   assert.match(reorderedSpacing, /<h1>Расстояния<\/h1>\s*<p>Описание <strong>шкалы<\/strong>\.<\/p>/);
   assert.match(reorderedSpacing, /<h2>Размеры<\/h2>[\s\S]*spacing-table[\s\S]*<h2>Пример<\/h2>[\s\S]*spacing-inspector/);
-  assert.ok(reorderedSpacing.includes('href="./docs/spacing/spacing.json"'));
+  assert.deepEqual(dataLinks(reorderedSpacing), ['/pr/1/example/design/spacing.json']);
   assert.match(await render(stories.Overview), /<h2>Расстояния<\/h2>\s*<p>Описание <strong>шкалы<\/strong>\.<\/p>/);
   changes.set(spacingPath, '# Отступы\n\nТолько текст.');
   assert.doesNotMatch(await render(stories.Spacing), /<fieldset|<table/);

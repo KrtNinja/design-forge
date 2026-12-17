@@ -55,7 +55,7 @@ jobs:
           ref: ${{ matrix.sha }}
           persist-credentials: false
       - id: code
-        run: echo "key=storybook-${{ matrix.name }}-${{ hashFiles('.storybook/**', 'examples/**', 'package.json', 'package-lock.json') }}" >> "$GITHUB_OUTPUT"
+        run: echo "key=storybook-${{ matrix.name }}-${{ hashFiles('.storybook/**', 'example/storybook/**', 'core/**/*.js', 'package.json', 'package-lock.json') }}" >> "$GITHUB_OUTPUT"
       - uses: actions/cache@v6
         id: storybook
         with:
@@ -72,8 +72,13 @@ jobs:
           npm ci
           if test -f storybook-static/index.html; then
             node --test
-            rm -rf storybook-static/docs
-            cp -R docs storybook-static/docs
+            for dir in docs core example/design; do
+              rm -rf "storybook-static/$dir"
+              if test -d "$dir"; then
+                mkdir -p "storybook-static/$dir"
+                cp -R "$dir/." "storybook-static/$dir/"
+              fi
+            done
           else
             npm run build-storybook
           fi

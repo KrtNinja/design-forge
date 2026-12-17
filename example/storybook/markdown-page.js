@@ -20,7 +20,7 @@ export function markdownPage(docs, { topic, className, demos, stories = {}, navi
           const selected = folder + href === pagePath ? ' aria-current="page"' : '';
           return `<a target="_top" href="./?path=/story/${stories[href]}"${selected}>${label}</a>`;
         }
-        const url = href.startsWith('https://') ? href : `./docs/${folder}${href}`;
+        const url = href.startsWith('https://') ? href : `./${folder}${href}`;
         return `<a href="${url}" target="_blank" rel="noopener">${label}</a>`;
       },
     },

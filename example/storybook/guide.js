@@ -40,7 +40,7 @@ export function documented(createPage, options) {
     render: (_, { loaded: { docs } }) => {
       const { html, css } = createPage(docs);
       const content = html.replace(/<!-- rule:([\w-]+) -->/g, (_, key) => {
-        if (!docs.rules[key]) throw new Error(`В docs отсутствует правило «${key}»`);
+        if (!docs.rules[key]) throw new Error(`В design-system-foundations.md отсутствует правило «${key}»`);
         return docs.rules[key];
       });
       return `<style>\n${common}\n${baseStyles(docs)}\n${css}</style>\n${content}`;

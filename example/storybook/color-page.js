@@ -2,8 +2,9 @@ import { markdownPage } from './markdown-page.js';
 import { shadowCSS, textStyle } from './web.js';
 import { documented } from './guide.js';
 import { topics } from './styles.js';
-import { contrast, contrastingLabel, contrastIssues, formatContrast } from './color-contrast.js';
-import { primaryTextRoles, themeDifferences, themePicker, themeStyles } from './color-palette.js';
+import { contrast, contrastingLabel, contrastIssues, formatContrast } from '../../core/colors/color-contrast.js';
+import { themeDifferences } from '../../core/colors/color-palette.js';
+import { primaryTextRoles, themePicker, themeStyles } from './color-palette.js';
 import { colorPicker } from './color-picker.js';
 import css from './colors.css?raw';
 
@@ -327,5 +328,5 @@ function renderPage(docs) {
 }
 
 export function colorPage(file) {
-  return documented(renderPage, { pagePath: 'colors/' + file });
+  return documented(renderPage, { pagePath: 'core/colors/' + file });
 }

@@ -1,19 +1,18 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync, readdirSync } from 'node:fs';
-import type from '../docs/typography/typography.json' with { type: 'json' };
-import typeRoles from '../docs/typography/typography-roles.json' with { type: 'json' };
-import typeRules from '../docs/typography/typography.rules.json' with { type: 'json' };
-import { typeScale } from '../examples/typography.js';
+import type from '../example/design/typography.json' with { type: 'json' };
+import typeRoles from '../core/typography/typography-roles.json' with { type: 'json' };
+import typeRules from '../core/typography/typography.rules.json' with { type: 'json' };
+import { typeScale } from '../core/typography/typography.js';
 import icons from '../docs/icon-scale.json' with { type: 'json' };
 import levels from '../docs/elevation-scale.json' with { type: 'json' };
 import web from '../docs/web.json' with { type: 'json' };
-import { iconSize, textStyle } from '../examples/web.js';
+import { iconSize, textStyle } from '../example/storybook/web.js';
 
 test('Правила и подписи к примерам не привязаны к единицам CSS', () => {
-  const pages = readdirSync('examples').filter(name => name.endsWith('.html'));
-  const docs = readdirSync('docs', { recursive: true }).filter(name => name.endsWith('.md'));
-  const files = [...docs.map(name => 'docs/' + name), ...pages.map(name => 'examples/' + name)];
+  const files = ['docs', 'core', 'example/storybook'].flatMap(dir =>
+    readdirSync(dir, { recursive: true }).filter(file => /\.(md|html)$/.test(file)).map(file => dir + '/' + file));
   for (const file of files) {
     const text = readFileSync(file, 'utf8').replace(/<[^>]*>/g, '');
     assert.doesNotMatch(text, /\b(?:px|rem)\b|\d(?:px|rem)\b|корнев\S* кегл/iu, file);
