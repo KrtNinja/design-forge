@@ -7,14 +7,14 @@ import test from 'node:test';
 import spacing from '../core/spacing/spacing.rules.json' with { type: 'json' };
 import { customPalette, customScale } from './values.js';
 
-test('Код, данные и документация ядра не ссылаются на REQUIREMENTS.md, example-design/ и Storybook', () => {
+test('Код, данные и документация ядра не ссылаются на REQUIREMENTS.md, example-design/, web/ и Storybook', () => {
   const violations = [];
   for (const entry of readdirSync('core', { recursive: true, withFileTypes: true })) {
     if (entry.isDirectory()) continue;
     const file = join(entry.parentPath, entry.name);
     const source = entry.isSymbolicLink() ? readlinkSync(file) : readFileSync(file, 'utf8');
     for (const [index, line] of source.split(/\r?\n/).entries()) {
-      if (/\b(?:example(?:-design)?|docs)(?=[/\\"'`)>?#]|$)|\b(?:storybook|REQUIREMENTS\.md)\b|<!--\s*demo:/i.test(line)) {
+      if (/\b(?:example(?:-design)?|docs)(?=[/\\"'`)>?#]|$)|\bweb[/\\]|\b(?:storybook|REQUIREMENTS\.md)\b|<!--\s*demo:/i.test(line)) {
         violations.push(`${file}:${index + 1} — ${line.trim()}`);
       }
     }
@@ -32,7 +32,11 @@ test('Токены из руководств по типографике и от
   for (const [, id] of distances.matchAll(/`(ds\.[^`]+|space\d+)`/g)) assert.ok(spaces.has(id), id);
 });
 
-const projectDocs = ['README.md', 'REQUIREMENTS.md', 'AGENTS.md', 'storybook/README.md'];
+const projectDocs = [
+  'README.md', 'REQUIREMENTS.md', 'AGENTS.md',
+  'web/README.md', 'web/AGENTS.md',
+  'storybook/README.md', 'storybook/AGENTS.md',
+];
 
 test('Документация соблюдает правила названий и единиц измерения', () => {
   const files = readdirSync('core', { recursive: true }).map(file => join('core', file));
@@ -69,7 +73,7 @@ test('Все локальные ссылки в документации ядр�
   checkLinks(root, readdirSync(root, { recursive: true }).filter(path => path.endsWith('.md')));
 });
 
-test('Ссылки из корневых документов и руководства по Storybook ведут к существующим файлам, папкам и разделам', () => {
+test('Ссылки в документах проекта, web/ и storybook/ ведут к существующим файлам, папкам и разделам', () => {
   checkLinks(resolve('.'), projectDocs);
 });
 
