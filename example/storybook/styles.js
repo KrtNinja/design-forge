@@ -30,8 +30,8 @@ export const topics = {
     </g>`,
   },
   geometry: {
-    title: 'Скругления', id: 'стили-скругления--geometry',
-    rule: 'geometry',
+    id: 'стили-скругления--geometry',
+    rule: 'shape',
     background: 'color-mix(in srgb, var(--primary) 28%, var(--guide-background))',
     drawing: `<rect x="46" y="50" width="112" height="112" fill="var(--art-foreground)"/>
       <rect x="184" y="50" width="112" height="112" rx="28" fill="var(--primary)"/>

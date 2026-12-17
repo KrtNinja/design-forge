@@ -10,7 +10,7 @@ import web from '../../docs/web.json' with { type: 'json' };
 import { iconSize, textStyle } from '../storybook/web.js';
 import { primaryTextRoles } from '../storybook/color-palette.js';
 
-for (const topic of ['colors', 'typography', 'spacing']) {
+for (const topic of ['colors', 'typography', 'spacing', 'shape']) {
   test(`Ядро проверяет файл оформления ${topic}.json`, () => {
     const files = [`example/design/${topic}.json`];
     if (topic === 'typography') files.push('docs/icon-scale.json');
