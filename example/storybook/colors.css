@@ -129,37 +129,6 @@
     gap: var(--ds-sys-measurement-space100);
     padding-inline: var(--ds-sys-measurement-space200);
   }
-  & .effect-editor {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
-  }
-  & .effect-editor .pair-caption { padding: var(--ds-sys-measurement-space200); border: 0; }
-  & .effect-editor fieldset { margin: 0; }
-  & .effect-editor button { justify-self: end; }
-  & .effect-preview {
-    display: grid;
-    isolation: isolate;
-    background: var(--surface);
-    color: var(--on-surface);
-  }
-  & .effect-preview > div, & .effect-preview::after { grid-area: 1 / 1; }
-  & .effect-window {
-    place-self: center;
-    z-index: 1;
-    background: var(--surface-container);
-    margin: var(--ds-sys-measurement-space300);
-    padding: var(--ds-sys-measurement-space300);
-    border-radius: var(--radius-large);
-  }
-  & .effect-editor:has([name="show-shadow"]:checked) .effect-window { box-shadow: var(--dialog-shadow); }
-  & .effect-editor:has([name="show-scrim"]:checked) .effect-preview::after {
-    content: "";
-    background: var(--scrim);
-    opacity: var(--scrim-opacity);
-  }
-  @media (forced-colors: active) {
-    & .effect-window { outline: var(--edge) solid CanvasText; }
-  }
   & :is(.sample-link, .sample-inverse-primary) { text-decoration: underline; }
   & :is(.sample-outline, .sample-focus) { inline-size: 3rem; block-size: 1.25rem; border: var(--edge) solid currentColor; border-radius: .25rem; }
   & .sample-focus { outline: 2px solid currentColor; outline-offset: 2px; }

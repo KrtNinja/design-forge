@@ -57,14 +57,22 @@ export const designFiles = {
   elevation: 'example/design/elevation.json',
 };
 
+async function readElevation() {
+  const [elevation, rules] = await Promise.all([
+    read(designFiles.elevation, parseElevation), read('core/elevation/elevation.rules.json'),
+  ]);
+  return { elevation, levels: rules.levels, depth: elevationScale(elevation, rules) };
+}
+
 export async function loadDocuments({ pagePath, overview } = {}) {
   const withScale = pagePath === typographyPage;
+  const withElevation = pagePath === elevationPage || pagePath === 'core/colors/color-roles.md';
   const [source, index, roles, { palette }, colorRules, type, icons, spacingBase, spacingRules,
-    geometry, elevation, elevationRules, web, page, typeRoles, typeRules, typeIntro, spacingIntro, elevationIntro] = await Promise.all([
+    geometry, shadows, web, page, typeRoles, typeRules, typeIntro, spacingIntro, elevationIntro] = await Promise.all([
     read('docs/design-system-foundations.md'), read('core/colors/color.md'), read('core/colors/color-roles.json'),
     read(designFiles.color), read('core/colors/colors.rules.json'), read(designFiles.typography),
     read('docs/icon-scale.json'), read(designFiles.spacing, parseSpacing), read('core/spacing/spacing.rules.json'),
-    read('docs/geometry-scale.json'), read(designFiles.elevation, parseElevation), read('core/elevation/elevation.rules.json'),
+    read('docs/geometry-scale.json'), withElevation && readElevation(),
     read('docs/web.json'), pagePath && read(pagePath),
     withScale && read('core/typography/typography-roles.json'), withScale && read('core/typography/typography.rules.json'),
     overview && read(typographyPage), overview && read(spacingPage), overview && read(elevationPage),
@@ -89,7 +97,6 @@ export async function loadDocuments({ pagePath, overview } = {}) {
   const themes = colorThemes(scheme);
   const spacing = spacingScale(spacingBase, spacingRules);
   const radii = Object.fromEntries(geometry.map(({ id, size }) => [id, size]));
-  const depth = elevationScale(elevation, elevationRules);
   return { rules, scheme, themes, colorTitle, navigation, pagePath, content, type, titles, scale,
-    icons, spacing, geometry, radii, levels: elevationRules.levels, depth, elevation, web };
+    icons, spacing, geometry, radii, ...shadows, web };
 }

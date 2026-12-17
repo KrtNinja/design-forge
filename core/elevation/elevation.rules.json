@@ -12,7 +12,7 @@
       ]
     },
     {
-      "height": 3, "use": "Меню над данными",
+      "height": 3, "use": "Меню или всплывающая панель над данными",
       "layers": [
         {"offsetY": 1, "blur": 2, "spread": 0},
         {"offsetY": 2, "blur": 6, "spread": 2}

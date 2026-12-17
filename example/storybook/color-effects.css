@@ -1,0 +1,43 @@
+.color-guide {
+  & .effect-editor {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  }
+  & .effect-editor .pair-caption { padding: var(--ds-sys-measurement-space200); border: 0; }
+  & .effect-editor fieldset { margin: 0; }
+  & .effect-editor button { justify-self: end; }
+  & .effect-preview {
+    display: grid;
+    isolation: isolate;
+    background: var(--surface);
+    color: var(--on-surface);
+  }
+  & .effect-preview > *, & .effect-preview::after { grid-area: 1 / 1; }
+  & .effect-summary {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    row-gap: var(--ds-sys-measurement-space200);
+    margin: 0;
+    padding: var(--ds-sys-measurement-space200);
+    font-variant-numeric: tabular-nums;
+  }
+  & .effect-summary dd { margin: 0; text-align: end; }
+  & .effect-window {
+    place-self: center;
+    z-index: 1;
+    background: var(--surface-container);
+    margin: var(--ds-sys-measurement-space300);
+    padding: var(--ds-sys-measurement-space300);
+    border-radius: var(--radius-large);
+  }
+  & .effect-editor:has([name="show-shadow"]:checked) .effect-window { box-shadow: var(--dialog-shadow); }
+  & .effect-editor:has([name="show-scrim"]:checked) .effect-preview::after {
+    content: "";
+    background: var(--scrim);
+    opacity: var(--scrim-opacity);
+  }
+  @media (forced-colors: active) {
+    & .effect-window { outline: var(--edge) solid CanvasText; }
+  }
+}

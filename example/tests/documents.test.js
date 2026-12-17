@@ -46,7 +46,9 @@ test('Каждая страница читает опубликованные д
   const published = new Set(storybook.staticDirs.flatMap(({ from, to }) =>
     readdirSync('.storybook/' + from, { recursive: true }).map(file => `/pr/1${to}/${file.replaceAll(sep, '/')}`)));
   const changes = new Map();
+  const requests = new Set();
   t.mock.method(globalThis, 'fetch', async (path, options) => {
+    requests.add(path);
     assert.match(path, /^\.\/(?:docs|core|example\/design)\/(?:[\w-]+\/)*[\w-]+(?:\.rules)?\.(md|json)$/);
     assert.equal(options.cache, 'no-store');
     assert.ok(published.has(new URL(path, preview).pathname), path);
@@ -341,6 +343,7 @@ test('Каждая страница читает опубликованные д
   assert.ok(depth.includes('Затемнение — 37,5 %'));
   assert.ok(dataLinks(depth).includes('/pr/1/example/design/elevation.json'));
   const dialog = await render(stories.Color);
+  assert.match(dialog, /<dl class="effect-summary"[^>]*>(\s*<dt>[^<]+<\/dt><dd>\d+<\/dd>){2,}/);
   assert.ok(dialog.includes('--scrim-opacity: 37.5%'));
   assert.ok(dialog.includes('Затемнение 37,5 %'));
   assert.match(dialog, /--dialog-shadow: .*19\.5%.*calc\(5px .*12%/);
@@ -351,6 +354,19 @@ test('Каждая страница читает опубликованные д
   assert.match(await render(stories.Overview), /<h2>Глубина<\/h2>\s*<p>Выберите уровень\.<\/p>/);
   changes.set('./' + shadowFile, '{"keyOpacity": 8, "keyOpacity": 9}');
   await assert.rejects(render(stories.Elevation), /keyOpacity повторяется/);
+  changes.clear();
+
+  // Ошибка в настройках теней затрагивает только две страницы с тенями.
+  change(shadowFile, data => { data.scrimOpacity = 100; });
+  for (const story of [stories.Elevation, stories.Color]) {
+    await assert.rejects(render(story), /scrimOpacity/);
+  }
+  requests.clear();
+  for (const story of Object.values(stories)) {
+    if (story !== stories.Elevation && story !== stories.Color) await render(story);
+  }
+  assert.ok(!requests.has('./' + shadowFile));
+  assert.ok(!requests.has('./core/elevation/elevation.rules.json'));
   changes.clear();
 
   // Размеры иконок и радиусов независимы от шкалы отступов.
