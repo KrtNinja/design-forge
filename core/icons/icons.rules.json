@@ -1,5 +1,4 @@
 {
-  "prefix": "ds.sys.icon",
   "svg": {
     "shapes": ["path", "circle", "ellipse", "rect", "line", "polyline", "polygon"],
     "attributes": [

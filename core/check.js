@@ -1,6 +1,5 @@
 import { readFileSync } from 'node:fs';
 import { colorScheme, colorThemes, paletteIssues } from './colors/color-palette.js';
-import { iconScale, parseIcons } from './icons/icons.js';
 import { parseSpacing, spacingScale } from './spacing/spacing.js';
 import { typeScale } from './typography/typography.js';
 
@@ -26,10 +25,6 @@ function checkColors(data) {
   if (issues.length) throw new Error(issues.join('\n'));
 }
 
-function checkIcons(file) {
-  return iconScale(parseIcons(readFileSync(file, 'utf8')), rules('icons/icon-roles.json'), rules('icons/icons.rules.json'));
-}
-
 async function checkDrawings(files) {
   const { checkSvg } = await import('./icons/svg.js').catch(error => {
     if (error.code === 'ERR_MODULE_NOT_FOUND' && error.message.includes('saxes')) {
@@ -48,23 +43,20 @@ async function checkDrawings(files) {
 }
 
 async function check(topic, files) {
-  const [file, icons] = files;
+  const [file] = files;
   if (topic === 'colors' && files.length === 1) {
     checkColors(json(file));
   } else if (topic === 'spacing' && files.length === 1) {
     spacingScale(parseSpacing(readFileSync(file, 'utf8')), rules('spacing/spacing.rules.json'));
-  } else if (topic === 'icons' && files.length === 1) {
-    checkIcons(file);
   } else if (topic === 'svg' && files.length) {
     await checkDrawings(files);
-  } else if (topic === 'typography' && files.length === 2) {
-    typeScale(json(file), rules('typography/typography-roles.json'), rules('typography/typography.rules.json'), checkIcons(icons));
+  } else if (topic === 'typography' && files.length === 1) {
+    typeScale(json(file), rules('typography/typography-roles.json'), rules('typography/typography.rules.json'));
   } else {
     throw new Error('Укажите основу и файлы данных\n' +
       'node core/check.js colors colors.json\n' +
-      'node core/check.js icons icons.json\n' +
       'node core/check.js svg clock.svg mail.svg\n' +
-      'node core/check.js typography typography.json icons.json\n' +
+      'node core/check.js typography typography.json\n' +
       'node core/check.js spacing spacing.json');
   }
 }

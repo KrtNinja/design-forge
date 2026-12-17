@@ -1,5 +1,0 @@
-{
-  "compact": { "name": "У подписи или данных", "scaleWithText": true },
-  "body": { "name": "У основного текста", "scaleWithText": true },
-  "standalone": { "name": "Самостоятельный знак", "scaleWithText": false }
-}

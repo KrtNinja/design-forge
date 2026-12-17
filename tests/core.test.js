@@ -4,7 +4,7 @@ import { cpSync, mkdtempSync, readdirSync, readFileSync, readlinkSync, rmSync, w
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
-import { customPalette, customScale, iconTokens } from './values.js';
+import { customPalette, customScale } from './values.js';
 
 test('Код, данные и документация ядра не ссылаются на example/ и Storybook', () => {
   const violations = [];
@@ -25,12 +25,11 @@ test('Для проверки JSON продукта достаточно одн�
   const cwd = mkdtempSync(join(tmpdir(), 'core-'));
   t.after(() => rmSync(cwd, { recursive: true, force: true }));
   cpSync('core', join(cwd, 'core'), { recursive: true });
-  writeFileSync(join(cwd, 'icons.json'), JSON.stringify(iconTokens));
+  rmSync(join(cwd, 'core/icons'), { recursive: true });
 
   function check(topic, value, error) {
     writeFileSync(join(cwd, 'product.json'), JSON.stringify(value));
     const args = ['core/check.js', topic, 'product.json'];
-    if (topic === 'typography') args.push('icons.json');
     const { status, stderr } = spawnSync(process.execPath, args, { cwd, encoding: 'utf8' });
     assert.equal(status, error ? 1 : 0, stderr);
     if (error) assert.match(stderr, error);
@@ -40,13 +39,8 @@ test('Для проверки JSON продукта достаточно одн�
   check('colors', { palette });
   palette.themes.dark.primary = palette.themes.dark['on-primary'];
   check('colors', { palette }, /dark · on-primary на primary/);
-  check('icons', iconTokens);
-  check('icons', { ...iconTokens, 'ds.sys.icon.standalone': -1 }, /standalone/);
   const scale = customScale();
   check('typography', scale);
-  writeFileSync(join(cwd, 'icons.json'), JSON.stringify({ ...iconTokens, 'ds.sys.icon.compact': 21 }));
-  check('typography', scale, /body-small.*compact.*21/);
-  writeFileSync(join(cwd, 'icons.json'), JSON.stringify(iconTokens));
   delete scale['ds.sys.typescale.emphasized.label-large'];
   check('typography', scale, /emphasized.label-large/);
   check('spacing', { 'ds.sys.measurement.space100': 6.5 });

@@ -1,4 +1,8 @@
-<figure>
+<figure class="icon-comparison">
+  <fieldset>
+    <legend>Размер иконки при масштабе 100 %</legend>
+    <div class="icon-samples"><!-- sizes --></div>
+  </fieldset>
   <fieldset class="icon-alignment">
     <legend>Масштаб текста</legend>
     <label><input type="radio" name="text-size" value="1" checked>100 %</label>
@@ -7,24 +11,17 @@
     <label><input type="radio" name="text-size" value="2">200 %</label>
     <div class="icon-line-stage">
       <div>
-        <code>body</code>
+        <small>Рядом с текстом</small>
         <div class="icon-line">
           <span class="icon-slot"><!-- clock --></span>
           <span>Запись на вечерние мастерские открыта до пятницы</span>
         </div>
       </div>
-      <div>
-        <code>compact</code>
-        <div class="icon-line icon-data">
-          <span class="icon-slot"><!-- clock --></span>
-          <span>18:30</span>
-        </div>
-      </div>
       <div class="icon-alone">
-        <code>standalone</code>
+        <small>Самостоятельный знак</small>
         <!-- clock -->
       </div>
     </div>
   </fieldset>
-  <figcaption>Полоса отмечает первую строку. У пояснения и времени меняется размер знака, промежуток <code>space100</code> остаётся прежним.</figcaption>
+  <figcaption>Полоса отмечает первую строку. Высота строки при 100 % — <!-- line -->. При увеличении текста промежуток <code>space100</code> и самостоятельный знак сохраняют размер.</figcaption>
 </figure>

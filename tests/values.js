@@ -1,12 +1,6 @@
-import { iconScale } from '../core/icons/icons.js';
-import iconRules from '../core/icons/icons.rules.json' with { type: 'json' };
-import iconRoles from '../core/icons/icon-roles.json' with { type: 'json' };
 import colors from '../core/colors/colors.rules.json' with { type: 'json' };
 import typeRoles from '../core/typography/typography-roles.json' with { type: 'json' };
 import typeRules from '../core/typography/typography.rules.json' with { type: 'json' };
-
-export const iconTokens = { 'ds.sys.icon.compact': 18, 'ds.sys.icon.body': 22, 'ds.sys.icon.standalone': 26 };
-export const icons = iconScale(iconTokens, iconRoles, iconRules);
 
 export function customPalette() {
   const light = {};

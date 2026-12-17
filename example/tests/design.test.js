@@ -3,21 +3,14 @@ import test from 'node:test';
 import { execFileSync } from 'node:child_process';
 import { readFileSync, readdirSync } from 'node:fs';
 import type from '../design/typography.json' with { type: 'json' };
-import typeRules from '../../core/typography/typography.rules.json' with { type: 'json' };
-import { iconScale } from '../../core/icons/icons.js';
-import iconRoles from '../../core/icons/icon-roles.json' with { type: 'json' };
-import iconRules from '../../core/icons/icons.rules.json' with { type: 'json' };
-import iconTokens from '../design/icons.json' with { type: 'json' };
 import levels from '../../docs/elevation-scale.json' with { type: 'json' };
 import web from '../../docs/web.json' with { type: 'json' };
-import { iconSize, textStyle } from '../storybook/web.js';
+import { textStyle } from '../storybook/web.js';
 import { primaryTextRoles } from '../storybook/color-palette.js';
 
-for (const topic of ['colors', 'typography', 'spacing', 'icons']) {
+for (const topic of ['colors', 'typography', 'spacing']) {
   test(`Ядро проверяет файл оформления ${topic}.json`, () => {
-    const files = [`example/design/${topic}.json`];
-    if (topic === 'typography') files.push('example/design/icons.json');
-    execFileSync(process.execPath, ['core/check.js', topic, ...files]);
+    execFileSync(process.execPath, ['core/check.js', topic, `example/design/${topic}.json`]);
   });
 }
 
@@ -50,17 +43,6 @@ test('Все параметры текста из шкалы передаютс�
     assert.ok(css.includes(`font-weight: ${weight}`), id);
     assert.ok(css.includes(`letter-spacing: calc(${tracking}em / ${size})`), id);
   }
-});
-
-test('Иконки у текста масштабируются вместе со строкой, самостоятельная сохраняет размер', () => {
-  const icons = iconScale(iconTokens, iconRoles, iconRules);
-  const { standalone } = icons;
-  for (const key of new Set(Object.values(typeRules.icons))) {
-    const icon = icons[key];
-    assert.equal(iconSize(icon), `calc(${icon.size / 16}rem * var(--scale, 1) * var(--text-scale, 1))`);
-  }
-  assert.ok(standalone.size > 0);
-  assert.equal(iconSize(standalone), `calc(${standalone.size / 16}rem * var(--scale, 1))`);
 });
 
 test('В настройках веб-примера храним непрозрачность затемнения, цвета берём из палитры', () => {

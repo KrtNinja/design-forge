@@ -21,17 +21,7 @@ function checkEmphasis(id, style, baseId, original, { sameAsBase, greaterThanBas
   }
 }
 
-function checkIcons(tokens, prefix, pairs, icons) {
-  for (const [key, icon] of Object.entries(pairs)) {
-    const id = `${prefix}.${key}`;
-    const side = icons[icon]?.size;
-    if (!tokens[id]) throw new Error(`Нет стиля ${id} для иконки ${icon}`);
-    if (!Number.isFinite(side) || side <= 0) throw new Error(`${id} — проверьте размер иконки ${icon} в icons.json`);
-    if (tokens[id]['line-height'] < side) throw new Error(`${id} — для иконки ${icon} нужна высота строки от ${side}`);
-  }
-}
-
-export function typeScale(tokens, roles, rules, icons) {
+export function typeScale(tokens, roles, rules) {
   const { base, emphasized } = rules.variants;
   const unused = new Set(Object.keys(tokens));
   const groups = [];
@@ -59,7 +49,6 @@ export function typeScale(tokens, roles, rules, icons) {
         styles.push(previous);
       }
     }
-    checkIcons(tokens, prefix, rules.icons, icons);
     groups.push({ prefix, label, styles });
   }
   if (unused.size) throw new Error(`Нет роли для ${[...unused].join(', ')}`);

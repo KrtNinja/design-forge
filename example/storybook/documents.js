@@ -1,5 +1,4 @@
 import { Marked } from 'marked';
-import { iconScale, parseIcons } from '../../core/icons/icons.js';
 import { typeScale } from '../../core/typography/typography.js';
 import { parseSpacing, spacingScale } from '../../core/spacing/spacing.js';
 import { colorScheme, colorThemes } from '../../core/colors/color-palette.js';
@@ -52,27 +51,24 @@ export const typographyPage = 'core/typography/typography.md';
 export const spacingPage = 'core/spacing/spacing.md';
 export const designFiles = {
   color: 'example/design/colors.json',
-  icons: 'example/design/icons.json',
   typography: 'example/design/typography.json',
   spacing: 'example/design/spacing.json',
 };
 
 export async function loadDocuments({ pagePath, overview } = {}) {
-  const withScale = pagePath === typographyPage || pagePath === iconsPage;
-  const [source, index, roles, { palette }, colorRules, type, iconTokens, iconRoles, iconRules, spacingBase, spacingRules,
+  const withScale = pagePath === typographyPage;
+  const [source, index, roles, { palette }, colorRules, type, spacingBase, spacingRules,
     geometry, levels, web, page, typeRoles, typeRules, typeIntro, spacingIntro, iconsIntro] = await Promise.all([
     read('docs/design-system-foundations.md'), read('core/colors/color.md'), read('core/colors/color-roles.json'),
     read(designFiles.color), read('core/colors/colors.rules.json'), read(designFiles.typography),
-    withScale && read(designFiles.icons, parseIcons), withScale && read('core/icons/icon-roles.json'),
-    withScale && read('core/icons/icons.rules.json'), read(designFiles.spacing, parseSpacing), read('core/spacing/spacing.rules.json'),
+    read(designFiles.spacing, parseSpacing), read('core/spacing/spacing.rules.json'),
     read('docs/geometry-scale.json'), read('docs/elevation-scale.json'), read('docs/web.json'), pagePath && read(pagePath),
     withScale && read('core/typography/typography-roles.json'), withScale && read('core/typography/typography.rules.json'),
     overview && read(typographyPage), overview && read(spacingPage), overview && read(iconsPage),
   ]);
 
   const scheme = colorScheme(palette, roles, colorRules);
-  const icons = withScale && iconScale(iconTokens, iconRoles, iconRules);
-  const scale = withScale && typeScale(type, typeRoles, typeRules, icons);
+  const scale = withScale && typeScale(type, typeRoles, typeRules);
   const rules = rulesFrom(source);
   const indexTokens = markdown.lexer(index);
   const colorTitle = indexTokens[0].text;
@@ -92,5 +88,5 @@ export async function loadDocuments({ pagePath, overview } = {}) {
   const radii = Object.fromEntries(geometry.map(({ id, size }) => [id, size]));
   const depth = Object.fromEntries(levels.map(({ id, level }) => [id, level]));
   return { rules, scheme, themes, colorTitle, navigation, pagePath, content, type, titles, scale,
-    icons, spacing, geometry, radii, levels, depth, web };
+    spacing, geometry, radii, levels, depth, web };
 }

@@ -2,24 +2,26 @@ import { iconsPage } from './documents.js';
 import { documented } from './guide.js';
 import { markdownPage } from './markdown-page.js';
 import { topics } from './styles.js';
-import { iconSize, textStyle } from './web.js';
+import { scaledSize, textStyle } from './web.js';
 import css from './icons.css?raw';
-import alignment from './icons.html?raw';
+import comparison from './icons.html?raw';
 
 export default { title: 'Стили/Иконки' };
 
 const drawings = ['clock', 'add', 'mail', 'document'];
 const sign = name => `<i aria-hidden="true" style="mask-image: url('./example/design/icons/${name}.svg')"></i>`;
+const number = new Intl.NumberFormat('ru-RU', { maximumSignificantDigits: 21 }).format;
 
-function scale({ icons, themes }) {
+function samples({ themes }, sizes, line) {
   const signs = drawings.map(sign).join('');
-  const steps = Object.values(icons).map(step => `<li style="--size: ${iconSize(step)}">
-    <h3>${step.name}</h3>
-    <strong>${step.size.toLocaleString('ru-RU', { maximumSignificantDigits: 21 })}</strong>
-    <code>${step.id}</code>
-    ${themes.map(({ colors }) => `<div class="icon-row" style="color: ${colors['on-surface']}; background: ${colors.surface}">${signs}</div>`).join('')}
-  </li>`);
-  return `<ul class="icon-scale">${steps.join('')}</ul>`;
+  const rows = themes.map(({ colors }) => `<span class="icon-row" style="color: ${colors['on-surface']}; background: ${colors.surface}">${signs}</span>`);
+  const options = sizes.map((size, index) => `<label style="--size: ${scaledSize(size)}">
+    <span><input type="radio" name="icon-size" value="${index}"${index === 0 ? ' checked' : ''}> ${number(size)}</span>
+    ${rows.join('')}
+    ${size > line ? `<small>Иконка выше строки (${number(line)}). Рядом с текстом выберите меньший размер.</small>` : ''}
+  </label>`);
+  return comparison.replace('<!-- sizes -->', options.join('\n'))
+    .replace('<!-- line -->', number(line)).replaceAll('<!-- clock -->', sign('clock'));
 }
 
 function grid() {
@@ -31,19 +33,20 @@ function grid() {
 export const Icons = {
   name: 'Иконки',
   ...documented(docs => {
+    const sizes = docs.web.iconPreviewSizes;
+    if (!Array.isArray(sizes) || !sizes.length || sizes.some(size => !Number.isFinite(size) || size <= 0)) {
+      throw new Error('В iconPreviewSizes укажите размеры для сравнения числами больше нуля');
+    }
+    const style = docs.type['ds.sys.typescale.body-large'];
     const html = markdownPage(docs, {
       topic: topics.icons, className: 'icon-guide',
-      demos: { scale, grid, alignment: () => alignment.replaceAll('<!-- clock -->', sign('clock')) },
+      demos: { grid, comparison: () => samples(docs, sizes, style['line-height']) },
     });
-    const styles = `.icon-guide .icon-line {
-      --size: ${iconSize(docs.icons.body)};
-      ${textStyle(docs.type['ds.sys.typescale.body-large'])}
-    }
-    .icon-guide .icon-data {
-      --size: ${iconSize(docs.icons.compact)};
-      ${textStyle(docs.type['ds.sys.typescale.body-medium'])}
-    }
-    .icon-guide .icon-alone { --size: ${iconSize(docs.icons.standalone)}; }`;
-    return { html, css: css + styles };
+    const selection = sizes.map((size, index) =>
+      `.icon-comparison:has([name="icon-size"][value="${index}"]:checked) .icon-line-stage {
+        --size: ${scaledSize(size)};
+        --inline-size: ${scaledSize(size, 'text')};
+      }`);
+    return { html, css: css + `.icon-guide .icon-line { ${textStyle(style)} }` + selection.join('\n') };
   }, { pagePath: iconsPage }),
 };
