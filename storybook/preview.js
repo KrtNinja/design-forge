@@ -26,7 +26,7 @@ ${variables(dimensions(radii, 'radius'), 'radius-')}
 .guide h3 { ${textStyle(heading)} }`;
 }
 
-export function preview(className, createPage, options) {
+export function preview(className, createPage) {
   return {
     parameters: {
       layout: 'fullscreen',
@@ -35,7 +35,7 @@ export function preview(className, createPage, options) {
       interactions: { disable: true },
       docs: { source: { type: 'dynamic', language: 'html' } },
     },
-    loaders: [async () => ({ design: await loadDesign(options) })],
+    loaders: [async () => ({ design: await loadDesign() })],
     render: (_, { name, loaded: { design } }) => {
       const { html, css } = createPage(design);
       return `<style>\n${common}\n${baseStyles(design)}\n${css}</style>

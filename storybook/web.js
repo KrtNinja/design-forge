@@ -26,4 +26,4 @@ export function textStyle({ size, 'line-height': line, weight, tracking }) {
 }
 
 export const drawings = ['clock', 'add', 'mail', 'document'];
-export const sign = name => `<i class="icon" aria-hidden="true" style="mask-image: url('./example-design/icons/${name}.svg')"></i>`;
+export const sign = name => `<i class="icon" aria-hidden="true" style="mask-image: url('./icons/${name}.svg')"></i>`;

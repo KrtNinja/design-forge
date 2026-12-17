@@ -1,40 +1,36 @@
 import { colorScheme, colorThemes } from '../core/colors/color-palette.js';
-import { elevationScale, parseElevation } from '../core/elevation/elevation.js';
-import { parseShape, shapeScale } from '../core/shape/shape.js';
-import { parseSpacing, spacingScale } from '../core/spacing/spacing.js';
-import { typeScale } from '../core/typography/typography.js';
+import roles from '../core/colors/color-roles.json' with { type: 'json' };
+import rules from '../core/colors/colors.rules.json' with { type: 'json' };
+import web from './config/web.json' with { type: 'json' };
 
-async function read(path, parse = JSON.parse) {
-  const response = await fetch(`./${path}`, { cache: 'no-store' });
-  if (!response.ok) throw new Error(`${path} — HTTP ${response.status}`);
-  return parse(await response.text());
+// В файле цвета сгруппированы по ролям. Для показа собираем палитру каждой темы.
+function palette(color) {
+  const themes = Object.create(null);
+  for (const [role, values] of Object.entries(color)) {
+    for (const [theme, value] of Object.entries(values)) {
+      (themes[theme] ??= Object.create(null))[role] = value;
+    }
+  }
+  return { themes };
 }
 
-async function readElevation() {
-  const [elevation, rules] = await Promise.all([
-    read('example-design/elevation.json', parseElevation), read('core/elevation/elevation.rules.json'),
-  ]);
-  return { elevation, levels: rules.levels, depth: elevationScale(elevation, rules) };
+function named(group, prefix) {
+  return Object.fromEntries(Object.entries(group).map(([name, value]) => [prefix + name, value]));
 }
 
-export async function loadDesign({ typography = false, elevation = false } = {}) {
-  const [web, { palette }, roles, colorRules, type, typeRoles, typeRules,
-    spacingBase, spacingRules, shape, shapeRules, shadows] = await Promise.all([
-    read('storybook/config/web.json'), read('example-design/colors.json'),
-    read('core/colors/color-roles.json'), read('core/colors/colors.rules.json'),
-    read('example-design/typography.json'),
-    typography && read('core/typography/typography-roles.json'),
-    typography && read('core/typography/typography.rules.json'),
-    read('example-design/spacing.json', parseSpacing), read('core/spacing/spacing.rules.json'),
-    read('example-design/shape.json', parseShape), read('core/shape/shape.rules.json'),
-    elevation && readElevation(),
-  ]);
-
-  const scheme = colorScheme(palette, roles, colorRules);
-  const themes = colorThemes(scheme);
-  const scale = typography && typeScale(type, typeRoles, typeRules);
-  const spacing = spacingScale(spacingBase, spacingRules);
-  const corners = shapeScale(shape, shapeRules);
-  const radii = Object.fromEntries(Object.entries(corners).map(([id, size]) => [id.slice(shapeRules.prefix.length), size]));
-  return { web, scheme, themes, type, scale, spacing, radii, ...shadows };
+export async function loadDesign() {
+  const response = await fetch('./tokens.json', { cache: 'no-store' });
+  if (!response.ok) throw new Error(`tokens.json — HTTP ${response.status}`);
+  const tokens = await response.json();
+  const sys = tokens?.ds?.sys;
+  if (!sys) throw new Error('В tokens.json нет ds.sys');
+  const scheme = colorScheme(palette(sys.color), roles, rules);
+  const { emphasized, ...base } = sys.typescale;
+  return {
+    web, scheme, themes: colorThemes(scheme),
+    type: { ...named(base, 'ds.sys.typescale.'), ...named(emphasized, 'ds.sys.typescale.emphasized.') },
+    spacing: named(sys.measurement, 'ds.sys.measurement.'),
+    radii: sys.shape.corner,
+    depth: { elevation: sys.elevation, shadow: sys.shadow, opacity: sys.opacity },
+  };
 }

@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync, statSync } from 'node:fs';
-import { join, sep } from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { EventEmitter } from 'node:events';
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import test from 'node:test';
 import { createServer } from 'vite';
 import storybook from '../../.storybook/main.js';
@@ -25,46 +28,84 @@ test('В данных демонстрации нет названия диза�
   }
 });
 
-test('Код ядра и Storybook не содержит копий цветов и встроенных при сборке данных', () => {
+test('Код ядра и Storybook не содержит копий цветов и встроенных значений продукта', () => {
   const modules = readdirSync('core', { recursive: true }).filter(file => file.endsWith('.js'));
   for (const file of [...modules.map(f => 'core/' + f), ...files.map(f => 'storybook/' + f)]) {
     const source = readFileSync(file, 'utf8');
     assert.doesNotMatch(source, /#(?:[\da-f]{3,4}|[\da-f]{6}|[\da-f]{8})\b/i, file);
-    assert.doesNotMatch(source, /['"]\.{1,2}\/[^'"]+\.(?:md|markdown|json)\b/, file);
+    assert.doesNotMatch(source, /example-design\/|['"]\.{1,2}\/[^'"]+\.(?:md|markdown)\b/, file);
+    assert.doesNotMatch(source, /(?:from|import)\s*\(?\s*['"][^'"]*tokens\.json\b/, file);
   }
 });
 
-const published = new Set(storybook.staticDirs.flatMap(({ from, to }) => {
-  const path = '.storybook/' + from;
-  if (statSync(path).isFile()) return [`/pr/1${to}`];
-  return readdirSync(path, { recursive: true })
-    .filter(file => statSync(join(path, file)).isFile())
-    .map(file => `/pr/1${to}/${file.replaceAll(sep, '/')}`);
-}));
-
-test('Storybook публикует из ядра только JSON', () => {
-  for (const path of published) {
-    if (path.startsWith('/pr/1/core/')) assert.match(path, /\.json$/);
-    assert.doesNotMatch(path, /\.(md|markdown)$/i);
-  }
+test('Для демонстрации публикуются только tokens.json и иконки', () => {
+  assert.deepEqual(storybook.staticDirs, [
+    { from: '../storybook/tokens.json', to: '/tokens.json' },
+    { from: '../example-design/icons', to: '/icons' },
+  ]);
 });
 
-test('Каждая страница строит пример из опубликованных JSON без Markdown', async t => {
+test('При изменении исходных данных Storybook обновляет токены только после успешной проверки', t => {
+  const root = mkdtempSync(join(tmpdir(), 'storybook-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  for (const path of ['package.json', 'core', 'example-design']) {
+    cpSync(path, join(root, path), { recursive: true, filter: file => !/\.(md|markdown)$/.test(file) });
+  }
+  mkdirSync(join(root, 'storybook'));
+  const source = join(root, 'example-design/spacing.json');
+  const output = join(root, 'storybook/tokens.json');
+  const watcher = new EventEmitter();
+  const messages = [];
+  const { plugins } = storybook.viteFinal({ plugins: [] });
+  plugins[0].configureServer({
+    config: { root, logger: { error: t.mock.fn() } },
+    watcher, ws: { send: message => messages.push(message) },
+  });
+  const change = file => watcher.emit('all', 'change', file);
+  change(join(root, 'core/README.md'));
+  change(output);
+  assert.equal(messages.length, 0);
+
+  writeFileSync(source, '{"ds.sys.measurement.space100":6}');
+  change(source);
+  assert.equal(messages[0].type, 'full-reload');
+  const tokens = readFileSync(output, 'utf8');
+  assert.equal(JSON.parse(tokens).ds.sys.measurement.space200, 12);
+
+  writeFileSync(source, '{"ds.sys.measurement.space100":0}');
+  change(source);
+  assert.equal(messages[1].type, 'error');
+  assert.match(messages[1].err.message, /spacing\.json/);
+  assert.equal(readFileSync(output, 'utf8'), tokens);
+});
+
+test('Storybook читает результат core/build.js при каждом открытии страницы', async t => {
+  const dir = mkdtempSync(join(tmpdir(), 'storybook-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const file = join(dir, 'tokens.json');
+  execFileSync(process.execPath, ['core/build.js', 'example-design/', file]);
+  const original = readFileSync(file, 'utf8');
+  let data;
+  function reset() {
+    data = JSON.parse(original);
+    return data.ds.sys;
+  }
+  reset();
+
   const vite = await createServer({ server: { middlewareMode: true, hmr: false, watch: null } });
   t.after(() => vite.close());
 
-  const changes = new Map();
-  const requests = new Set();
-  t.mock.method(globalThis, 'fetch', async (path, options) => {
-    requests.add(path);
-    assert.match(path, /^\.\/(?:core|example-design|storybook\/config)\/(?:[\w-]+\/)*[\w-]+(?:\.rules)?\.json$/);
+  const fetch = t.mock.method(globalThis, 'fetch', async (path, options) => {
+    assert.equal(path, './tokens.json');
     assert.equal(options.cache, 'no-store');
-    assert.ok(published.has(new URL(path, preview).pathname), path);
-    return new Response(changes.get(path) ?? readFileSync(path));
+    return Response.json(data);
   });
 
-  async function render(story) {
+  async function render(story, web) {
+    const calls = fetch.mock.callCount();
     const loaded = await story.loaders[0]();
+    assert.equal(fetch.mock.callCount(), calls + 1);
+    if (web) loaded.design.web = { ...loaded.design.web, ...web };
     return story.render({}, { name: story.name, loaded });
   }
 
@@ -88,16 +129,7 @@ test('Каждая страница строит пример из опубли�
     }
   }
 
-  // Меняем ответы сервера, сохраняя загруженные модули Storybook.
-  function change(file, update) {
-    const path = './' + file;
-    const value = JSON.parse(readFileSync(path));
-    update(value);
-    changes.set(path, JSON.stringify(value));
-  }
-
   const overview = await render(stories.Overview);
-  assert.ok(requests.has('./storybook/config/web.json'));
   const links = [...overview.matchAll(/href="([^"]+)"/g)].map(([, href]) => new URL(href, preview));
   assert.equal(links.length, 6);
   for (const url of links) {
@@ -108,349 +140,264 @@ test('Каждая страница строит пример из опубли�
   assert.match(overview, /class="sheet"/);
   assert.match(overview, /class="corner"/);
   assert.match(overview, /class="gap"/);
-  assert.match(overview, /example-design\/icons\/clock\.svg/);
+  assert.match(overview, /icons\/clock\.svg/);
   assert.match(overview, /Аа/);
 
-  const tokens = JSON.parse(readFileSync('example-design/typography.json'));
-  const screen = await render(stories.Screen);
-  for (const [id, style] of Object.entries(tokens)) {
-    assert.ok(screen.includes(`<span data-type="${id}">`), id);
-    assert.ok(screen.includes(`<code>${id}</code>`), id);
-    assert.ok(screen.includes(`[data-type="${id}"] { ${textStyle(style)} }`), id);
-  }
-  for (const [, id] of screen.matchAll(/ data-type="([^"]+)"/g)) assert.ok(tokens[id], id);
-  const id = 'ds.sys.typescale.body-medium';
-  const updated = { ...tokens[id], tracking: 0.1255 };
-  change('example-design/typography.json', values => { values[id] = updated; });
-  change('core/typography/typography-roles.json', roles => { roles.body.medium = 'Запись в журнале'; });
-  change('core/typography/typography.rules.json', rules => { rules.variants.base.label = 'Обычный'; });
-  const changed = await render(stories.Screen);
-  assert.ok(changed.includes(`[data-type="${id}"] { ${textStyle(updated)} }`));
-  assert.ok(changed.includes(`<span data-type="${id}">Запись в журнале</span>`));
-  assert.match(changed, /Запись в журнале[\s\S]*?<td>0,1255<\/td>/);
-  assert.match(changed, /Обычный<\/label>/);
-  assert.ok((await render(stories.Elevation)).includes(textStyle(updated)));
-  change('core/typography/typography.rules.json', rules => {
-    rules.minLineHeightRatio = updated['line-height'] / updated.size + 1;
-  });
-  await assert.rejects(render(stories.Screen), /typography.rules.json/);
-  changes.clear();
+  fetch.mock.mockImplementationOnce(() => new Response(null, { status: 404 }));
+  await assert.rejects(render(stories.Overview), /tokens.json — HTTP 404/);
+  data = {};
+  await assert.rejects(render(stories.Overview), /tokens.json.*ds.sys/);
 
-  const baseline = await render(stories.Baseline);
-  assert.match(baseline, /Все проверенные пары соответствуют/);
-  assert.match(baseline, /<details>\s*<summary>[^<]+<\/summary>\s*<div class="scheme-values">/);
-  const groups = JSON.parse(readFileSync('core/colors/color-roles.json'));
-  const names = Object.assign({}, ...Object.values(groups));
-  const { themes } = JSON.parse(readFileSync('example-design/colors.json')).palette;
-  for (const [name, values] of Object.entries(themes)) {
-    const rows = [...baseline.matchAll(/<ul class="palette-row pair-(\w+)">([\s\S]*?)<\/ul>/g)]
-      .filter(([, theme]) => theme === name).map(([,, row]) => row).join('');
-    const swatches = [...rows.matchAll(/data-role="([^"]+)"[^>]*>\s*<span>([^<]+)<\/span><code>([^<]+)<\/code>/g)];
-    assert.deepEqual(swatches.map(([, role]) => role).sort(), Object.keys(values).sort());
-    for (const [, role, label, hex] of swatches) {
-      assert.equal(label, names[role]);
-      assert.equal(hex, values[role]);
+  await t.test('Типографика, включая усиленные стили и межбуквенный интервал', async () => {
+    const sys = reset();
+    const tokens = JSON.parse(readFileSync('example-design/typography.json'));
+    const screen = await render(stories.Screen);
+    for (const [id, style] of Object.entries(tokens)) {
+      assert.ok(screen.includes(`<span data-type="${id}">`), id);
+      assert.ok(screen.includes(`<code>${id}</code>`), id);
+      assert.ok(screen.includes(`[data-type="${id}"] { ${textStyle(style)} }`), id);
     }
-  }
-  change('example-design/colors.json', scheme => {
-    scheme.palette.description = 'Палитра расписания';
-    const [theme] = Object.values(scheme.palette.themes);
-    scheme.palette.themes = {
-      light: { ...theme, primary: '#AABBCC', 'on-primary': '#AABBCC', success: '#BBDDCC', 'on-error': '#123456', 'on-warning': '#102030' },
-      dark: { ...theme, primary: '#FFCCBB', focus: '#BBDDCC', 'inverse-primary': '#335577', shadow: '#123456', scrim: '#234567' },
-    };
+    for (const [, id] of screen.matchAll(/ data-type="([^"]+)"/g)) assert.ok(tokens[id], id);
+    const id = 'ds.sys.typescale.body-medium';
+    const updated = { ...tokens[id], tracking: 0.1255 };
+    sys.typescale['body-medium'] = updated;
+    const changed = await render(stories.Screen);
+    assert.ok(changed.includes(`[data-type="${id}"] { ${textStyle(updated)} }`));
+    assert.match(changed, /Данные таблицы[\s\S]*?<td>0,1255<\/td>/);
+    assert.match(changed, /Базовый<\/label>/);
+    assert.ok((await render(stories.Elevation)).includes(textStyle(updated)));
   });
-  change('core/colors/color-roles.json', roles => {
-    roles.primary.primary = 'Тестовое действие';
-    roles.inverse['inverse-on-surface'] = 'Тестовый текст';
-    roles.inverse['inverse-primary'] = 'Тестовый акцент';
-  });
-  const color = await render(stories.Color);
-  assert.ok(color.includes('--primary: #AABBCC;'));
-  assert.ok(color.includes('--primary: #FFCCBB;'));
-  assert.ok(color.includes('--success: #BBDDCC;'));
-  assert.ok(color.includes('--focus: #BBDDCC;'));
-  assert.ok(color.includes('background: var(--primary); color: var(--on-primary)'));
-  assert.ok(color.includes('Фон <code>primary</code></span> <code>#AABBCC</code>'));
-  assert.ok(color.includes('Фон <code>primary</code></span> <code>#FFCCBB</code>'));
-  assert.ok(color.includes('Текст <code>on-error</code></span> <code>#123456</code>'));
-  assert.ok(color.includes('Текст <code>on-warning</code></span> <code>#102030</code>'));
-  assert.ok(color.includes('Действие <code>inverse-primary</code></span> <code>#335577</code>'));
-  assert.ok(color.includes('Тень <code>shadow</code></span> <code>#123456</code>'));
-  assert.ok(color.includes('Затемнение <code>scrim</code></span> <code>#234567</code>'));
-  assert.ok((await render(stories.Elevation)).includes('--shadow: #123456;'));
-  change('example-design/elevation.json', data => { data.scrimOpacity = 47; });
-  const effects = await render(stories.Color);
-  assert.ok(effects.includes('--scrim-opacity: 47%'));
-  assert.ok(effects.includes('Затемнение 47 %'));
-  assert.match(color, /class="sample-inverse-on-surface">Тестовый текст<\/span>\s*<span class="sample-inverse-primary"[^>]*>Тестовый акцент/);
-  assert.match(color, /class="sample-on-primary">Тестовое действие<\/span>/);
-  const schemes = await render(stories.Baseline);
-  assert.match(schemes, /light · on-primary на primary — 1:1, минимум 4,5:1/);
-  assert.match(schemes, /data-role="primary"[^>]+>\s*<span>Тестовое действие<\/span><code>#AABBCC<\/code>/);
-  assert.match(schemes, /Тестовое действие<code>primary<\/code>/);
-  assert.match(schemes, /<caption>Палитра расписания<\/caption>/);
-  assert.match(schemes, /<code>primary<\/code>/);
-  assert.match(await render(stories.Overview), /--primary: #AABBCC;/);
 
-  // Поля и порог подбора меняются вместе с JSON, без повторной сборки.
-  change('example-design/colors.json', ({ palette }) => {
-    palette.themes = { dark: { ...palette.themes.dark, primary: '#123456', 'on-primary': '#FEDCBA' } };
-  });
-  change('core/colors/colors.rules.json', rules => { rules.contrast.text = 5; });
-  const custom = await render(stories.CustomBrand);
-  assert.match(custom, /class="match-sample"[^>]+>Тестовое действие<\/span>/);
-  assert.doesNotMatch(color + schemes + custom, /Записаться|Все даты|Новинка|Запись удалена|Открытый урок|Основы рисунка/);
-  const singlePalette = await render(stories.Baseline);
-  assert.doesNotMatch(singlePalette, /class="palette-row pair-light"/);
-  assert.match(singlePalette, /class="palette-row pair-dark"/);
-  assert.match(custom, /<strict-color-match data-minimum="5">/);
-  assert.match(custom, /id="match-fill" value="#123456"/);
-  assert.match(custom, /id="match-text" value="#FEDCBA"/);
-  const singleTheme = await render(stories.Color);
-  assert.match(singleTheme, /<color-pair class="pair-dark">/);
-  assert.match(singleTheme, /data-background="primary" data-foreground="on-primary" data-minimum="5"/);
-  assert.match(singleTheme, /<input type="color" name="primary" value="#123456" aria-label="Фон primary">/);
-  assert.doesNotMatch(singleTheme, /<color-pair class="pair-light"/);
-  assert.doesNotMatch(custom, /data-scheme="light"/);
-
-  // В демонстрации есть только роли со значениями.
-  const { pairs } = JSON.parse(readFileSync('core/colors/colors.rules.json'));
-  const active = Object.values(themes)[0];
-  for (const background of pairs['on-surface-variant'].backgrounds) {
-    assert.ok(color.includes(`name="surface-role" value="${background}"`));
-    for (const foreground of ['on-surface', 'on-surface-variant']) {
-      assert.ok(color.includes(`background: var(--${background}); color: var(--${foreground})`));
+  await t.test('Цветовые роли, пары и проверка контраста', async () => {
+    const sys = reset();
+    const baseline = await render(stories.Baseline);
+    assert.match(baseline, /Все проверенные пары соответствуют/);
+    assert.match(baseline, /<details>\s*<summary>[^<]+<\/summary>\s*<div class="scheme-values">/);
+    const groups = JSON.parse(readFileSync('core/colors/color-roles.json'));
+    const names = Object.assign({}, ...Object.values(groups));
+    const { themes } = JSON.parse(readFileSync('example-design/colors.json')).palette;
+    for (const [name, values] of Object.entries(themes)) {
+      const rows = [...baseline.matchAll(/<ul class="palette-row pair-(\w+)">([\s\S]*?)<\/ul>/g)]
+        .filter(([, theme]) => theme === name).map(([,, row]) => row).join('');
+      const swatches = [...rows.matchAll(/data-role="([^"]+)"[^>]*>\s*<span>([^<]+)<\/span><code>([^<]+)<\/code>/g)];
+      assert.deepEqual(swatches.map(([, role]) => role).sort(), Object.keys(values).sort());
+      for (const [, role, label, hex] of swatches) {
+        assert.equal(label, names[role]);
+        assert.equal(hex, values[role]);
+      }
     }
-  }
-  for (const { foreground, contrast } of Object.values(pairs)) {
-    const size = contrast === 'largeText' ? ' sample-large' : '';
-    assert.ok(color.includes(`class="sample-${foreground}${size}"`), foreground);
-  }
-  for (const role of Object.values(groups).flatMap(group => Object.keys(group))) {
-    assert.equal(schemes.includes(`<code>${role}</code>`), Object.hasOwn(active, role), role);
-    assert.equal(color.includes(`<code>${role}</code>`), Object.hasOwn(active, role), role);
-  }
-
-  // В одной карточке меняются обе заливки и два общих цвета текста.
-  for (const [role, pair] of Object.entries(pairs)) {
-    if (!Object.hasOwn(groups.fixed, role)) continue;
-    for (const background of pair.backgrounds) {
-      assert.ok(color.includes(`data-background="${background}" data-foreground="${role}"`));
+    // Две темы с разными значениями, включая специально нарушенный контраст.
+    for (const pair of Object.values(sys.color)) {
+      const value = pair.light ?? pair.dark;
+      Object.assign(pair, { light: value, dark: value });
     }
-  }
-  change('example-design/colors.json', ({ palette }) => {
-    for (const theme of Object.values(palette.themes)) theme['on-primary-fixed-variant'] = '#143014';
-  });
-  const fixed = await render(stories.Color);
-  assert.equal(fixed.match(/name="on-primary-fixed-variant" value="#143014"/g).length, 1);
-  assert.ok(fixed.includes('Пояснение <code>on-primary-fixed-variant</code></span> <code>#143014</code>'));
-  change('example-design/colors.json', ({ palette }) => {
-    const [theme] = Object.values(palette.themes);
-    palette.themes = { light: { ...theme, 'primary-fixed': '#ABCDEF' }, dark: { ...theme, 'primary-fixed': '#ACDEFF' } };
-  });
-  for (const story of [stories.Baseline, stories.CustomBrand]) {
-    assert.match(await render(story), /primary-fixed — укажите один цвет во всех темах .*#ABCDEF.*#ACDEFF/);
-  }
-  const different = await render(stories.Color);
-  assert.match(different, /name="primary-fixed" value="#ABCDEF"/);
-  assert.match(different, /name="primary-fixed" value="#ACDEFF"/);
-  changes.clear();
+    function applyTheme(name, values) {
+      for (const [role, hex] of Object.entries(values)) sys.color[role][name] = hex;
+    }
+    applyTheme('light', { primary: '#AABBCC', 'on-primary': '#AABBCC', success: '#BBDDCC', 'on-error': '#123456', 'on-warning': '#102030' });
+    applyTheme('dark', { primary: '#FFCCBB', focus: '#BBDDCC', 'inverse-primary': '#335577', shadow: '#123456', scrim: '#234567' });
+    const color = await render(stories.Color);
+    assert.ok(color.includes('--primary: #AABBCC;'));
+    assert.ok(color.includes('--primary: #FFCCBB;'));
+    assert.ok(color.includes('--success: #BBDDCC;'));
+    assert.ok(color.includes('--focus: #BBDDCC;'));
+    assert.ok(color.includes('background: var(--primary); color: var(--on-primary)'));
+    assert.ok(color.includes('Фон <code>primary</code></span> <code>#AABBCC</code>'));
+    assert.ok(color.includes('Фон <code>primary</code></span> <code>#FFCCBB</code>'));
+    assert.ok(color.includes('Текст <code>on-error</code></span> <code>#123456</code>'));
+    assert.ok(color.includes('Текст <code>on-warning</code></span> <code>#102030</code>'));
+    assert.ok(color.includes('Действие <code>inverse-primary</code></span> <code>#335577</code>'));
+    assert.ok(color.includes('Тень <code>shadow</code></span> <code>#123456</code>'));
+    assert.ok(color.includes('Затемнение <code>scrim</code></span> <code>#234567</code>'));
+    assert.ok((await render(stories.Elevation)).includes('--shadow: #123456;'));
+    sys.opacity.scrim = 47;
+    const effects = await render(stories.Color);
+    assert.ok(effects.includes('--scrim-opacity: 47%'));
+    assert.ok(effects.includes('Затемнение 47 %'));
+    assert.match(color, /class="sample-inverse-on-surface">На инверсном фоне<\/span>\s*<span class="sample-inverse-primary"[^>]*>Инверсный главный/);
+    assert.match(color, /class="sample-on-primary">Главный<\/span>/);
+    const schemes = await render(stories.Baseline);
+    assert.match(schemes, /light · on-primary на primary — 1:1, минимум 4,5:1/);
+    assert.match(schemes, /data-role="primary"[^>]+>\s*<span>Главный<\/span><code>#AABBCC<\/code>/);
+    assert.match(schemes, /Главный<code>primary<\/code>/);
+    assert.match(schemes, /<code>primary<\/code>/);
+    assert.match(await render(stories.Overview), /--primary: #AABBCC;/);
 
-  // Для новой текстовой пары достаточно добавить значения и правило в опубликованные JSON.
-  change('core/colors/color-roles.json', ({ surface }) => {
-    surface['example-container'] = 'Фон новой области';
-    surface['on-example-container'] = 'Текст новой области';
+    // В демонстрации есть только роли со значениями.
+    const { pairs } = JSON.parse(readFileSync('core/colors/colors.rules.json'));
+    const active = Object.values(themes)[0];
+    for (const background of pairs['on-surface-variant'].backgrounds) {
+      assert.ok(color.includes(`name="surface-role" value="${background}"`));
+      for (const foreground of ['on-surface', 'on-surface-variant']) {
+        assert.ok(color.includes(`background: var(--${background}); color: var(--${foreground})`));
+      }
+    }
+    for (const { foreground, contrast } of Object.values(pairs)) {
+      const size = contrast === 'largeText' ? ' sample-large' : '';
+      assert.ok(color.includes(`class="sample-${foreground}${size}"`), foreground);
+    }
+    for (const role of Object.values(groups).flatMap(group => Object.keys(group))) {
+      assert.equal(schemes.includes(`<code>${role}</code>`), Object.hasOwn(active, role), role);
+      assert.equal(color.includes(`<code>${role}</code>`), Object.hasOwn(active, role), role);
+    }
+
+    // В одной карточке меняются обе заливки и два общих цвета текста.
+    for (const [role, pair] of Object.entries(pairs)) {
+      if (!Object.hasOwn(groups.fixed, role)) continue;
+      for (const background of pair.backgrounds) {
+        assert.ok(color.includes(`data-background="${background}" data-foreground="${role}"`));
+      }
+    }
+    sys.color['on-primary-fixed-variant'] = { light: '#143014', dark: '#143014' };
+    const fixed = await render(stories.Color);
+    assert.equal(fixed.match(/name="on-primary-fixed-variant" value="#143014"/g).length, 1);
+    assert.ok(fixed.includes('Пояснение <code>on-primary-fixed-variant</code></span> <code>#143014</code>'));
+    sys.color['primary-fixed'] = { light: '#ABCDEF', dark: '#ACDEFF' };
+    for (const story of [stories.Baseline, stories.CustomBrand]) {
+      assert.match(await render(story), /primary-fixed — укажите один цвет во всех темах .*#ABCDEF.*#ACDEFF/);
+    }
+    const different = await render(stories.Color);
+    assert.match(different, /name="primary-fixed" value="#ABCDEF"/);
+    assert.match(different, /name="primary-fixed" value="#ACDEFF"/);
   });
-  for (const story of [stories.Color, stories.Baseline]) {
-    assert.doesNotMatch(await render(story), /example-container|Фон новой области|Текст новой области/);
-  }
-  change('example-design/colors.json', ({ palette }) => {
-    for (const theme of Object.values(palette.themes)) {
-      theme['example-container'] = theme['surface-container'];
-      theme['on-example-container'] = theme['on-surface'];
+
+  await t.test('Продукт с одной темой', async () => {
+    const sys = reset();
+    for (const name of ['light', 'dark']) {
+      for (const [role, values] of Object.entries(sys.color)) {
+        sys.color[role] = { [name]: values.light ?? values.dark };
+      }
+      sys.color.primary[name] = '#123456';
+      sys.color['on-primary'][name] = '#FEDCBA';
+      const custom = await render(stories.CustomBrand);
+      const color = await render(stories.Color);
+      const palette = await render(stories.Baseline);
+      const other = name === 'light' ? 'dark' : 'light';
+      assert.ok(palette.includes(`class="palette-row pair-${name}"`));
+      assert.ok(color.includes(`<color-pair class="pair-${name}">`));
+      assert.ok(!palette.includes(`class="palette-row pair-${other}"`));
+      assert.ok(!color.includes(`<color-pair class="pair-${other}">`));
+      assert.ok(!custom.includes(`data-scheme="${other}"`));
+      assert.doesNotMatch(color + palette + custom, /name="color-scheme"|Записаться|Все даты|Новинка|Запись удалена|Открытый урок|Основы рисунка/);
+      assert.match(custom, /id="match-fill" value="#123456"/);
+      assert.match(custom, /id="match-text" value="#FEDCBA"/);
+      assert.match(custom, /<strict-color-match data-minimum="4\.5">/);
+      assert.match(color, /data-background="primary" data-foreground="on-primary" data-minimum="4\.5"/);
+      assert.match(color, /<input type="color" name="primary" value="#123456" aria-label="Фон primary">/);
     }
   });
-  change('core/colors/colors.rules.json', ({ pairs }) => {
-    pairs['example-container'] = {
-      foreground: 'on-example-container', backgrounds: ['example-container'], contrast: 'text',
-    };
-    pairs.warning.contrast = 'largeText';
+
+  await t.test('Уровни, тени и затемнение в образцах, панели и диалоге', async () => {
+    const sys = reset();
+    sys.opacity.scrim = 37.5;
+    sys.elevation.level2 = 4;
+    sys.shadow.level2 = [
+      { offsetX: 0, offsetY: 1.25, blur: 2.5, spread: 0, opacity: 19.5 },
+      { offsetX: 0, offsetY: 2.5, blur: 8.75, spread: 2.5, opacity: 12 },
+    ];
+    sys.shadow.level3[0].opacity = 19.5;
+    Object.assign(sys.shadow.level3[1], { spread: 5, opacity: 12 });
+    const panel = shadowCSS(sys.shadow.level2);
+    const depth = await render(stories.Elevation);
+    assert.ok(depth.includes('level2</code></th><td>4</td>'));
+    assert.ok(depth.includes('box-shadow: ' + panel));
+    assert.ok(depth.includes('--panel-shadow: ' + panel));
+    assert.ok(depth.includes('2,5 / 8,75 / 2,5'));
+    assert.ok(depth.includes('1,25 / 2,5 / 0 · 19,5 %'));
+    assert.ok(depth.includes('Затемнение — 37,5 %'));
+    assert.ok((await render(stories.Overview)).includes('box-shadow: ' + panel));
+    const dialog = await render(stories.Color);
+    assert.match(dialog, /<dl class="effect-summary"[^>]*>(\s*<dt>[^<]+<\/dt><dd>\d+<\/dd>){2,}/);
+    assert.ok(dialog.includes('--scrim-opacity: 37.5%'));
+    assert.ok(dialog.includes('Затемнение 37,5 %'));
+    assert.match(dialog, /--dialog-shadow: .*19\.5%.*calc\(5px .*12%/);
   });
-  const extended = await render(stories.Color);
-  assert.match(await render(stories.Baseline), /data-role="on-example-container"/);
-  assert.match(extended, /<span class="sample-on-example-container">[^<\s][^<]*<\/span>/);
-  assert.ok(extended.includes('Текст <code>on-example-container</code>'));
-  assert.ok(extended.includes('class="sample-on-warning sample-large"'));
-  assert.ok(extended.includes('Линия <code>outline</code>'));
-  assert.ok(extended.includes('Линия <code>outline-variant</code>'));
-  changes.clear();
 
-  // Одна шкала задаёт образцы, панель над таблицей и диалог на странице цвета.
-  const shadowFile = 'example-design/elevation.json';
-  change(shadowFile, data => Object.assign(data, {
-    shadowScale: 1.25, keyOpacity: 19.5, ambientOpacity: 12, scrimOpacity: 37.5,
-  }));
-  change('core/elevation/elevation.rules.json', ({ levels }) => {
-    levels[2].use = 'Панель над расписанием';
-    levels[2].layers[1].blur = 7;
-    levels[3].layers[1].spread = 4;
+  await t.test('Радиусы и расстояния между контурами', async () => {
+    const sys = reset();
+    function setGeometry(small, medium, large, space100) {
+      Object.assign(sys.shape.corner, { small, medium, large });
+      Object.assign(sys.measurement, { space50: space100 / 2, space100, space200: space100 * 2 });
+    }
+
+    setGeometry(3, 10, 14, 6);
+    const geometry = await render(stories.Geometry);
+    assert.ok(geometry.includes('--radius-medium: calc(0.625rem * var(--scale, 1) * var(--radius-scale, 1))'));
+    assert.ok(geometry.includes('Снаружи <code>medium</code> · 10, на стыках <code>none</code> · 0'));
+    assert.ok((await render(stories.Spacing)).includes('--radius-medium: calc(0.625rem'));
+    assert.ok(geometry.includes('<code>full</code> <strong>22</strong>'));
+    assert.ok(geometry.includes('<code>full</code> <strong>12</strong>'));
+
+    setGeometry(6, 20, 60, 6);
+    const limited = await render(stories.Geometry);
+    assert.ok(limited.includes('Снаружи <code>medium</code> · 20 → 16'));
+    assert.ok(limited.includes('Внешний радиус <code>large</code> · 60 → 48'));
+    assert.ok(limited.includes('Внутренний радиус · 45</strong>'));
+
+    setGeometry(2, 4, 8, 8);
+    const frame = await render(stories.Geometry);
+    // При внешнем радиусе 8 проверяем три расстояния — 4, 8 и 16.
+    assert.deepEqual([...frame.matchAll(/Внутренний радиус · ([^<]+)<\/strong>/g)].map(m => m[1]), ['4', '0', '0']);
+    setGeometry(3, 7, 15, 6.5);
+    const nested = await render(stories.Geometry);
+    assert.ok(nested.includes('Внутренний радиус · 8,5</strong>'));
+    assert.ok(nested.includes('padding: 0.40625rem; border-radius: 0.9375rem'));
+    assert.ok(nested.includes('border-radius: 0.53125rem'));
   });
-  const depth = await render(stories.Elevation);
-  const panel = shadowCSS([
-    { offsetX: 0, offsetY: 1.25, blur: 2.5, spread: 0, opacity: 19.5 },
-    { offsetX: 0, offsetY: 2.5, blur: 8.75, spread: 2.5, opacity: 12 },
-  ]);
-  assert.ok(depth.includes('Панель над расписанием'));
-  assert.ok(depth.includes('box-shadow: ' + panel));
-  assert.ok(depth.includes('--panel-shadow: ' + panel));
-  assert.ok(depth.includes('2,5 / 8,75 / 2,5'));
-  assert.ok(depth.includes('Ближний слой · 19,5 %'));
-  assert.ok(depth.includes('Затемнение — 37,5 %'));
-  assert.ok((await render(stories.Overview)).includes('box-shadow: ' + panel));
-  const dialog = await render(stories.Color);
-  assert.match(dialog, /<dl class="effect-summary"[^>]*>(\s*<dt>[^<]+<\/dt><dd>\d+<\/dd>){2,}/);
-  assert.ok(dialog.includes('--scrim-opacity: 37.5%'));
-  assert.ok(dialog.includes('Затемнение 37,5 %'));
-  assert.match(dialog, /--dialog-shadow: .*19\.5%.*calc\(5px .*12%/);
-  changes.set('./' + shadowFile, '{"keyOpacity": 8, "keyOpacity": 9}');
-  await assert.rejects(render(stories.Elevation), /keyOpacity повторяется/);
-  changes.clear();
 
-  // Ошибка в настройках теней затрагивает только страницы с тенями.
-  change(shadowFile, data => { data.scrimOpacity = 100; });
-  const withShadows = [stories.Overview, stories.Elevation, stories.Color];
-  for (const story of withShadows) {
-    await assert.rejects(render(story), /scrimOpacity/);
-  }
-  requests.clear();
-  for (const story of Object.values(stories)) {
-    if (!withShadows.includes(story)) await render(story);
-  }
-  assert.ok(!requests.has('./' + shadowFile));
-  assert.ok(!requests.has('./core/elevation/elevation.rules.json'));
-  changes.clear();
+  await t.test('Отступы, подписи и CSS используют готовые значения каждой ступени', async () => {
+    const sys = reset();
+    const originalSpacing = await render(stories.Spacing);
+    const rows = originalSpacing.match(/<tr>[\s\S]*?<\/tr>/g);
+    assert.equal(rows.filter(row => row.includes('spacing-value')).length, Object.keys(sys.measurement).length);
+    for (const [name, size] of Object.entries(sys.measurement)) {
+      const id = 'ds.sys.measurement.' + name;
+      const row = rows.find(html => html.includes('<code>' + name + '</code>'));
+      const displayed = row?.match(/<span class="spacing-value">([^<]+)<\/span>/)?.[1];
+      assert.ok(row?.includes(id), id);
+      assert.equal(displayed, size.toLocaleString('ru-RU', { maximumSignificantDigits: 15 }), id);
+      assert.ok(originalSpacing.includes(`--${id.replaceAll('.', '-')}: `), id);
+    }
 
-  // Задаём обе шкалы целиком, чтобы проверка не зависела от оформления продукта.
-  const shapeFile = './example-design/shape.json';
-  const baseFile = 'example-design/spacing.json';
-  function setGeometry(small, medium, large, space100) {
-    changes.set(shapeFile, JSON.stringify({
-      'ds.sys.shape.corner.small': small,
-      'ds.sys.shape.corner.medium': medium,
-      'ds.sys.shape.corner.large': large,
-    }));
-    changes.set('./' + baseFile, JSON.stringify({ 'ds.sys.measurement.space100': space100 }));
-  }
+    // Меняем готовые значения независимо от базового шага. Повторный расчёт дал бы другой результат.
+    Object.assign(sys.measurement, { space150: 9, space200: 12, space300: 18 });
+    const spacing = await render(stories.Spacing);
+    const cardSize = 'calc(0.75rem * var(--scale, 1) * var(--spacing-scale, 1))';
+    assert.ok(spacing.includes(`--ds-sys-measurement-space200: ${cardSize}`));
+    assert.ok((await render(stories.Baseline)).includes(`--ds-sys-measurement-space200: ${cardSize}`));
+    assert.match(spacing, /<code>space200<\/code> · 12/);
+    assert.match(spacing, /padding-bracket" aria-hidden="true">12/);
+    assert.ok(spacing.includes(`<span class="spacing-value">12</span><i aria-hidden="true" style="--distance: ${cardSize}"`));
 
-  setGeometry(3, 10, 14, 6);
-  const geometry = await render(stories.Geometry);
-  assert.ok(geometry.includes('--radius-medium: calc(0.625rem * var(--scale, 1) * var(--radius-scale, 1))'));
-  assert.ok(geometry.includes('Снаружи <code>medium</code> · 10, на стыках <code>none</code> · 0'));
-  assert.ok((await render(stories.Spacing)).includes('--radius-medium: calc(0.625rem'));
-  assert.ok(geometry.includes('<code>full</code> <strong>22</strong>'));
-  assert.ok(geometry.includes('<code>full</code> <strong>12</strong>'));
-  changes.clear();
-
-  setGeometry(6, 20, 60, 6);
-  const limited = await render(stories.Geometry);
-  assert.ok(limited.includes('Снаружи <code>medium</code> · 20 → 16'));
-  assert.ok(limited.includes('Внешний радиус <code>large</code> · 60 → 48'));
-  assert.ok(limited.includes('Внутренний радиус · 45</strong>'));
-  changes.clear();
-
-  setGeometry(2, 4, 8, 8);
-  const frame = await render(stories.Geometry);
-  // При внешнем радиусе 8 проверяем три расстояния — 4, 8 и 16.
-  assert.deepEqual([...frame.matchAll(/Внутренний радиус · ([^<]+)<\/strong>/g)].map(m => m[1]), ['4', '0', '0']);
-  setGeometry(3, 7, 15, 6.5);
-  const nested = await render(stories.Geometry);
-  assert.ok(nested.includes('Внутренний радиус · 8,5</strong>'));
-  assert.ok(nested.includes('padding: 0.40625rem; border-radius: 0.9375rem'));
-  assert.ok(nested.includes('border-radius: 0.53125rem'));
-  setGeometry(0, 7, 15, 6.5);
-  await assert.rejects(render(stories.Geometry), /small.*больше нуля/);
-  changes.set(shapeFile, '{"small":1,"small":4}');
-  await assert.rejects(render(stories.Geometry), /small повторяется в shape.json/);
-  changes.clear();
-
-  // Схема, таблица и CSS используют одну вычисленную шкалу.
-  const rulesFile = 'core/spacing/spacing.rules.json';
-  const { percentages, prefix } = JSON.parse(readFileSync(rulesFile));
-  const base = JSON.parse(readFileSync(baseFile))[prefix + 100];
-  const originalSpacing = await render(stories.Spacing);
-  const rows = originalSpacing.match(/<tr>[\s\S]*?<\/tr>/g);
-  assert.equal(rows.filter(row => row.includes('spacing-value')).length, percentages.length);
-  for (const percent of percentages) {
-    const id = prefix + percent;
-    const size = base * (percent / 100);
-    const name = id.slice('ds.sys.measurement.'.length);
-    const row = rows.find(html => html.includes('<code>' + name + '</code>'));
-    const displayed = row?.match(/<span class="spacing-value">([^<]+)<\/span>/)?.[1];
-    assert.ok(row?.includes(id), id);
-    assert.equal(displayed, size.toLocaleString('ru-RU', { maximumSignificantDigits: 15 }), id);
-    assert.ok(originalSpacing.includes(`--${id.replaceAll('.', '-')}: `), id);
-  }
-
-  change(rulesFile, data => { data.percentages.reverse(); });
-  assert.equal(await render(stories.Spacing), originalSpacing);
-  changes.set('./' + baseFile, '{"ds.sys.measurement.space100": 6, "ds.sys.measurement.space100": 8}');
-  await assert.rejects(render(stories.Spacing), /space100 повторяется/);
-  changes.clear();
-
-  change(baseFile, data => { data['ds.sys.measurement.space100'] = 6; });
-  const spacing = await render(stories.Spacing);
-  const cardSize = 'calc(0.75rem * var(--scale, 1) * var(--spacing-scale, 1))';
-  assert.ok(spacing.includes(`--ds-sys-measurement-space200: ${cardSize}`));
-  assert.ok((await render(stories.Baseline)).includes(`--ds-sys-measurement-space200: ${cardSize}`));
-  assert.match(spacing, /<code>space200<\/code> · 12/);
-  assert.match(spacing, /padding-bracket" aria-hidden="true">12/);
-  assert.ok(spacing.includes(`<span class="spacing-value">12</span><i aria-hidden="true" style="--distance: ${cardSize}"`));
-
-  assert.ok(spacing.includes('padding: var(--ds-sys-measurement-space200)'));
-  assert.ok(spacing.includes('gap: var(--ds-sys-measurement-space150)'));
-  assert.match(spacing, /<code>space150<\/code> · 9/);
-  assert.match(spacing, /<code>space300<\/code> · 18/);
-  changes.clear();
-
-  change(rulesFile, data => { data.percentages = data.percentages.filter(p => p !== 200); });
-  await assert.rejects(render(stories.Spacing), /нет токена ds\.sys\.measurement\.space200/);
-  changes.clear();
-
-  change(baseFile, data => { data['ds.sys.measurement.space200'] = 16; });
-  await assert.rejects(render(stories.Spacing), /единственным ключом.*space100/);
-  changes.clear();
-
-  change(rulesFile, rules => { rules.percentages.push(100); });
-  await assert.rejects(render(stories.Spacing), /spacing.rules.json/);
-  changes.clear();
-
-  const baseIcons = await render(stories.Icons);
-  const paths = [...baseIcons.matchAll(/mask-image: url\('([^']+)'\)/g)].map(match => match[1]);
-  assert.equal(new Set(paths).size, 4);
-  for (const path of paths) {
-    assert.ok(published.has(new URL(path, preview).pathname), path);
-  }
-  assert.match(baseIcons, /class="icon-diagrams"/);
-  const typography = await render(stories.Screen);
-  change('storybook/config/web.json', web => { web.iconPreviewSizes = [19.5]; });
-  const customIcons = await render(stories.Icons);
-  assert.equal(customIcons.match(/<input type="radio" name="icon-size"/g).length, 1);
-  assert.ok(customIcons.includes('19,5'));
-  assert.ok(customIcons.includes('--size: calc(1.21875rem * var(--scale, 1))'));
-  assert.ok(customIcons.includes('--inline-size: calc(1.21875rem * var(--scale, 1) * var(--text-scale, 1))'));
-  assert.equal(await render(stories.Screen), typography);
-  change('storybook/config/web.json', web => { web.iconPreviewSizes = [0]; });
-  await assert.rejects(render(stories.Icons), /iconPreviewSizes/);
-  assert.equal(await render(stories.Screen), typography);
-  changes.clear();
-
-  // Сочетание проверяем на примере, не ограничивая высоту строки в типографике.
-  change('storybook/config/web.json', web => { web.iconPreviewSizes = [16, 18, 20]; });
-  change('example-design/typography.json', values => {
-    values['ds.sys.typescale.body-large']['line-height'] = 18;
-    values['ds.sys.typescale.emphasized.body-large']['line-height'] = 18;
+    assert.ok(spacing.includes('padding: var(--ds-sys-measurement-space200)'));
+    assert.ok(spacing.includes('gap: var(--ds-sys-measurement-space150)'));
+    assert.match(spacing, /<code>space150<\/code> · 9/);
+    assert.match(spacing, /<code>space300<\/code> · 18/);
+    delete sys.measurement.space200;
+    await assert.rejects(render(stories.Spacing), /нет токена ds\.sys\.measurement\.space200/);
   });
-  assert.equal((await render(stories.Icons)).match(/Иконка выше строки \(18\)/g).length, 1);
-  await render(stories.Screen);
+
+  await t.test('Иконки загружаются отдельно и учитывают высоту строки из токенов', async () => {
+    const sys = reset();
+    const baseIcons = await render(stories.Icons);
+    const paths = [...baseIcons.matchAll(/mask-image: url\('([^']+)'\)/g)].map(match => match[1]);
+    assert.equal(new Set(paths).size, 4);
+    for (const path of paths) {
+      const url = new URL(path, preview);
+      assert.match(url.pathname, /^\/pr\/1\/icons\/[\w-]+\.svg$/);
+      assert.ok(readFileSync('example-design/' + path).length);
+    }
+    assert.match(baseIcons, /class="icon-diagrams"/);
+    const customIcons = await render(stories.Icons, { iconPreviewSizes: [19.5] });
+    assert.equal(customIcons.match(/<input type="radio" name="icon-size"/g).length, 1);
+    assert.ok(customIcons.includes('19,5'));
+    assert.ok(customIcons.includes('--size: calc(1.21875rem * var(--scale, 1))'));
+    assert.ok(customIcons.includes('--inline-size: calc(1.21875rem * var(--scale, 1) * var(--text-scale, 1))'));
+    await assert.rejects(render(stories.Icons, { iconPreviewSizes: [0] }), /iconPreviewSizes/);
+    sys.typescale['body-large']['line-height'] = 18;
+    sys.typescale.emphasized['body-large']['line-height'] = 18;
+    const shortLine = await render(stories.Icons, { iconPreviewSizes: [16, 18, 20] });
+    assert.equal(shortLine.match(/Иконка выше строки \(18\)/g).length, 1);
+    await render(stories.Screen);
+  });
 });

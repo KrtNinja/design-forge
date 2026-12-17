@@ -249,7 +249,6 @@ function paletteTable({ scheme, themes }, title) {
   const headers = themes.map(({ label }) => `<th scope="col">${label}</th>`);
   const rows = Object.entries(scheme.roleNames).map(row => schemeRow(themes, row));
   return `<details><summary>${title}</summary><div class="scheme-values"><table>
-    <caption>${scheme.palette.description}</caption>
     <thead><tr><th scope="col">Роль</th>${headers.join('')}</tr></thead>
     <tbody>${rows.join('\n')}</tbody>
   </table></div></details>`;
@@ -303,7 +302,7 @@ export function match(design) {
     <h2>Палитра примера</h2>${comparison(design, 'Сравнить надписи на основной заливке')}${report(design)}`;
 }
 
-function colorStyles({ type, themes, depth }) {
+function colorStyles({ type, themes }) {
   const styles = `
 .color-guide .role-palette h2 { ${textStyle(type['ds.sys.typescale.title-medium'])} }
 .color-guide .palette-row li > div:first-child span { ${textStyle(type['ds.sys.typescale.title-small'])} }
@@ -318,12 +317,12 @@ function colorStyles({ type, themes, depth }) {
 .color-guide .fixed-samples output { ${textStyle(type['ds.sys.typescale.body-medium'])} }
 .color-guide .pair-values { ${textStyle(type['ds.sys.typescale.body-small'])} }`;
 
-  return themeStyles(themes, '.color-guide') + css + (depth ? effectsCSS : '') + styles;
+  return themeStyles(themes, '.color-guide') + css + styles;
 }
 
-export function colorPage(render, options) {
+export function colorPage(render) {
   return preview('color-guide', design => ({
     html: render(design),
-    css: colorStyles(design),
-  }), options);
+    css: colorStyles(design) + (render === roles ? effectsCSS : ''),
+  }));
 }

@@ -40,7 +40,6 @@
   & .scheme-samples { max-inline-size: 40rem; }
   & .scheme-samples + p { margin-block-start: .75rem; }
   & .scheme-values { margin-block-start: 1rem; overflow-x: auto; }
-  & .scheme-values caption { padding: .5rem .25rem; text-align: start; color: var(--guide-text); }
   & .scheme-values table { margin-block-start: .5rem; border-collapse: collapse; width: 100%; }
   & .scheme-values :is(th, td) { padding: .375rem .25rem; border-block-end: var(--edge) solid var(--outline-variant); text-align: start; }
   & .scheme-values tbody th { font-weight: inherit; }

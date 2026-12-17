@@ -1,11 +1,17 @@
-import { globSync } from 'node:fs';
+import { watchTokens } from './tokens.js';
 
 export default {
   framework: '@storybook/html-vite',
   // Вкладка Code показывает HTML и CSS текущего примера.
   addons: ['@storybook/addon-docs'],
-  staticDirs: ['example-design', 'storybook/config', ...globSync('core/*/*.json')]
-    .map(path => ({ from: `../${path}`, to: `/${path.replaceAll('\\', '/')}` })),
+  staticDirs: [
+    { from: '../storybook/tokens.json', to: '/tokens.json' },
+    { from: '../example-design/icons', to: '/icons' },
+  ],
+  viteFinal(config) {
+    config.plugins.push({ name: 'example-tokens', configureServer: watchTokens });
+    return config;
+  },
   stories: ['../storybook/*.stories.js'],
   storySorts: [{
     order: [

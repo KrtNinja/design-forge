@@ -55,7 +55,7 @@ jobs:
           ref: ${{ matrix.sha }}
           persist-credentials: false
       - id: code
-        run: echo "key=storybook-${{ matrix.name }}-${{ hashFiles('.storybook/**', '**/storybook/*.js', '**/storybook/*.html', '**/storybook/*.css', 'core/**/*.js', 'package.json', 'package-lock.json') }}" >> "$GITHUB_OUTPUT"
+        run: echo "key=storybook-${{ matrix.name }}-${{ hashFiles('.storybook/**', '**/storybook/*.js', '**/storybook/*.html', '**/storybook/*.css', 'storybook/config/**', 'core/**/*.js', 'core/**/*.json', 'package.json', 'package-lock.json') }}" >> "$GITHUB_OUTPUT"
       - uses: actions/cache@v6
         id: storybook
         with:
@@ -71,6 +71,7 @@ jobs:
         run: |
           npm ci
           if test -f storybook-static/index.html; then
+            npm run build-tokens --if-present
             node --test
             node --input-type=module -e '
               import { cpSync, rmSync } from "node:fs";
