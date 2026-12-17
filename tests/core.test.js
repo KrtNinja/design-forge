@@ -32,15 +32,15 @@ test('Токены из руководств по типографике и от
   for (const [, id] of distances.matchAll(/`(ds\.[^`]+|space\d+)`/g)) assert.ok(spaces.has(id), id);
 });
 
+const projectDocs = ['README.md', 'REQUIREMENTS.md', 'AGENTS.md', 'storybook/README.md'];
+
 test('Документация соблюдает правила названий и единиц измерения', () => {
   const files = readdirSync('core', { recursive: true }).map(file => join('core', file));
-  for (const path of [...files, 'REQUIREMENTS.md']) {
+  for (const path of [...files, ...projectDocs]) {
     if (!/\.(md|html|json)$/.test(path)) continue;
     const text = readFileSync(path, 'utf8');
-    if (path !== 'REQUIREMENTS.md') {
-      assert.doesNotMatch(text, /(?<![\w-])(?:strict|srtict)(?![\w-])/i, path);
-    }
-    if (!path.endsWith('.json')) {
+    assert.doesNotMatch(text, /(?<![\w-])(?:strict|srtict)(?![\w-])/i, path);
+    if (!path.endsWith('.json') && (path.startsWith('core' + sep) || path === 'REQUIREMENTS.md')) {
       assert.doesNotMatch(text.replace(/<[^>]*>/g, ''), /\b(?:px|rem)\b|\d(?:px|rem)\b|корнев\S* кегл/iu, path);
     }
   }
@@ -70,7 +70,7 @@ test('Все локальные ссылки в документации ядр�
 });
 
 test('Ссылки из корневых документов и руководства по Storybook ведут к существующим файлам, папкам и разделам', () => {
-  checkLinks(resolve('.'), ['README.md', 'REQUIREMENTS.md', 'AGENTS.md', 'storybook/README.md']);
+  checkLinks(resolve('.'), projectDocs);
 });
 
 test('Для проверки JSON продукта достаточно одной папки core/', t => {
