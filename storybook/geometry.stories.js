@@ -52,6 +52,17 @@ function group({ radii, spacing }) {
   </div>`;
 }
 
+// Браузер вычитает оба отступа в единицах подключённого CSS.
+function hasInnerSpace(height, inset) {
+  const box = document.createElement('div');
+  box.hidden = true;
+  box.style.height = `max(0px, ${rem(height)} - 2 * ${inset})`;
+  document.body.append(box);
+  const remaining = getComputedStyle(box).height;
+  box.remove();
+  return Number.parseFloat(remaining) > 0;
+}
+
 function nested({ radii, spacing }) {
   const width = 160;
   const height = 96;
@@ -60,13 +71,14 @@ function nested({ radii, spacing }) {
     const distance = spacing['ds.sys.measurement.' + id];
     const inner = innerRadius(outer, distance);
     const label = `<code>${id}</code> · ${number(distance)}`;
-    if (2 * distance >= height) {
+    const inset = `var(--ds-sys-measurement-${id})`;
+    if (!hasInnerSpace(height, inset)) {
       return { label, sample: `<p>При высоте ${height} для внутреннего контура нет места. Уменьшите расстояние.</p>` };
     }
     return {
       label,
       sample: `<figure class="nested">
-        <div aria-hidden="true" style="--width: ${rem(width)}; --height: ${rem(height)}; --inset: var(--ds-sys-measurement-${id})">
+        <div aria-hidden="true" style="--width: ${rem(width)}; --height: ${rem(height)}; --inset: ${inset}">
           <i></i>
         </div>
         <figcaption>Внешний радиус <code>large</code> · ${radiusLabel(radii.large, outer)}<br>

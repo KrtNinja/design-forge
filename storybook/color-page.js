@@ -1,6 +1,6 @@
 import { preview } from './preview.js';
 import { textStyle } from './web.js';
-import { contrast, contrastingLabel, formatContrast } from '../core/colors/color-contrast.js';
+import { contrast, contrastingLabel, formatContrast, isOpaqueHex } from '../core/colors/color-contrast.js';
 import { paletteIssues, themeDifferences } from '../core/colors/color-palette.js';
 import { primaryTextRoles, themePicker } from './color-palette.js';
 import { colorPicker } from './color-picker.js';
@@ -169,9 +169,14 @@ function primaryComparison({ colors, name }, caption, { contrast: thresholds, ro
     <ul class="color-pairs scheme-samples">${variants.join('\n')}</ul>`;
 }
 
-function schemeRow(themes, [role, label]) {
-  const values = themes.map(({ colors, name }) => {
-    const hex = colors[role];
+function originalColor(sourceColors, role, name) {
+  const hex = sourceColors?.[role]?.[name];
+  return isOpaqueHex(hex) ? hex : '—';
+}
+
+function schemeRow({ themes, sourceColors }, [role, label]) {
+  const values = themes.map(({ name }) => {
+    const hex = originalColor(sourceColors, role, name);
     return `<td><i aria-hidden="true" data-scheme="${name}" style="background-color: var(--ds-sys-color-${role})"></i><code>${hex}</code></td>`;
   }).join('');
   return `<tr><th scope="row">${label}<code>${role}</code></th>${values}</tr>`;
@@ -195,22 +200,23 @@ function roleGroup(design, groups) {
   return picker + (cards.length ? `<ul class="color-pairs">${cards.join('\n')}</ul>` : '');
 }
 
-function swatch({ pairs, roleNames, contrast: thresholds }, colors, role) {
+function swatch({ scheme, sourceColors }, { name, colors }, role) {
+  const { pairs, roleNames, contrast: thresholds } = scheme;
   // У линий и эффектов нет обязательного цвета надписи. Подпись должна читаться и при ошибке в паре.
   const pair = pairs[role] ?? Object.values(pairs).find(p => p.contrast === 'text' && p.backgrounds.includes(role));
   const ink = pair?.foreground;
   const color = ink && ink !== role && contrast(colors[role], colors[ink]) >= thresholds.text
     ? `var(--ds-sys-color-${ink})` : contrastingLabel(colors[role]);
   return `<div data-role="${role}" style="background: var(--ds-sys-color-${role}); color: ${color}">
-    <span>${roleNames[role]}</span><code>${colors[role]}</code>
+    <span>${roleNames[role]}</span><code>${originalColor(sourceColors, role, name)}</code>
   </div>`;
 }
 
-function paletteRow({ themes, scheme }, columns) {
+function paletteRow(design, columns) {
   if (!columns.length) return '';
-  return themes.map(({ name, colors }) => {
-    const cells = columns.map(roles => `<li>${roles.map(role => swatch(scheme, colors, role)).join('')}</li>`);
-    return `<ul class="palette-row pair-${name}">${cells.join('')}</ul>`;
+  return design.themes.map(theme => {
+    const cells = columns.map(roles => `<li>${roles.map(role => swatch(design, theme, role)).join('')}</li>`);
+    return `<ul class="palette-row pair-${theme.name}">${cells.join('')}</ul>`;
   }).join('');
 }
 
@@ -244,9 +250,10 @@ function surfacePalette(design, groups) {
     + singleSwatches(design, roles.filter(role => !role.startsWith('surface')));
 }
 
-function paletteTable({ scheme, themes }, title) {
+function paletteTable(design, title) {
+  const { scheme, themes } = design;
   const headers = themes.map(({ label }) => `<th scope="col">${label}</th>`);
-  const rows = Object.entries(scheme.roleNames).map(row => schemeRow(themes, row));
+  const rows = Object.entries(scheme.roleNames).map(row => schemeRow(design, row));
   return `<details><summary>${title}</summary><div class="scheme-values"><table>
     <thead><tr><th scope="col">Роль</th>${headers.join('')}</tr></thead>
     <tbody>${rows.join('\n')}</tbody>
@@ -268,7 +275,7 @@ function report({ themes, scheme }) {
   const confirmation = themes.length > 1 ? ' Фиксированные цвета в обеих темах совпадают.' : '';
   return issues.length
     ? `<p><strong>Проверьте цветовую схему</strong></p><ul>${issues.map(issue => `<li>${issue}</li>`).join('')}</ul>`
-    : `<p>Все проверенные пары соответствуют порогам контраста в исходной палитре.${confirmation}</p>`;
+    : `<p>Все проверенные пары соответствуют порогам контраста.${confirmation}</p>`;
 }
 
 export function roles(design) {
@@ -293,7 +300,7 @@ export function palette(design) {
       <h2>Инверсные цвета</h2>${singleSwatches(design, activeRoles(design, 'inverse'))}
       <h2>Тень и затемнение</h2>${singleSwatches(design, activeRoles(design, 'effects'))}
     </div>
-    ${paletteTable(design, 'Значения по темам')}${report(design)}`;
+    ${paletteTable(design, 'Исходные значения по темам')}${report(design)}`;
 }
 
 export function match(design) {

@@ -87,11 +87,44 @@ test('При изменении исходных данных Storybook обно
 test('Storybook читает готовый tokens.json при каждом открытии страницы', async t => {
   const original = readFileSync('example-design/tokens.json', 'utf8');
   let data;
+  let applied;
   function reset() {
     data = JSON.parse(original);
+    applied = structuredClone(data.ds.sys);
     return data.ds.sys;
   }
+  function twoThemes() {
+    const sys = reset();
+    for (const pair of Object.values(sys.color)) {
+      pair.light ??= pair.dark;
+      pair.dark ??= pair.light;
+    }
+    applied.color = structuredClone(sys.color);
+    return sys;
+  }
   reset();
+
+  // Подменяем вычисленные стили независимо от ответа fetch с исходными значениями.
+  globalThis.document = {
+    addEventListener() {},
+    body: { append() {} },
+    createElement: () => ({ style: {}, dataset: {}, append() {}, remove() {} }),
+  };
+  globalThis.getComputedStyle = ({ dataset, style }) => {
+    if (style.height) {
+      const [, height, token] = style.height.match(/([\d.]+)rem - 2 \* var\(--ds-sys-measurement-(\w+)\)/);
+      return { height: Math.max(0, Number(height) * 16 - 2 * applied.measurement[token]) + 'px' };
+    }
+    const name = dataset.scheme;
+    return {
+      colorScheme: applied.color.primary[name] ? name : 'normal',
+      getPropertyValue: key => applied.color[key.slice('--ds-sys-color-'.length)][name],
+    };
+  };
+  t.after(() => {
+    delete globalThis.document;
+    delete globalThis.getComputedStyle;
+  });
 
   const vite = await createServer({ server: { middlewareMode: true, hmr: false, watch: null } });
   t.after(() => vite.close());
@@ -200,6 +233,7 @@ test('Storybook читает готовый tokens.json при каждом от
     }
     applyTheme('light', { primary: '#AABBCC', 'on-primary': '#AABBCC', success: '#BBDDCC', 'on-error': '#123456', 'on-warning': '#102030' });
     applyTheme('dark', { primary: '#FFCCBB', focus: '#BBDDCC', 'inverse-primary': '#335577', shadow: '#123456', scrim: '#234567' });
+    applied.color = structuredClone(sys.color);
     const color = await render(stories.Color);
     assert.doesNotMatch(color, /--ds-sys-color-[\w-]+\s*:/);
     assert.ok(color.includes('background: var(--ds-sys-color-primary); color: var(--ds-sys-color-on-primary)'));
@@ -250,16 +284,71 @@ test('Storybook читает готовый tokens.json при каждом от
       }
     }
     sys.color['on-primary-fixed-variant'] = { light: '#143014', dark: '#143014' };
+    applied.color = structuredClone(sys.color);
     const fixed = await render(stories.Color);
     assert.equal(fixed.match(/name="on-primary-fixed-variant" value="#143014"/g).length, 1);
     assert.ok(fixed.includes('Пояснение <code>on-primary-fixed-variant</code></span> <code>#143014</code>'));
     sys.color['primary-fixed'] = { light: '#ABCDEF', dark: '#ACDEFF' };
+    applied.color = structuredClone(sys.color);
     for (const story of [stories.Baseline, stories.CustomBrand]) {
       assert.match(await render(story), /primary-fixed — укажите один цвет во всех темах .*#ABCDEF.*#ACDEFF/);
     }
     const different = await render(stories.Color);
     assert.match(different, /name="primary-fixed" value="#ABCDEF"/);
     assert.match(different, /name="primary-fixed" value="#ACDEFF"/);
+  });
+
+  await t.test('Цвет подписи, выбор пары и контраст зависят от CSS, код на плашке — от JSON', async () => {
+    const sys = twoThemes();
+    for (const name of ['light', 'dark']) {
+      applied.color.primary[name] = '#000000';
+      applied.color['on-primary'][name] = '#FFFFFF';
+    }
+    const label = html => html.match(/data-role="on-primary" style="([^"]+)"/)[1];
+    const sample = html => html.match(/<ul class="color-pairs scheme-samples">[\s\S]*?<\/ul>/)[0];
+    const before = sample(await render(stories.CustomBrand));
+    assert.match(before, /<strong>21:1<\/strong>/);
+    for (const name of ['light', 'dark']) {
+      sys.color.primary[name] = '#FFEEDD';
+      sys.color['on-primary'][name] = '#000000';
+    }
+    const palette = await render(stories.Baseline);
+    assert.match(label(palette), /color: black/);
+    assert.match(palette, /data-role="on-primary"[^>]+>\s*<span>[^<]+<\/span><code>#000000<\/code>/);
+    assert.equal(sample(await render(stories.CustomBrand)), before);
+    for (const name of ['light', 'dark']) applied.color['on-primary'][name] = '#000000';
+    assert.match(label(await render(stories.Baseline)), /color: white/);
+    assert.match(sample(await render(stories.CustomBrand)), /<strong>1:1<\/strong> · Недостаточно для обычного текста/);
+  });
+
+  await t.test('Доступные темы и тема по умолчанию определяются по CSS', async () => {
+    const sys = twoThemes();
+    for (const pair of Object.values(sys.color)) delete pair.light;
+    const overview = await render(stories.Overview);
+    assert.match(overview, /<section data-scheme="light">/);
+    assert.equal(overview.match(/name="color-scheme"/g).length, 2);
+    assert.match(await render(stories.Baseline), /data-role="primary"[^>]+>\s*<span>[^<]+<\/span><code>—<\/code>/);
+    twoThemes();
+    for (const pair of Object.values(applied.color)) delete pair.light;
+    const dark = await render(stories.Overview);
+    assert.match(dark, /<section data-scheme="dark">/);
+    assert.doesNotMatch(dark, /name="color-scheme"/);
+    for (const pair of Object.values(applied.color)) delete pair.dark;
+    await assert.rejects(render(stories.Overview), /tokens.css/);
+  });
+
+  await t.test('Вложенный контур скрывается только при нехватке места по CSS', async () => {
+    const sys = reset();
+    sys.measurement.space200 = 48;
+    applied.measurement.space200 = 16;
+    const fits = await render(stories.Geometry);
+    assert.ok(fits.includes('--inset: var(--ds-sys-measurement-space200)'));
+    assert.ok(fits.includes('<code>space200</code> · 48'));
+    sys.measurement.space200 = 16;
+    applied.measurement.space200 = 48;
+    const empty = await render(stories.Geometry);
+    assert.ok(!empty.includes('--inset: var(--ds-sys-measurement-space200)'));
+    assert.match(empty, /для внутреннего контура нет места/);
   });
 
   await t.test('Продукт с одной темой', async () => {
@@ -270,6 +359,7 @@ test('Storybook читает готовый tokens.json при каждом от
       }
       sys.color.primary[name] = '#123456';
       sys.color['on-primary'][name] = '#FEDCBA';
+      applied.color = structuredClone(sys.color);
       const custom = await render(stories.CustomBrand);
       const color = await render(stories.Color);
       const palette = await render(stories.Baseline);
