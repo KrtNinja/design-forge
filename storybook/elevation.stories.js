@@ -1,3 +1,4 @@
+import { levels } from '../core/elevation/elevation.rules.json';
 import { preview } from './preview.js';
 import { shadowCSS, textStyle } from './web.js';
 import { themePicker, themeStyles } from './color-palette.js';
@@ -6,7 +7,7 @@ import panel from './elevation.html?raw';
 
 const number = new Intl.NumberFormat('ru-RU', { maximumSignificantDigits: 15, useGrouping: false }).format;
 
-function scale({ levels, depth, themes }) {
+function scale({ depth, themes }) {
   const samples = levels.map(({ use }, i) => `<li>
     <span class="depth-sample" aria-hidden="true" style="box-shadow: ${shadowCSS(depth.shadow['level' + i])}"></span>
     <strong>${i ? '+' + i : '0'}</strong>
@@ -16,21 +17,21 @@ function scale({ levels, depth, themes }) {
 }
 
 function layer(item) {
-  return item ? [item.offsetY, item.blur, item.spread].map(number).join(' / ') : '—';
+  return item ? `${[item.offsetY, item.blur, item.spread].map(number).join(' / ')} · ${number(item.opacity)} %` : '—';
 }
 
-function values({ depth, elevation }) {
+function values({ depth }) {
   const rows = Object.entries(depth.elevation).map(([id, height]) => {
     const [key, ambient] = depth.shadow[id];
     return `<tr><th scope="row"><code>${id}</code></th><td>${number(height)}</td>
       <td>${layer(key)}</td><td>${layer(ambient)}</td></tr>`;
   });
   return `<table class="scale">
-    <caption>Масштаб тени — ${number(elevation.shadowScale)}. Затемнение — ${number(depth.opacity.scrim)} %.
-      В слоях указаны смещение вниз, размытие и расширение.</caption>
+    <caption>Затемнение — ${number(depth.opacity.scrim)} %.
+      Слои тени — смещение вниз / размытие / расширение · непрозрачность.</caption>
     <thead><tr><th scope="col">Уровень</th><th scope="col">Высота</th>
-      <th scope="col">Ближний слой · ${number(elevation.keyOpacity)} %</th>
-      <th scope="col">Рассеянный слой · ${number(elevation.ambientOpacity)} %</th></tr></thead>
+      <th scope="col">Ближний слой</th>
+      <th scope="col">Рассеянный слой</th></tr></thead>
     <tbody>${rows.join('\n')}</tbody>
   </table>`;
 }
@@ -49,5 +50,5 @@ export const Elevation = {
 }
 .depth-guide .depth-screen thead th { ${textStyle(type['ds.sys.typescale.title-small'])} }`;
     return { html, css: css + styles + themeStyles(themes, '.depth-guide > section') };
-  }, { elevation: true }),
+  }),
 };

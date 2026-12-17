@@ -35,5 +35,5 @@ export const Overview = {
         ${card('отступы--spacing', 'Отступы', gaps.join(''))}
       </nav>`;
     return { html, css: css + themeStyles(themes, '.overview > section') };
-  }, { elevation: true }),
+  }),
 };

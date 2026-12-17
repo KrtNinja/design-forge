@@ -1,3 +1,5 @@
+import roles from '../core/typography/typography-roles.json' with { type: 'json' };
+import { variants as typeVariants } from '../core/typography/typography.rules.json';
 import { preview } from './preview.js';
 import { textStyle } from './web.js';
 import css from './typography.css?raw';
@@ -7,15 +9,19 @@ export default { title: 'Стили/Типографика' };
 
 const number = new Intl.NumberFormat('ru-RU', { maximumSignificantDigits: 21, useGrouping: false }).format;
 
-function showScale({ scale, web }) {
-  const variants = scale.map(({ prefix, label, styles }, index) => {
-    const rows = styles.map(({ id, name, style }) => `
+function showScale({ type, web }) {
+  const variants = Object.values(typeVariants).map(({ prefix, label }, index) => {
+    const rows = Object.entries(roles).flatMap(([role, sizes]) => Object.entries(sizes).map(([size, name]) => {
+      const id = `${prefix}.${role}-${size}`;
+      const style = type[id];
+      return `
       <tr>
         <th scope="row"><span data-type="${id}">${name}</span><code>${id}</code></th>
         <td>${number(style.size)} / ${number(style['line-height'])}</td>
         <td>${number(style.weight)}</td>
         <td>${number(style.tracking)}</td>
-      </tr>`);
+      </tr>`;
+    }));
     return `<label><input type="radio" name="variant" value="${prefix}"${index === 0 ? ' checked' : ''}>${label}</label>
       <table class="scale" aria-label="${label} вариант">
         <thead><tr><th scope="col">Назначение и токен</th><th scope="col">Кегль / высота строки</th>
@@ -34,5 +40,5 @@ export const Screen = {
     const styles = Object.entries(design.type).map(([id, style]) =>
       `.typography [data-type="${id}"] { ${textStyle(style)} }`);
     return { html, css: css + styles.join('\n') };
-  }, { typography: true }),
+  }),
 };
