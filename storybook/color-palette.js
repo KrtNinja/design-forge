@@ -1,4 +1,4 @@
-import { contrast } from '../../core/colors/color-contrast.js';
+import { contrast } from '../core/colors/color-contrast.js';
 import { variables } from './web.js';
 
 export function primaryTextRoles(colors) {

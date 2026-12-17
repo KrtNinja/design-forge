@@ -1,14 +1,10 @@
-import { documented } from './guide.js';
-import { markdownPage } from './markdown-page.js';
-import { topics } from './styles.js';
-import { scaledSize, textStyle } from './web.js';
+import { preview } from './preview.js';
+import { drawings, sign, scaledSize, textStyle } from './web.js';
 import css from './icons.css?raw';
 import comparison from './icons.html?raw';
 
 export default { title: 'Стили/Иконки' };
 
-const drawings = ['clock', 'add', 'mail', 'document'];
-const sign = name => `<i aria-hidden="true" style="mask-image: url('./example/design/icons/${name}.svg')"></i>`;
 const number = new Intl.NumberFormat('ru-RU', { maximumSignificantDigits: 21 }).format;
 
 function samples({ themes }, sizes, line) {
@@ -31,21 +27,18 @@ function grid() {
 
 export const Icons = {
   name: 'Иконки',
-  ...documented(docs => {
-    const sizes = docs.web.iconPreviewSizes;
+  ...preview('icon-guide', design => {
+    const sizes = design.web.iconPreviewSizes;
     if (!Array.isArray(sizes) || !sizes.length || sizes.some(size => !Number.isFinite(size) || size <= 0)) {
       throw new Error('В iconPreviewSizes укажите размеры для сравнения числами больше нуля');
     }
-    const style = docs.type['ds.sys.typescale.body-large'];
-    const html = markdownPage(docs, {
-      topic: topics.icons, className: 'icon-guide',
-      demos: { grid, comparison: () => samples(docs, sizes, style['line-height']) },
-    });
+    const style = design.type['ds.sys.typescale.body-large'];
+    const html = `${samples(design, sizes, style['line-height'])}<h2>Сетка</h2>${grid()}`;
     const selection = sizes.map((size, index) =>
       `.icon-comparison:has([name="icon-size"][value="${index}"]:checked) .icon-line-stage {
         --size: ${scaledSize(size)};
         --inline-size: ${scaledSize(size, 'text')};
       }`);
     return { html, css: css + `.icon-guide .icon-line { ${textStyle(style)} }` + selection.join('\n') };
-  }, { pagePath: topics.icons.page }),
+  }),
 };

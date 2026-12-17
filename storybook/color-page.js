@@ -1,20 +1,11 @@
-import { markdownPage } from './markdown-page.js';
+import { preview } from './preview.js';
 import { shadowCSS, textStyle } from './web.js';
-import { documented } from './guide.js';
-import { topics } from './styles.js';
-import { contrast, contrastingLabel, formatContrast } from '../../core/colors/color-contrast.js';
-import { paletteIssues, themeDifferences } from '../../core/colors/color-palette.js';
+import { contrast, contrastingLabel, formatContrast } from '../core/colors/color-contrast.js';
+import { paletteIssues, themeDifferences } from '../core/colors/color-palette.js';
 import { primaryTextRoles, themePicker, themeStyles } from './color-palette.js';
 import { colorPicker } from './color-picker.js';
 import css from './colors.css?raw';
 import effectsCSS from './color-effects.css?raw';
-
-const stories = {
-  'color-roles.md': topics.color.id,
-  '../elevation/elevation.md': topics.elevation.id,
-  'baseline.md': 'стили-цвет-цветовая-схема--baseline',
-  'custom-brand.md': 'стили-цвет-цветовая-схема--custom-brand',
-};
 
 function colorField(label, role, value) {
   return `<label><span>${label} <code>${role}</code></span> <code>${value}</code>
@@ -57,12 +48,12 @@ function roleOption(label, group, background, foreground, index, cards) {
   <ul class="color-pairs">${cards}</ul>`;
 }
 
-function surfacePicker(docs, backgrounds) {
-  const { pairs } = docs.scheme;
+function surfacePicker(design, backgrounds) {
+  const { pairs } = design.scheme;
   const options = backgrounds.map((background, index) => {
     const { foreground } = pairs[background];
-    return roleOption(docs.scheme.roleNames[background], 'surface', background, foreground, index,
-      pairCard(docs, background) + pairCard(docs, 'on-surface-variant', background));
+    return roleOption(design.scheme.roleNames[background], 'surface', background, foreground, index,
+      pairCard(design, background) + pairCard(design, 'on-surface-variant', background));
   });
   return `<fieldset class="role-picker surface-picker"><legend>Фон примера</legend>${options.join('\n')}</fieldset>`;
 }
@@ -194,22 +185,15 @@ function roleEntries({ roles }, groups) {
   });
 }
 
-function roleGroup(docs, groups) {
-  const { pairs } = docs.scheme;
-  const roles = activeRoles(docs, groups).filter(key => pairs[key]);
+function roleGroup(design, groups) {
+  const { pairs } = design.scheme;
+  const roles = activeRoles(design, groups).filter(key => pairs[key]);
   // Основной текст и пояснение показываем рядом на одном выбранном фоне.
   const variant = 'on-surface-variant';
   const surfaces = roles.includes(variant) ? pairs[variant].backgrounds : [];
-  const picker = surfaces.length ? surfacePicker(docs, surfaces) : '';
-  const cards = roles.filter(key => key !== variant && !surfaces.includes(key)).map(key => pairCard(docs, key));
+  const picker = surfaces.length ? surfacePicker(design, surfaces) : '';
+  const cards = roles.filter(key => key !== variant && !surfaces.includes(key)).map(key => pairCard(design, key));
   return picker + (cards.length ? `<ul class="color-pairs">${cards.join('\n')}</ul>` : '');
-}
-
-function pendingRoles({ scheme }, title) {
-  const entries = Object.values(scheme.roles).flatMap(group => Object.entries(group))
-    .filter(([key]) => !scheme.roleNames[key])
-    .map(([key, label]) => `<div><dt><code>${key}</code></dt><dd>${label}</dd></div>`);
-  return entries.length ? `<details><summary>${title}</summary><dl class="pending">${entries.join('\n')}</dl></details>` : '';
 }
 
 function swatch({ pairs, roleNames, contrast: thresholds }, colors, role) {
@@ -235,30 +219,30 @@ function activeRoles({ scheme }, groups) {
   return roleEntries(scheme, groups).map(([role]) => role).filter(role => scheme.roleNames[role]);
 }
 
-function pairedPalette(docs, groups) {
-  const { pairs } = docs.scheme;
-  const columns = activeRoles(docs, groups).filter(role => pairs[role]).map(role => [role, pairs[role].foreground]);
+function pairedPalette(design, groups) {
+  const { pairs } = design.scheme;
+  const columns = activeRoles(design, groups).filter(role => pairs[role]).map(role => [role, pairs[role].foreground]);
   const accents = columns.filter(([role]) => !role.endsWith('-container'));
   const containers = columns.filter(([role]) => role.endsWith('-container'));
-  return paletteRow(docs, accents) + paletteRow(docs, containers);
+  return paletteRow(design, accents) + paletteRow(design, containers);
 }
 
-function fixedPalette(docs) {
-  const { pairs } = docs.scheme;
-  return paletteRow(docs, fixedPairs(docs.scheme).map(key =>
+function fixedPalette(design) {
+  const { pairs } = design.scheme;
+  return paletteRow(design, fixedPairs(design.scheme).map(key =>
     [...pairs[key].backgrounds, pairs[key].foreground, pairs[key + '-variant'].foreground]));
 }
 
-function singleSwatches(docs, roles) {
-  return paletteRow(docs, roles.map(role => [role]));
+function singleSwatches(design, roles) {
+  return paletteRow(design, roles.map(role => [role]));
 }
 
-function surfacePalette(docs, groups) {
-  const roles = activeRoles(docs, groups);
+function surfacePalette(design, groups) {
+  const roles = activeRoles(design, groups);
   const surfaces = roles.filter(role => role.startsWith('surface'));
-  return singleSwatches(docs, surfaces.filter(role => !role.startsWith('surface-container')))
-    + singleSwatches(docs, surfaces.filter(role => role.startsWith('surface-container')))
-    + singleSwatches(docs, roles.filter(role => !role.startsWith('surface')));
+  return singleSwatches(design, surfaces.filter(role => !role.startsWith('surface-container')))
+    + singleSwatches(design, surfaces.filter(role => role.startsWith('surface-container')))
+    + singleSwatches(design, roles.filter(role => !role.startsWith('surface')));
 }
 
 function paletteTable({ scheme, themes }, title) {
@@ -289,35 +273,39 @@ function report({ themes, scheme }) {
     : `<p>Все проверенные пары соответствуют порогам контраста.${confirmation}</p>`;
 }
 
-const demos = {
-  picker: ({ themes, pagePath }) => {
-    const hint = pagePath.endsWith('/color-roles.md')
-      ? '<p>Нажмите на образец рядом с кодом цвета, чтобы изменить его и пересчитать контраст. Изменения в файле не сохраняются.</p>' : '';
-    return hint + themePicker(themes);
-  },
-  roles: roleGroup,
-  fixed: fixedPicker,
-  notice,
-  effects,
-  pending: pendingRoles,
-  palette: paletteTable,
-  paired: pairedPalette,
-  'fixed-palette': fixedPalette,
-  surfaces: surfacePalette,
-  swatches: (docs, groups) => singleSwatches(docs, activeRoles(docs, groups)),
-  match: docs => colorPicker(docs, docs.scheme.roleNames.primary) + '<p>Подбор цвета не меняет файл палитры.</p>',
-  comparison,
-  report,
-};
+export function roles(design) {
+  return `${themePicker(design.themes)}
+    <h2>Акценты</h2>${roleGroup(design, 'primary secondary tertiary')}
+    <h2>Состояния</h2>${roleGroup(design, 'states error')}
+    <h2>Фиксированные акценты</h2>${fixedPicker(design)}
+    <h2>Поверхности и текст</h2>${roleGroup(design, 'surface text')}
+    <h2>Контуры и фокус</h2>${roleGroup(design, 'outline focus')}
+    <h2>Инверсные цвета</h2>${notice(design)}
+    <h2>Тень и затемнение</h2>${effects(design)}`;
+}
 
-function renderPage(docs) {
-  const { type, themes, navigation, colorTitle } = docs;
-  const html = markdownPage(docs, {
-    topic: topics.color, className: 'color-guide', demos, stories, navigation, navLabel: colorTitle,
-  });
+export function palette(design) {
+  return `${themePicker(design.themes)}
+    <div class="role-palette">
+      <h2>Акценты</h2>${pairedPalette(design, 'primary secondary tertiary')}
+      <h2>Состояния</h2>${pairedPalette(design, 'states error')}
+      <h2>Фиксированные акценты</h2>${fixedPalette(design)}
+      <h2>Поверхности и текст</h2>${surfacePalette(design, 'surface text')}
+      <h2>Контуры и фокус</h2>${singleSwatches(design, activeRoles(design, 'outline focus'))}
+      <h2>Инверсные цвета</h2>${singleSwatches(design, activeRoles(design, 'inverse'))}
+      <h2>Тень и затемнение</h2>${singleSwatches(design, activeRoles(design, 'effects'))}
+    </div>
+    ${paletteTable(design, 'Значения по темам')}${report(design)}`;
+}
 
+export function match(design) {
+  return `${colorPicker(design, design.scheme.roleNames.primary)}
+    <h2>Палитра примера</h2>${comparison(design, 'Сравнить надписи на основной заливке')}${report(design)}`;
+}
+
+function colorStyles({ type, themes, depth }) {
   const styles = `
-.color-guide .role-palette h3 { ${textStyle(type['ds.sys.typescale.title-medium'])} }
+.color-guide .role-palette h2 { ${textStyle(type['ds.sys.typescale.title-medium'])} }
 .color-guide .palette-row li > div:first-child span { ${textStyle(type['ds.sys.typescale.title-small'])} }
 @container (min-width: 12rem) {
   .color-guide .palette-row li > div:first-child span { ${textStyle(type['ds.sys.typescale.title-medium'])} }
@@ -330,9 +318,12 @@ function renderPage(docs) {
 .color-guide .fixed-samples output { ${textStyle(type['ds.sys.typescale.body-medium'])} }
 .color-guide .pair-values { ${textStyle(type['ds.sys.typescale.body-small'])} }`;
 
-  return { html, css: themeStyles(themes, '.color-guide') + css + (docs.depth ? effectsCSS : '') + styles };
+  return themeStyles(themes, '.color-guide') + css + (depth ? effectsCSS : '') + styles;
 }
 
-export function colorPage(file) {
-  return documented(renderPage, { pagePath: 'core/colors/' + file });
+export function colorPage(render, options) {
+  return preview('color-guide', design => ({
+    html: render(design),
+    css: colorStyles(design),
+  }), options);
 }

@@ -1,7 +1,5 @@
+import { preview } from './preview.js';
 import { shadowCSS, textStyle } from './web.js';
-import { documented } from './guide.js';
-import { markdownPage } from './markdown-page.js';
-import { topics } from './styles.js';
 import { themePicker, themeStyles } from './color-palette.js';
 import css from './elevation.css?raw';
 import panel from './elevation.html?raw';
@@ -41,12 +39,9 @@ export default { title: 'Стили/Тени и глубина' };
 
 export const Elevation = {
   name: 'Тени и глубина',
-  ...documented(docs => {
-    const html = markdownPage(docs, {
-      topic: topics.elevation, className: 'depth-guide', demos: { scale, panel: () => panel, values },
-      stories: { '../colors/color-roles.md': topics.color.id },
-    });
-    const { type, depth, themes } = docs;
+  ...preview('depth-guide', design => {
+    const { type, depth, themes } = design;
+    const html = `${scale(design)}${panel}<h2>Параметры теней</h2>${values(design)}`;
     const styles = `
 .depth-guide .depth-screen {
   ${textStyle(type['ds.sys.typescale.body-medium'])}
@@ -54,5 +49,5 @@ export const Elevation = {
 }
 .depth-guide .depth-screen thead th { ${textStyle(type['ds.sys.typescale.title-small'])} }`;
     return { html, css: css + styles + themeStyles(themes, '.depth-guide > section') };
-  }, { pagePath: topics.elevation.page }),
+  }, { elevation: true }),
 };

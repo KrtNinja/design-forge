@@ -1,27 +1,7 @@
 .color-guide {
-  & .sections { margin-block-start: .5rem; background: var(--plane); border-radius: 1rem; padding: .25rem; }
-  & .sections ul, & .sections li { display: flex; align-items: center; flex-wrap: wrap; gap: .25rem; }
-  & .sections :is(li, ul ul) { flex: 1 1 auto; }
-  & .sections > ul > li + li { padding-inline: .75rem .125rem; gap: .75rem; color: var(--muted); font-size: var(--data-size); }
-  & .sections a { flex: 1; padding: .75rem .5rem; text-align: center; color: var(--guide-text); font-size: 1rem; border-radius: .875rem; text-decoration: none; font-weight: var(--emphasis); }
-  & .sections a:is([aria-current], :hover, :focus-visible) { background: color-mix(in srgb, var(--primary) 20%, var(--guide-background)); }
-  & > section > h2:not(:first-child) { margin-block-start: 2rem; }
-  & > section > :is(h3, details) { margin-block-start: var(--ds-sys-measurement-space200); }
+  & > section > details { margin-block-start: var(--ds-sys-measurement-space200); }
   & > section > details summary { color: var(--accent); cursor: pointer; }
-  & > section > ol { padding-inline-start: var(--ds-sys-measurement-space300); margin-block: var(--ds-sys-measurement-space100); }
-  & > section > ol li + li { margin-block-start: var(--ds-sys-measurement-space50); }
-  & > section > table, & .scheme-picker { margin-block-start: 1rem; }
-  & .pending {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
-    gap: var(--ds-sys-measurement-space150) var(--ds-sys-measurement-space200);
-    margin: var(--ds-sys-measurement-space150) 0 0;
-    padding: var(--ds-sys-measurement-space200);
-    background: var(--plane);
-    border-radius: var(--radius-medium);
-    font-size: var(--data-size);
-  }
-  & .pending dd { margin: .125rem 0 0; color: var(--muted); }
+  & > section > ul:not(.color-pairs) { list-style: disc; padding-inline-start: var(--ds-sys-measurement-space300); }
   & .color-pairs li, & .scheme-values table { background: var(--surface-container); color: var(--on-surface); }
   & .role-palette {
     padding: var(--ds-sys-measurement-space150);
@@ -29,7 +9,7 @@
     color: var(--on-surface);
     border-radius: var(--radius-large);
   }
-  & .role-palette h3:not(:first-child) { margin-block-start: var(--ds-sys-measurement-space200); }
+  & .role-palette h2:not(:first-child) { margin-block-start: var(--ds-sys-measurement-space200); }
   & .palette-row {
     display: flex;
     flex-wrap: wrap;

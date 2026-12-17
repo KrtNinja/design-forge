@@ -1,5 +1,5 @@
-import common from './guide.css?raw';
-import { loadDocuments } from './documents.js';
+import common from './preview.css?raw';
+import { loadDesign } from './design.js';
 import { rem, scaledSize, textStyle, variables } from './web.js';
 
 function dimensions(values, scale) {
@@ -15,7 +15,6 @@ function baseStyles({ web, themes, type, spacing, radii }) {
   --edge: ${web.borderPx}px;
   --emphasis: ${heading.weight};
   --data-size: ${rem(data.size)};
-  --data-line: calc(${data['line-height']} / ${data.size});
   --font: ${JSON.stringify(web.font)}, system-ui, sans-serif;
 ${variables(web.guide)}
 ${variables(themes[0].colors)}
@@ -27,7 +26,7 @@ ${variables(dimensions(radii, 'radius'), 'radius-')}
 .guide h3 { ${textStyle(heading)} }`;
 }
 
-export function documented(createPage, options) {
+export function preview(className, createPage, options) {
   return {
     parameters: {
       layout: 'fullscreen',
@@ -36,14 +35,14 @@ export function documented(createPage, options) {
       interactions: { disable: true },
       docs: { source: { type: 'dynamic', language: 'html' } },
     },
-    loaders: [async () => ({ docs: await loadDocuments(options) })],
-    render: (_, { loaded: { docs } }) => {
-      const { html, css } = createPage(docs);
-      return `<style>\n${common}\n${baseStyles(docs)}\n${css}</style>\n${html}`;
+    loaders: [async () => ({ design: await loadDesign(options) })],
+    render: (_, { name, loaded: { design } }) => {
+      const { html, css } = createPage(design);
+      return `<style>\n${common}\n${baseStyles(design)}\n${css}</style>
+        <main class="guide ${className}" lang="ru">
+          <h1>${name}</h1>
+          <section>${html}</section>
+        </main>`;
     },
   };
-}
-
-export function diagram({ background, drawing }) {
-  return `<svg class="diagram" aria-hidden="true" viewBox="0 0 480 212" style="background:${background}">${drawing}</svg>`;
 }

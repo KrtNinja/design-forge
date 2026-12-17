@@ -4,21 +4,48 @@ import { cpSync, mkdtempSync, readdirSync, readFileSync, readlinkSync, rmSync, w
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve, sep } from 'node:path';
 import test from 'node:test';
+import spacing from '../core/spacing/spacing.rules.json' with { type: 'json' };
 import { customPalette, customScale } from './values.js';
 
-test('Код, данные и документация ядра не ссылаются на docs/, example/ и Storybook', () => {
+test('Код, данные и документация ядра не ссылаются на docs/, example-design/ и Storybook', () => {
   const violations = [];
   for (const entry of readdirSync('core', { recursive: true, withFileTypes: true })) {
     if (entry.isDirectory()) continue;
     const file = join(entry.parentPath, entry.name);
     const source = entry.isSymbolicLink() ? readlinkSync(file) : readFileSync(file, 'utf8');
     for (const [index, line] of source.split(/\r?\n/).entries()) {
-      if (/\b(?:example|docs)(?=[/\\"'`)>?#]|$)|\bstorybook\b/i.test(line)) {
+      if (/\b(?:example(?:-design)?|docs)(?=[/\\"'`)>?#]|$)|\bstorybook\b|<!--\s*demo:/i.test(line)) {
         violations.push(`${file}:${index + 1} — ${line.trim()}`);
       }
     }
   }
   assert.equal(violations.length, 0, violations.join('\n'));
+});
+
+test('Токены из руководств по типографике и отступам есть в шкалах', () => {
+  const type = customScale();
+  const typography = readFileSync('core/typography/typography.md', 'utf8');
+  for (const [, id] of typography.matchAll(/`(ds\.[^`]+)`/g)) assert.ok(type[id], id);
+
+  const spaces = new Set(spacing.percentages.flatMap(n => [spacing.prefix + n, 'space' + n]));
+  const distances = readFileSync('core/spacing/spacing.md', 'utf8');
+  for (const [, id] of distances.matchAll(/`(ds\.[^`]+|space\d+)`/g)) assert.ok(spaces.has(id), id);
+});
+
+test('Документация соблюдает правила названий и единиц измерения', () => {
+  for (const dir of ['core', 'docs']) {
+    for (const file of readdirSync(dir, { recursive: true })) {
+      if (!/\.(md|html|json)$/.test(file)) continue;
+      const path = join(dir, file);
+      const text = readFileSync(path, 'utf8');
+      if (path !== join('docs', 'product-requirements.md')) {
+        assert.doesNotMatch(text, /(?<![\w-])(?:strict|srtict)(?![\w-])/i, path);
+      }
+      if (!file.endsWith('.json')) {
+        assert.doesNotMatch(text.replace(/<[^>]*>/g, ''), /\b(?:px|rem)\b|\d(?:px|rem)\b|корнев\S* кегл/iu, path);
+      }
+    }
+  }
 });
 
 test('Все локальные ссылки в документации ядра открываются внутри core/', () => {

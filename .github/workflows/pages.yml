@@ -55,7 +55,7 @@ jobs:
           ref: ${{ matrix.sha }}
           persist-credentials: false
       - id: code
-        run: echo "key=storybook-${{ matrix.name }}-${{ hashFiles('.storybook/**', 'example/storybook/**', 'core/**/*.js', 'package.json', 'package-lock.json') }}" >> "$GITHUB_OUTPUT"
+        run: echo "key=storybook-${{ matrix.name }}-${{ hashFiles('.storybook/**', '**/storybook/*.js', '**/storybook/*.html', '**/storybook/*.css', 'core/**/*.js', 'package.json', 'package-lock.json') }}" >> "$GITHUB_OUTPUT"
       - uses: actions/cache@v6
         id: storybook
         with:
@@ -83,6 +83,7 @@ jobs:
               }
             '
           else
+            node --test tests/*.test.js
             npm run build-storybook
           fi
       - name: Сохранить название каталога внутри архива

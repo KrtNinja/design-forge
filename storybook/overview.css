@@ -1,0 +1,38 @@
+.overview .topics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: var(--ds-sys-measurement-space200);
+  margin-block-start: 1rem;
+
+  & a {
+    display: grid;
+    grid-template-rows: 1fr auto;
+    border-radius: var(--radius-large);
+    border: var(--edge) solid var(--outline-variant);
+    background: var(--surface);
+    color: var(--on-surface);
+    text-decoration: none;
+  }
+  & a:is(:hover, :focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }
+  & h2 {
+    padding: var(--ds-sys-measurement-space200);
+    font-size: 1.125rem;
+    border-block-start: var(--edge) solid var(--outline-variant);
+  }
+  & a > div {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: var(--ds-sys-measurement-space200);
+    padding: var(--ds-sys-measurement-space200);
+    min-block-size: 6rem;
+  }
+  & i { display: block; inline-size: 2.5rem; block-size: 2.5rem; }
+  & .swatch { border-radius: 50%; }
+  & .sheet { background: var(--surface-container); border-radius: var(--radius-medium); }
+  & .corner { background: var(--primary-container); border: var(--edge) solid var(--primary); }
+  & .icon { background: currentColor; mask: center / contain no-repeat; inline-size: 2rem; block-size: 2rem; }
+  & .gap { display: flex; }
+  & .gap i { inline-size: .75rem; background: var(--primary); border-radius: var(--radius-small); }
+}
