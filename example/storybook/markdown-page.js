@@ -11,16 +11,24 @@ export function referencePage(search) {
   return Object.hasOwn(references, name) ? references[name] : null;
 }
 
+function currentAnchor() {
+  const hash = globalThis.location?.hash ?? '';
+  try {
+    return decodeURIComponent(hash.slice(1));
+  } catch {
+    return '';
+  }
+}
+
 export function markdownPage(docs, { topic, className, demos, stories = {}, navigation, navLabel }) {
   const { pagePath, content } = docs;
   const folder = pagePath.slice(0, pagePath.lastIndexOf('/') + 1);
   const anchors = new Set();
   const reference = !topic;
-  const target = globalThis.location?.hash?.slice(1);
+  const target = currentAnchor();
   if (target) {
-    const id = decodeURI(target);
-    anchors.add(id);
-    requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView());
+    anchors.add(target);
+    requestAnimationFrame(() => document.getElementById(target)?.scrollIntoView());
   }
   const markdown = new Marked({
     renderer: {

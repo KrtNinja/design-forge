@@ -81,6 +81,15 @@ test('Каждая страница читает опубликованные д
     }
   }
 
+  await t.test('Страница открывается даже при неверной кодировке фрагмента адреса', async t => {
+    const icons = await render(stories.Icons);
+    t.after(() => { delete globalThis.location; });
+    for (const hash of ['#100%', '#%D0', '#%ZZ']) {
+      globalThis.location = new URL(hash, preview);
+      assert.equal(await render(stories.Icons), icons);
+    }
+  });
+
   // Меняем ответы сервера, сохраняя загруженные модули Storybook.
   function change(file, update) {
     const path = './' + file;
