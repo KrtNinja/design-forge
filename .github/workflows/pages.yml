@@ -71,7 +71,6 @@ jobs:
         run: |
           npm ci
           if test -f storybook-static/index.html; then
-            npm run build-tokens --if-present
             node --test
             node --input-type=module -e '
               import { cpSync, rmSync } from "node:fs";

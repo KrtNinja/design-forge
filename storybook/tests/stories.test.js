@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
 import { EventEmitter } from 'node:events';
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
@@ -39,7 +38,7 @@ test('Код ядра и Storybook не содержит копий цветов
 
 test('Для демонстрации публикуются только tokens.json и иконки', () => {
   assert.deepEqual(storybook.staticDirs, [
-    { from: '../storybook/tokens.json', to: '/tokens.json' },
+    { from: '../example-design/tokens.json', to: '/tokens.json' },
     { from: '../example-design/icons', to: '/icons' },
   ]);
 });
@@ -50,9 +49,8 @@ test('При изменении исходных данных Storybook обно
   for (const path of ['package.json', 'core', 'example-design']) {
     cpSync(path, join(root, path), { recursive: true, filter: file => !/\.(md|markdown)$/.test(file) });
   }
-  mkdirSync(join(root, 'storybook'));
   const source = join(root, 'example-design/spacing.json');
-  const output = join(root, 'storybook/tokens.json');
+  const output = join(root, 'example-design/tokens.json');
   const watcher = new EventEmitter();
   const messages = [];
   const { plugins } = storybook.viteFinal({ plugins: [] });
@@ -62,7 +60,6 @@ test('При изменении исходных данных Storybook обно
   });
   const change = file => watcher.emit('all', 'change', file);
   change(join(root, 'core/README.md'));
-  change(output);
   assert.equal(messages.length, 0);
 
   writeFileSync(source, '{"ds.sys.measurement.space100":6}');
@@ -70,6 +67,8 @@ test('При изменении исходных данных Storybook обно
   assert.equal(messages[0].type, 'full-reload');
   const tokens = readFileSync(output, 'utf8');
   assert.equal(JSON.parse(tokens).ds.sys.measurement.space200, 12);
+  change(output);
+  assert.equal(messages.length, 1, 'Запись tokens.json не должна запускать повторную сборку');
 
   writeFileSync(source, '{"ds.sys.measurement.space100":0}');
   change(source);
@@ -78,12 +77,8 @@ test('При изменении исходных данных Storybook обно
   assert.equal(readFileSync(output, 'utf8'), tokens);
 });
 
-test('Storybook читает результат core/build.js при каждом открытии страницы', async t => {
-  const dir = mkdtempSync(join(tmpdir(), 'storybook-'));
-  t.after(() => rmSync(dir, { recursive: true, force: true }));
-  const file = join(dir, 'tokens.json');
-  execFileSync(process.execPath, ['core/build.js', 'example-design/', file]);
-  const original = readFileSync(file, 'utf8');
+test('Storybook читает готовый tokens.json при каждом открытии страницы', async t => {
+  const original = readFileSync('example-design/tokens.json', 'utf8');
   let data;
   function reset() {
     data = JSON.parse(original);

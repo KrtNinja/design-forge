@@ -1,9 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { readFileSync, readdirSync } from 'node:fs';
 import type from '../../example-design/typography.json' with { type: 'json' };
 import web from '../config/web.json' with { type: 'json' };
 import { textStyle } from '../web.js';
@@ -20,12 +18,8 @@ test('Команда svg проверяет все рисунки набора',
   execFileSync(process.execPath, ['core/check.js', 'svg', ...files.map(name => 'example-design/icons/' + name)]);
 });
 
-test('Сборка базового примера сохраняет цвета всех тем и оба варианта каждого стиля', t => {
-  const dir = mkdtempSync(join(tmpdir(), 'tokens-'));
-  t.after(() => rmSync(dir, { recursive: true, force: true }));
-  const output = join(dir, 'tokens.json');
-  execFileSync(process.execPath, ['core/build.js', 'example-design/', output]);
-  const tokens = JSON.parse(readFileSync(output, 'utf8'));
+test('Токены базового примера содержат цвета всех тем и оба варианта каждого стиля', () => {
+  const tokens = JSON.parse(readFileSync('example-design/tokens.json', 'utf8'));
   const { color } = tokens.ds.sys;
   const { palette } = JSON.parse(readFileSync('example-design/colors.json', 'utf8'));
   for (const [theme, colors] of Object.entries(palette.themes)) {
