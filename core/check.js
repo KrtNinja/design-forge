@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { colorScheme, colorThemes, paletteIssues } from './colors/color-palette.js';
 import { parseSpacing, spacingScale } from './spacing/spacing.js';
+import { parseShape, shapeScale } from './shape/shape.js';
 import { typeScale } from './typography/typography.js';
 
 function json(path) {
@@ -31,13 +32,16 @@ function check(topic, files) {
     checkColors(json(file));
   } else if (topic === 'spacing' && files.length === 1) {
     spacingScale(parseSpacing(readFileSync(file, 'utf8')), rules('spacing/spacing.rules.json'));
+  } else if (topic === 'shape' && files.length === 1) {
+    shapeScale(parseShape(readFileSync(file, 'utf8')), rules('shape/shape.rules.json'));
   } else if (topic === 'typography' && files.length === 2) {
     typeScale(json(file), rules('typography/typography-roles.json'), rules('typography/typography.rules.json'), json(icons));
   } else {
     throw new Error('Укажите основу и файлы данных\n' +
       'node core/check.js colors colors.json\n' +
       'node core/check.js typography typography.json icon-scale.json\n' +
-      'node core/check.js spacing spacing.json');
+      'node core/check.js spacing spacing.json\n' +
+      'node core/check.js shape shape.json');
   }
 }
 

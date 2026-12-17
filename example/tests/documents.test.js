@@ -317,14 +317,47 @@ test('Каждая страница читает опубликованные д
   changes.clear();
 
   // Размеры иконок и радиусов независимы от шкалы отступов.
-  change('docs/geometry-scale.json', data => { data.find(item => item.id === 'medium').size = 10; });
+  const shapeFile = 'example/design/shape.json';
+  change(shapeFile, data => { data['ds.sys.shape.corner.medium'] = 10; });
   change('docs/icon-scale.json', data => { data.standalone.size = 28; });
   const geometry = await render(stories.Geometry);
   const icons = await render(stories.Icons);
   assert.ok(geometry.includes('--radius-medium: calc(0.625rem * var(--scale, 1) * var(--radius-scale, 1))'));
-  assert.ok(geometry.includes('Внешний радиус — 10, на стыке — 0.'));
+  assert.ok(geometry.includes('Снаружи <code>medium</code> · 10, на стыках <code>none</code> · 0'));
+  assert.ok(dataLinks(geometry).includes('/pr/1/example/design/shape.json'));
+  assert.ok((await render(stories.Spacing)).includes('--radius-medium: calc(0.625rem'));
+  assert.ok(geometry.includes('<code>full</code> <strong>22</strong>'));
+  assert.ok(geometry.includes('<code>full</code> <strong>12</strong>'));
   assert.ok(icons.includes('--size: calc(1.75rem * var(--scale, 1))'));
   assert.ok(icons.includes('<strong>28</strong>'));
+  changes.clear();
+
+  change(shapeFile, data => {
+    data['ds.sys.shape.corner.medium'] = 20;
+    data['ds.sys.shape.corner.large'] = 60;
+  });
+  const limited = await render(stories.Geometry);
+  assert.ok(limited.includes('Снаружи <code>medium</code> · 20 → 16'));
+  assert.ok(limited.includes('Внешний радиус <code>large</code> · 60 → 48'));
+  assert.ok(limited.includes('Внутренний радиус · 44'));
+  changes.clear();
+
+  const shapePath = './core/shape/shape.md';
+  changes.set(shapePath, '# Углы\n\nНовая вводная.\n\n## Рамка\n\n<!-- demo:nested -->');
+  const frame = await render(stories.Geometry);
+  assert.match(frame, /<h1>Углы<\/h1>[\s\S]*<h2>Рамка<\/h2>[\s\S]*class="nested"/);
+  assert.doesNotMatch(frame, /<ul class="radius-scale"|<div class="shape-groups"/);
+  assert.match(await render(stories.Overview), /<h2>Углы<\/h2>\s*<p>Новая вводная\.<\/p>/);
+  change(shapeFile, data => { data['ds.sys.shape.corner.large'] = 15; });
+  change('example/design/spacing.json', data => { data['ds.sys.measurement.space100'] = 6.5; });
+  const nested = await render(stories.Geometry);
+  assert.ok(nested.includes('Внутренний радиус · 8,5'));
+  assert.ok(nested.includes('padding: 0.40625rem; border-radius: 0.9375rem'));
+  assert.ok(nested.includes('border-radius: 0.53125rem'));
+  change(shapeFile, data => { data['ds.sys.shape.corner.small'] = 0; });
+  await assert.rejects(render(stories.Geometry), /small.*больше нуля/);
+  changes.set('./' + shapeFile, '{"small":1,"small":4}');
+  await assert.rejects(render(stories.Geometry), /small повторяется в shape.json/);
   changes.clear();
 
   // Схема, таблица и CSS используют одну вычисленную шкалу.
