@@ -369,19 +369,56 @@ test('Каждая страница читает опубликованные д
   assert.ok(!requests.has('./core/elevation/elevation.rules.json'));
   changes.clear();
 
-  // Размеры иконок и радиусов независимы от шкалы отступов.
-  change('docs/geometry-scale.json', data => { data.find(item => item.id === 'medium').size = 10; });
-  change('docs/icon-scale.json', data => { data.standalone.size = 28; });
+  // Задаём обе шкалы целиком, чтобы проверка не зависела от оформления продукта.
+  const shapeFile = './example/design/shape.json';
+  const baseFile = 'example/design/spacing.json';
+  function setGeometry(small, medium, large, space100) {
+    changes.set(shapeFile, JSON.stringify({
+      'ds.sys.shape.corner.small': small,
+      'ds.sys.shape.corner.medium': medium,
+      'ds.sys.shape.corner.large': large,
+    }));
+    changes.set('./' + baseFile, JSON.stringify({ 'ds.sys.measurement.space100': space100 }));
+  }
+
+  setGeometry(3, 10, 14, 6);
   const geometry = await render(stories.Geometry);
-  const icons = await render(stories.Icons);
   assert.ok(geometry.includes('--radius-medium: calc(0.625rem * var(--scale, 1) * var(--radius-scale, 1))'));
-  assert.ok(geometry.includes('Внешний радиус — 10, на стыке — 0.'));
-  assert.ok(icons.includes('--size: calc(1.75rem * var(--scale, 1))'));
-  assert.ok(icons.includes('<strong>28</strong>'));
+  assert.ok(geometry.includes('Снаружи <code>medium</code> · 10, на стыках <code>none</code> · 0'));
+  assert.ok(dataLinks(geometry).includes('/pr/1/example/design/shape.json'));
+  assert.ok((await render(stories.Spacing)).includes('--radius-medium: calc(0.625rem'));
+  assert.ok(geometry.includes('<code>full</code> <strong>22</strong>'));
+  assert.ok(geometry.includes('<code>full</code> <strong>12</strong>'));
+  changes.clear();
+
+  setGeometry(6, 20, 60, 6);
+  const limited = await render(stories.Geometry);
+  assert.ok(limited.includes('Снаружи <code>medium</code> · 20 → 16'));
+  assert.ok(limited.includes('Внешний радиус <code>large</code> · 60 → 48'));
+  assert.ok(limited.includes('Внутренний радиус · 45</strong>'));
+  changes.clear();
+
+  const shapePath = './core/shape/shape.md';
+  setGeometry(2, 4, 8, 8);
+  changes.set(shapePath, '# Углы\n\nНовая вводная.\n\n## Рамка\n\n<!-- demo:nested -->');
+  const frame = await render(stories.Geometry);
+  assert.match(frame, /<h1>Углы<\/h1>[\s\S]*<h2>Рамка<\/h2>[\s\S]*class="nested"/);
+  assert.doesNotMatch(frame, /<ul class="radius-scale"|<div class="shape-groups"/);
+  // При внешнем радиусе 8 проверяем три расстояния — 4, 8 и 16.
+  assert.deepEqual([...frame.matchAll(/Внутренний радиус · ([^<]+)<\/strong>/g)].map(m => m[1]), ['4', '0', '0']);
+  assert.match(await render(stories.Overview), /<h2>Углы<\/h2>\s*<p>Новая вводная\.<\/p>/);
+  setGeometry(3, 7, 15, 6.5);
+  const nested = await render(stories.Geometry);
+  assert.ok(nested.includes('Внутренний радиус · 8,5</strong>'));
+  assert.ok(nested.includes('padding: 0.40625rem; border-radius: 0.9375rem'));
+  assert.ok(nested.includes('border-radius: 0.53125rem'));
+  setGeometry(0, 7, 15, 6.5);
+  await assert.rejects(render(stories.Geometry), /small.*больше нуля/);
+  changes.set(shapeFile, '{"small":1,"small":4}');
+  await assert.rejects(render(stories.Geometry), /small повторяется в shape.json/);
   changes.clear();
 
   // Схема, таблица и CSS используют одну вычисленную шкалу.
-  const baseFile = 'example/design/spacing.json';
   const rulesFile = 'core/spacing/spacing.rules.json';
   const { percentages, prefix } = JSON.parse(readFileSync(rulesFile));
   const base = JSON.parse(readFileSync(baseFile))[prefix + 100];
@@ -456,12 +493,42 @@ test('Каждая страница читает опубликованные д
   await assert.rejects(render(stories.Spacing), /Нет примера «unknown»/);
   changes.clear();
 
-  const path = './docs/design-system-foundations.md';
-  const original = readFileSync(path, 'utf8');
-  changes.set(path, original.replace('<!-- rule:icons -->', '<!-- rule:icons -->\n\nТестовая фраза.'));
-  for (const story of [stories.Icons, stories.Overview]) {
-    assert.match(await render(story), /<p>Тестовая фраза\.<\/p>/);
+  const iconsPath = './core/icons/icons.md';
+  const baseIcons = await render(stories.Icons);
+  const paths = [...baseIcons.matchAll(/mask-image: url\('([^']+)'\)/g)].map(match => match[1]);
+  assert.equal(new Set(paths).size, 4);
+  for (const path of paths) {
+    assert.ok(published.has(new URL(path, preview).pathname), path);
   }
-  changes.set(path, original.replace('<!-- rule:icons -->', ''));
-  await assert.rejects(render(stories.Icons), /отсутствует правило «icons»/);
+  assert.ok(baseIcons.includes('3:1'));
+  assert.ok(dataLinks(baseIcons).includes('/pr/1/core/icons/icons.rules.json'));
+  assert.ok(!dataLinks(baseIcons).some(path => path.startsWith('/pr/1/example/design/')));
+  const typography = await render(stories.Screen);
+  change('docs/web.json', web => { web.iconPreviewSizes = [19.5]; });
+  const customIcons = await render(stories.Icons);
+  assert.equal(customIcons.match(/<input type="radio" name="icon-size"/g).length, 1);
+  assert.ok(customIcons.includes('19,5'));
+  assert.ok(customIcons.includes('--size: calc(1.21875rem * var(--scale, 1))'));
+  assert.ok(customIcons.includes('--inline-size: calc(1.21875rem * var(--scale, 1) * var(--text-scale, 1))'));
+  assert.equal(await render(stories.Screen), typography);
+  change('docs/web.json', web => { web.iconPreviewSizes = [0]; });
+  await assert.rejects(render(stories.Icons), /iconPreviewSizes/);
+  assert.equal(await render(stories.Screen), typography);
+  changes.clear();
+
+  // Сочетание проверяем на примере, не ограничивая высоту строки в типографике.
+  change('docs/web.json', web => { web.iconPreviewSizes = [16, 18, 20]; });
+  change('example/design/typography.json', values => {
+    values['ds.sys.typescale.body-large']['line-height'] = 18;
+    values['ds.sys.typescale.emphasized.body-large']['line-height'] = 18;
+  });
+  assert.equal((await render(stories.Icons)).match(/Иконка выше строки \(18\)/g).length, 1);
+  await render(stories.Screen);
+  changes.clear();
+  changes.set(iconsPath, [
+    '# Знаки', 'Название и назначение.', '## Рисунок', '<!-- demo:grid -->',
+    '## Выравнивание', '<!-- demo:comparison -->',
+  ].join('\n\n'));
+  assert.match(await render(stories.Icons), /<h1>Знаки<\/h1>[\s\S]*icon-diagrams">[\s\S]*icon-comparison">/);
+  assert.match(await render(stories.Overview), /<h2>Знаки<\/h2>\s*<p>Название и назначение\.<\/p>/);
 });

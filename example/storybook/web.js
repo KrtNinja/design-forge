@@ -18,10 +18,6 @@ export function scaledSize(size, scale) {
   return `calc(${rem(size)} * var(--scale, 1)${factor})`;
 }
 
-export function iconSize({ size, scaleWithText }) {
-  return scaledSize(size, scaleWithText ? 'text' : null);
-}
-
 export function textStyle({ size, 'line-height': line, weight, tracking }) {
   return `font-size: ${scaledSize(size, 'text')};
   line-height: calc(${line} / ${size});

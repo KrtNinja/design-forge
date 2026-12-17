@@ -4,7 +4,7 @@ import { cpSync, mkdtempSync, readdirSync, readFileSync, readlinkSync, rmSync, w
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
-import { customPalette, customScale, icons } from './values.js';
+import { customPalette, customScale } from './values.js';
 
 test('Код, данные и документация ядра не ссылаются на example/ и Storybook', () => {
   const violations = [];
@@ -21,21 +21,23 @@ test('Код, данные и документация ядра не ссыла�
   assert.equal(violations.length, 0, violations.join('\n'));
 });
 
-test('Для проверки файлов продукта достаточно одной папки core/', t => {
+test('Для проверки JSON продукта достаточно одной папки core/', t => {
   const cwd = mkdtempSync(join(tmpdir(), 'core-'));
   t.after(() => rmSync(cwd, { recursive: true, force: true }));
   cpSync('core', join(cwd, 'core'), { recursive: true });
-  writeFileSync(join(cwd, 'icons.json'), JSON.stringify(icons));
+  rmSync(join(cwd, 'core/icons'), { recursive: true });
 
   function check(topic, value, error) {
     writeFileSync(join(cwd, 'product.json'), JSON.stringify(value));
     const args = ['core/check.js', topic, 'product.json'];
-    if (topic === 'typography') args.push('icons.json');
     const { status, stderr } = spawnSync(process.execPath, args, { cwd, encoding: 'utf8' });
     assert.equal(status, error ? 1 : 0, stderr);
     if (error) assert.match(stderr, error);
   }
 
+  const shape = { 'ds.sys.shape.corner.small': 3, 'ds.sys.shape.corner.medium': 5, 'ds.sys.shape.corner.large': 9 };
+  check('shape', shape);
+  check('shape', { ...shape, 'ds.sys.shape.corner.small': 5 }, /medium должен быть больше .*small/);
   const depth = { shadowScale: 0.9, keyOpacity: 26, ambientOpacity: 14, scrimOpacity: 38 };
   check('elevation', depth);
   check('elevation', { ...depth, scrimOpacity: 100 }, /scrimOpacity/);
