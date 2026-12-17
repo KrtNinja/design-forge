@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { colorScheme, colorThemes, paletteIssues } from './colors/color-palette.js';
 import { parseSpacing, spacingScale } from './spacing/spacing.js';
+import { parseShape, shapeScale } from './shape/shape.js';
 import { typeScale } from './typography/typography.js';
 
 function json(path) {
@@ -48,6 +49,8 @@ async function check(topic, files) {
     checkColors(json(file));
   } else if (topic === 'spacing' && files.length === 1) {
     spacingScale(parseSpacing(readFileSync(file, 'utf8')), rules('spacing/spacing.rules.json'));
+  } else if (topic === 'shape' && files.length === 1) {
+    shapeScale(parseShape(readFileSync(file, 'utf8')), rules('shape/shape.rules.json'));
   } else if (topic === 'svg' && files.length) {
     await checkDrawings(files);
   } else if (topic === 'typography' && files.length === 1) {
@@ -57,7 +60,8 @@ async function check(topic, files) {
       'node core/check.js colors colors.json\n' +
       'node core/check.js svg clock.svg mail.svg\n' +
       'node core/check.js typography typography.json\n' +
-      'node core/check.js spacing spacing.json');
+      'node core/check.js spacing spacing.json\n' +
+      'node core/check.js shape shape.json');
   }
 }
 

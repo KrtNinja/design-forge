@@ -1,4 +1,5 @@
 import { Marked } from 'marked';
+import { parseShape, shapeScale } from '../../core/shape/shape.js';
 import { typeScale } from '../../core/typography/typography.js';
 import { parseSpacing, spacingScale } from '../../core/spacing/spacing.js';
 import { colorScheme, colorThemes } from '../../core/colors/color-palette.js';
@@ -49,22 +50,25 @@ async function read(path, parse) {
 export const iconsPage = 'core/icons/icons.md';
 export const typographyPage = 'core/typography/typography.md';
 export const spacingPage = 'core/spacing/spacing.md';
+export const shapePage = 'core/shape/shape.md';
 export const designFiles = {
   color: 'example/design/colors.json',
   typography: 'example/design/typography.json',
   spacing: 'example/design/spacing.json',
+  shape: 'example/design/shape.json',
 };
 
 export async function loadDocuments({ pagePath, overview } = {}) {
   const withScale = pagePath === typographyPage;
   const [source, index, roles, { palette }, colorRules, type, spacingBase, spacingRules,
-    geometry, levels, web, page, typeRoles, typeRules, typeIntro, spacingIntro, iconsIntro] = await Promise.all([
+    shape, shapeRules, levels, web, page, typeRoles, typeRules, typeIntro, spacingIntro, shapeIntro, iconsIntro] = await Promise.all([
     read('docs/design-system-foundations.md'), read('core/colors/color.md'), read('core/colors/color-roles.json'),
     read(designFiles.color), read('core/colors/colors.rules.json'), read(designFiles.typography),
     read(designFiles.spacing, parseSpacing), read('core/spacing/spacing.rules.json'),
-    read('docs/geometry-scale.json'), read('docs/elevation-scale.json'), read('docs/web.json'), pagePath && read(pagePath),
+    read(designFiles.shape, parseShape), read('core/shape/shape.rules.json'),
+    read('docs/elevation-scale.json'), read('docs/web.json'), pagePath && read(pagePath),
     withScale && read('core/typography/typography-roles.json'), withScale && read('core/typography/typography.rules.json'),
-    overview && read(typographyPage), overview && read(spacingPage), overview && read(iconsPage),
+    overview && read(typographyPage), overview && read(spacingPage), overview && read(shapePage), overview && read(iconsPage),
   ]);
 
   const scheme = colorScheme(palette, roles, colorRules);
@@ -75,7 +79,7 @@ export async function loadDocuments({ pagePath, overview } = {}) {
   const navigation = indexTokens.filter(token => token.type === 'list');
   const titles = { color: colorTitle };
   if (overview) {
-    for (const [name, text] of Object.entries({ typography: typeIntro, spacing: spacingIntro, icons: iconsIntro })) {
+    for (const [name, text] of Object.entries({ typography: typeIntro, spacing: spacingIntro, shape: shapeIntro, icons: iconsIntro })) {
       const intro = markdown.lexer(text);
       titles[name] = intro[0].text;
       rules[name] = markdown.parser(intro.filter(t => t.type === 'paragraph').slice(0, 1));
@@ -85,8 +89,9 @@ export async function loadDocuments({ pagePath, overview } = {}) {
   const content = page && resolveContrast(page, scheme);
   const themes = colorThemes(scheme);
   const spacing = spacingScale(spacingBase, spacingRules);
-  const radii = Object.fromEntries(geometry.map(({ id, size }) => [id, size]));
+  const corners = shapeScale(shape, shapeRules);
+  const radii = Object.fromEntries(Object.entries(corners).map(([id, size]) => [id.slice(shapeRules.prefix.length), size]));
   const depth = Object.fromEntries(levels.map(({ id, level }) => [id, level]));
   return { rules, scheme, themes, colorTitle, navigation, pagePath, content, type, titles, scale,
-    spacing, geometry, radii, levels, depth, web };
+    spacing, radii, levels, depth, web };
 }

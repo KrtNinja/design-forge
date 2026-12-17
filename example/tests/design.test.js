@@ -8,7 +8,7 @@ import web from '../../docs/web.json' with { type: 'json' };
 import { textStyle } from '../storybook/web.js';
 import { primaryTextRoles } from '../storybook/color-palette.js';
 
-for (const topic of ['colors', 'typography', 'spacing']) {
+for (const topic of ['colors', 'typography', 'spacing', 'shape']) {
   test(`Ядро проверяет файл оформления ${topic}.json`, () => {
     execFileSync(process.execPath, ['core/check.js', topic, `example/design/${topic}.json`]);
   });

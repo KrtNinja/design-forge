@@ -35,6 +35,9 @@ test('Для проверки JSON продукта достаточно одн�
     if (error) assert.match(stderr, error);
   }
 
+  const shape = { 'ds.sys.shape.corner.small': 3, 'ds.sys.shape.corner.medium': 5, 'ds.sys.shape.corner.large': 9 };
+  check('shape', shape);
+  check('shape', { ...shape, 'ds.sys.shape.corner.small': 5 }, /medium должен быть больше .*small/);
   const palette = customPalette();
   check('colors', { palette });
   palette.themes.dark.primary = palette.themes.dark['on-primary'];

@@ -11,7 +11,7 @@ Strict хранит правила для создания интерфейсо�
 3. [Проверьте значения](#как-проверить-значения-продукта). Например, контраст текста можно рассчитать, а читаемость таблицы нужно оценить [на экране](docs/design-system-foundations.md#проверка-на-экране) при разной ширине.
 4. Если подбирали новые значения, согласуйте их и сохраните исходные данные в репозитории продукта.
 
-Файлы `colors.json`, `typography.json` и `spacing.json` задают палитру, числовые параметры текста и базовый шаг отступов. Чтобы воспроизвести оформление целиком, понадобятся также выбранная гарнитура, исходные рисунки иконок, шкалы скруглений и глубины, параметры теней. В [веб-примере](example/README.md#как-проверить-своё-оформление) они хранятся отдельно.
+Файлы `colors.json`, `typography.json`, `spacing.json` и `shape.json` задают палитру, числовые параметры текста, базовый шаг отступов и радиусы скруглений. Чтобы воспроизвести оформление целиком, понадобятся также выбранная гарнитура, исходные рисунки иконок, шкала глубины, параметры теней. В [веб-примере](example/README.md#как-проверить-своё-оформление) они хранятся отдельно.
 
 [Пример продуктов А и Б](docs/product-requirements.md#оформление-продуктов) показывает, как две команды используют одни правила и независимо меняют оформление.
 
@@ -24,10 +24,11 @@ Strict хранит правила для создания интерфейсо�
 | [Цвета для каждой темы](core/colors/custom-brand.md) | [colors.json](example/design/colors.json) | `node core/check.js colors design/colors.json` |
 | [Базовые и усиленные стили текста](core/typography/typography.md#своя-шкала) | [typography.json](example/design/typography.json) | `node core/check.js typography design/typography.json` |
 | [Базовый шаг отступов](core/spacing/spacing.md#своя-шкала) | [spacing.json](example/design/spacing.json) | `node core/check.js spacing design/spacing.json` |
+| [Радиусы скруглений](core/shape/shape.md#своя-шкала) | [shape.json](example/design/shape.json) | `node core/check.js shape design/shape.json` |
 
 По [руководству по иконкам](core/icons/icons.md) можно построить свой набор или оценить [рисунки примера](example/design/icons/). Для [проверки структуры SVG](core/icons/icons.md#проверка-svg) нужен пакет `saxes`. В этом репозитории после `npm ci` выполните `node core/check.js svg example/design/icons/*.svg`.
 
-Для [скруглений](docs/design-system-foundations.md#скругления) и [теней и глубины](docs/design-system-foundations.md#тени-и-глубина) используйте описания и шкалы в `docs/`. Отдельных команд проверки этих основ в `core/check.js` пока нет.
+Для [теней и глубины](docs/design-system-foundations.md#тени-и-глубина) используйте описание и шкалу в `docs/`. Отдельной команды проверки этой основы в `core/check.js` пока нет.
 
 Для визуальной оценки можно [открыть Storybook со своими значениями](example/README.md#как-проверить-своё-оформление).
 
