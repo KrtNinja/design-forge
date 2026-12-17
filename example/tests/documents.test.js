@@ -318,7 +318,7 @@ test('Каждая страница читает опубликованные д
 
   // Размеры иконок и радиусов независимы от шкалы отступов.
   change('docs/geometry-scale.json', data => { data.find(item => item.id === 'medium').size = 10; });
-  change('docs/icon-scale.json', data => { data.standalone.size = 28; });
+  change('example/design/icons.json', data => { data['ds.sys.icon.standalone'] = 28; });
   const geometry = await render(stories.Geometry);
   const icons = await render(stories.Icons);
   assert.ok(geometry.includes('--radius-medium: calc(0.625rem * var(--scale, 1) * var(--radius-scale, 1))'));
@@ -403,12 +403,30 @@ test('Каждая страница читает опубликованные д
   await assert.rejects(render(stories.Spacing), /Нет примера «unknown»/);
   changes.clear();
 
-  const path = './docs/design-system-foundations.md';
-  const original = readFileSync(path, 'utf8');
-  changes.set(path, original.replace('<!-- rule:icons -->', '<!-- rule:icons -->\n\nТестовая фраза.'));
-  for (const story of [stories.Icons, stories.Overview]) {
-    assert.match(await render(story), /<p>Тестовая фраза\.<\/p>/);
+  const iconsPath = './core/icons/icons.md';
+  const baseIcons = await render(stories.Icons);
+  const paths = [...baseIcons.matchAll(/mask-image: url\('([^']+)'\)/g)].map(match => match[1]);
+  assert.equal(new Set(paths).size, 4);
+  for (const path of paths) {
+    assert.ok(published.has(new URL(path, preview).pathname), path);
   }
-  changes.set(path, original.replace('<!-- rule:icons -->', ''));
-  await assert.rejects(render(stories.Icons), /отсутствует правило «icons»/);
+  assert.ok(baseIcons.includes('ds.sys.icon.compact'));
+  assert.ok(baseIcons.includes('3:1'));
+  assert.ok(dataLinks(baseIcons).includes('/pr/1/example/design/icons.json'));
+  change('example/design/icons.json', data => { data['ds.sys.icon.body'] = 19.5; });
+  change('core/icons/icon-roles.json', roles => { roles.body.name = 'У пояснения'; });
+  const customIcons = await render(stories.Icons);
+  assert.match(customIcons, /У пояснения<\/h3>\s*<strong>19,5<\/strong>/);
+  assert.ok(customIcons.includes('--size: calc(1.21875rem * var(--scale, 1) * var(--text-scale, 1))'));
+  change('example/design/icons.json', data => { data['ds.sys.icon.compact'] = 18; });
+  for (const story of [stories.Icons, stories.Screen]) {
+    await assert.rejects(render(story), /body-small.*compact.*18/);
+  }
+  changes.clear();
+  changes.set(iconsPath, [
+    '# Знаки', 'Название и назначение.', '## Рисунок', '<!-- demo:grid -->',
+    '## Выравнивание', '<!-- demo:alignment -->', '## Размеры', '<!-- demo:scale -->',
+  ].join('\n\n'));
+  assert.match(await render(stories.Icons), /<h1>Знаки<\/h1>[\s\S]*icon-diagrams">[\s\S]*icon-alignment">[\s\S]*icon-scale">/);
+  assert.match(await render(stories.Overview), /<h2>Знаки<\/h2>\s*<p>Название и назначение\.<\/p>/);
 });

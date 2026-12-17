@@ -26,7 +26,7 @@ function checkIcons(tokens, prefix, pairs, icons) {
     const id = `${prefix}.${key}`;
     const side = icons[icon]?.size;
     if (!tokens[id]) throw new Error(`Нет стиля ${id} для иконки ${icon}`);
-    if (!Number.isFinite(side) || side <= 0) throw new Error(`${id} — проверьте размер иконки ${icon} в icon-scale.json`);
+    if (!Number.isFinite(side) || side <= 0) throw new Error(`${id} — проверьте размер иконки ${icon} в icons.json`);
     if (tokens[id]['line-height'] < side) throw new Error(`${id} — для иконки ${icon} нужна высота строки от ${side}`);
   }
 }

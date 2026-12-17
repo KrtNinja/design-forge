@@ -4,19 +4,27 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync, readdirSync } from 'node:fs';
 import type from '../design/typography.json' with { type: 'json' };
 import typeRules from '../../core/typography/typography.rules.json' with { type: 'json' };
-import icons from '../../docs/icon-scale.json' with { type: 'json' };
+import { iconScale } from '../../core/icons/icons.js';
+import iconRoles from '../../core/icons/icon-roles.json' with { type: 'json' };
+import iconRules from '../../core/icons/icons.rules.json' with { type: 'json' };
+import iconTokens from '../design/icons.json' with { type: 'json' };
 import levels from '../../docs/elevation-scale.json' with { type: 'json' };
 import web from '../../docs/web.json' with { type: 'json' };
 import { iconSize, textStyle } from '../storybook/web.js';
 import { primaryTextRoles } from '../storybook/color-palette.js';
 
-for (const topic of ['colors', 'typography', 'spacing']) {
+for (const topic of ['colors', 'typography', 'spacing', 'icons']) {
   test(`Ядро проверяет файл оформления ${topic}.json`, () => {
     const files = [`example/design/${topic}.json`];
-    if (topic === 'typography') files.push('docs/icon-scale.json');
+    if (topic === 'typography') files.push('example/design/icons.json');
     execFileSync(process.execPath, ['core/check.js', topic, ...files]);
   });
 }
+
+test('Команда svg проверяет все рисунки набора', () => {
+  const files = readdirSync('example/design/icons').filter(name => name.endsWith('.svg'));
+  execFileSync(process.execPath, ['core/check.js', 'svg', ...files.map(name => 'example/design/icons/' + name)]);
+});
 
 test('Правила и подписи к примерам не привязаны к единицам CSS', () => {
   const files = ['docs', 'core', 'example/storybook'].flatMap(dir =>
@@ -45,6 +53,7 @@ test('Все параметры текста из шкалы передаютс�
 });
 
 test('Иконки у текста масштабируются вместе со строкой, самостоятельная сохраняет размер', () => {
+  const icons = iconScale(iconTokens, iconRoles, iconRules);
   const { standalone } = icons;
   for (const key of new Set(Object.values(typeRules.icons))) {
     const icon = icons[key];

@@ -4,7 +4,7 @@ import { cpSync, mkdtempSync, readdirSync, readFileSync, readlinkSync, rmSync, w
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
-import { customPalette, customScale, icons } from './values.js';
+import { customPalette, customScale, iconTokens } from './values.js';
 
 test('Код, данные и документация ядра не ссылаются на example/ и Storybook', () => {
   const violations = [];
@@ -21,11 +21,11 @@ test('Код, данные и документация ядра не ссыла�
   assert.equal(violations.length, 0, violations.join('\n'));
 });
 
-test('Для проверки файлов продукта достаточно одной папки core/', t => {
+test('Для проверки JSON продукта достаточно одной папки core/', t => {
   const cwd = mkdtempSync(join(tmpdir(), 'core-'));
   t.after(() => rmSync(cwd, { recursive: true, force: true }));
   cpSync('core', join(cwd, 'core'), { recursive: true });
-  writeFileSync(join(cwd, 'icons.json'), JSON.stringify(icons));
+  writeFileSync(join(cwd, 'icons.json'), JSON.stringify(iconTokens));
 
   function check(topic, value, error) {
     writeFileSync(join(cwd, 'product.json'), JSON.stringify(value));
@@ -40,8 +40,13 @@ test('Для проверки файлов продукта достаточно
   check('colors', { palette });
   palette.themes.dark.primary = palette.themes.dark['on-primary'];
   check('colors', { palette }, /dark · on-primary на primary/);
+  check('icons', iconTokens);
+  check('icons', { ...iconTokens, 'ds.sys.icon.standalone': -1 }, /standalone/);
   const scale = customScale();
   check('typography', scale);
+  writeFileSync(join(cwd, 'icons.json'), JSON.stringify({ ...iconTokens, 'ds.sys.icon.compact': 21 }));
+  check('typography', scale, /body-small.*compact.*21/);
+  writeFileSync(join(cwd, 'icons.json'), JSON.stringify(iconTokens));
   delete scale['ds.sys.typescale.emphasized.label-large'];
   check('typography', scale, /emphasized.label-large/);
   check('spacing', { 'ds.sys.measurement.space100': 6.5 });
