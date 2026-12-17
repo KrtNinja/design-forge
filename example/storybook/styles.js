@@ -20,7 +20,7 @@ export const topics = {
     </g>`,
   },
   icons: {
-    title: 'Иконки', id: 'стили-иконки--icons',
+    id: 'стили-иконки--icons',
     rule: 'icons',
     background: 'var(--art-highlight)',
     drawing: `<g fill="none" stroke="var(--art-foreground)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">

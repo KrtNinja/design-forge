@@ -329,17 +329,13 @@ test('Каждая страница читает опубликованные д
   }
 
   setGeometry(3, 10, 14, 6);
-  change('docs/icon-scale.json', data => { data.standalone.size = 28; });
   const geometry = await render(stories.Geometry);
-  const icons = await render(stories.Icons);
   assert.ok(geometry.includes('--radius-medium: calc(0.625rem * var(--scale, 1) * var(--radius-scale, 1))'));
   assert.ok(geometry.includes('Снаружи <code>medium</code> · 10, на стыках <code>none</code> · 0'));
   assert.ok(dataLinks(geometry).includes('/pr/1/example/design/shape.json'));
   assert.ok((await render(stories.Spacing)).includes('--radius-medium: calc(0.625rem'));
   assert.ok(geometry.includes('<code>full</code> <strong>22</strong>'));
   assert.ok(geometry.includes('<code>full</code> <strong>12</strong>'));
-  assert.ok(icons.includes('--size: calc(1.75rem * var(--scale, 1))'));
-  assert.ok(icons.includes('<strong>28</strong>'));
   changes.clear();
 
   setGeometry(6, 20, 60, 6);
@@ -444,12 +440,42 @@ test('Каждая страница читает опубликованные д
   await assert.rejects(render(stories.Spacing), /Нет примера «unknown»/);
   changes.clear();
 
-  const path = './docs/design-system-foundations.md';
-  const original = readFileSync(path, 'utf8');
-  changes.set(path, original.replace('<!-- rule:icons -->', '<!-- rule:icons -->\n\nТестовая фраза.'));
-  for (const story of [stories.Icons, stories.Overview]) {
-    assert.match(await render(story), /<p>Тестовая фраза\.<\/p>/);
+  const iconsPath = './core/icons/icons.md';
+  const baseIcons = await render(stories.Icons);
+  const paths = [...baseIcons.matchAll(/mask-image: url\('([^']+)'\)/g)].map(match => match[1]);
+  assert.equal(new Set(paths).size, 4);
+  for (const path of paths) {
+    assert.ok(published.has(new URL(path, preview).pathname), path);
   }
-  changes.set(path, original.replace('<!-- rule:icons -->', ''));
-  await assert.rejects(render(stories.Icons), /отсутствует правило «icons»/);
+  assert.ok(baseIcons.includes('3:1'));
+  assert.ok(dataLinks(baseIcons).includes('/pr/1/core/icons/icons.rules.json'));
+  assert.ok(!dataLinks(baseIcons).some(path => path.startsWith('/pr/1/example/design/')));
+  const typography = await render(stories.Screen);
+  change('docs/web.json', web => { web.iconPreviewSizes = [19.5]; });
+  const customIcons = await render(stories.Icons);
+  assert.equal(customIcons.match(/<input type="radio" name="icon-size"/g).length, 1);
+  assert.ok(customIcons.includes('19,5'));
+  assert.ok(customIcons.includes('--size: calc(1.21875rem * var(--scale, 1))'));
+  assert.ok(customIcons.includes('--inline-size: calc(1.21875rem * var(--scale, 1) * var(--text-scale, 1))'));
+  assert.equal(await render(stories.Screen), typography);
+  change('docs/web.json', web => { web.iconPreviewSizes = [0]; });
+  await assert.rejects(render(stories.Icons), /iconPreviewSizes/);
+  assert.equal(await render(stories.Screen), typography);
+  changes.clear();
+
+  // Сочетание проверяем на примере, не ограничивая высоту строки в типографике.
+  change('docs/web.json', web => { web.iconPreviewSizes = [16, 18, 20]; });
+  change('example/design/typography.json', values => {
+    values['ds.sys.typescale.body-large']['line-height'] = 18;
+    values['ds.sys.typescale.emphasized.body-large']['line-height'] = 18;
+  });
+  assert.equal((await render(stories.Icons)).match(/Иконка выше строки \(18\)/g).length, 1);
+  await render(stories.Screen);
+  changes.clear();
+  changes.set(iconsPath, [
+    '# Знаки', 'Название и назначение.', '## Рисунок', '<!-- demo:grid -->',
+    '## Выравнивание', '<!-- demo:comparison -->',
+  ].join('\n\n'));
+  assert.match(await render(stories.Icons), /<h1>Знаки<\/h1>[\s\S]*icon-diagrams">[\s\S]*icon-comparison">/);
+  assert.match(await render(stories.Overview), /<h2>Знаки<\/h2>\s*<p>Название и назначение\.<\/p>/);
 });

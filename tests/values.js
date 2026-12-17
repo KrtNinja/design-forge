@@ -2,8 +2,6 @@ import colors from '../core/colors/colors.rules.json' with { type: 'json' };
 import typeRoles from '../core/typography/typography-roles.json' with { type: 'json' };
 import typeRules from '../core/typography/typography.rules.json' with { type: 'json' };
 
-export const icons = { compact: { size: 15 }, body: { size: 19 } };
-
 export function customPalette() {
   const light = {};
   for (const { foreground, backgrounds } of Object.values(colors.pairs)) {

@@ -30,6 +30,7 @@
     "icon-stroke": "#607BA4",
     "icon-line": "#D8E3F2"
   },
+  "iconPreviewSizes": [16, 20, 24],
   "borderPx": 1,
   "scrimOpacity": 32,
   "shadows": {

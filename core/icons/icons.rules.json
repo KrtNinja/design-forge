@@ -1,0 +1,12 @@
+{
+  "svg": {
+    "shapes": ["path", "circle", "ellipse", "rect", "line", "polyline", "polygon"],
+    "attributes": [
+      "id", "viewBox", "width", "height", "x", "y", "x1", "x2", "y1", "y2",
+      "d", "points", "cx", "cy", "r", "rx", "ry", "transform", "opacity",
+      "fill", "fill-rule", "fill-opacity", "stroke", "stroke-width", "stroke-opacity",
+      "stroke-linecap", "stroke-linejoin", "stroke-miterlimit", "clip-rule",
+      "role", "aria-hidden", "aria-label", "aria-labelledby", "focusable"
+    ]
+  }
+}

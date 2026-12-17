@@ -4,7 +4,7 @@ import { cpSync, mkdtempSync, readdirSync, readFileSync, readlinkSync, rmSync, w
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
-import { customPalette, customScale, icons } from './values.js';
+import { customPalette, customScale } from './values.js';
 
 test('Код, данные и документация ядра не ссылаются на example/ и Storybook', () => {
   const violations = [];
@@ -21,16 +21,15 @@ test('Код, данные и документация ядра не ссыла�
   assert.equal(violations.length, 0, violations.join('\n'));
 });
 
-test('Для проверки файлов продукта достаточно одной папки core/', t => {
+test('Для проверки JSON продукта достаточно одной папки core/', t => {
   const cwd = mkdtempSync(join(tmpdir(), 'core-'));
   t.after(() => rmSync(cwd, { recursive: true, force: true }));
   cpSync('core', join(cwd, 'core'), { recursive: true });
-  writeFileSync(join(cwd, 'icons.json'), JSON.stringify(icons));
+  rmSync(join(cwd, 'core/icons'), { recursive: true });
 
   function check(topic, value, error) {
     writeFileSync(join(cwd, 'product.json'), JSON.stringify(value));
     const args = ['core/check.js', topic, 'product.json'];
-    if (topic === 'typography') args.push('icons.json');
     const { status, stderr } = spawnSync(process.execPath, args, { cwd, encoding: 'utf8' });
     assert.equal(status, error ? 1 : 0, stderr);
     if (error) assert.match(stderr, error);
