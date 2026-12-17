@@ -1,35 +1,64 @@
 # Strict Design System
 
-Strict хранит правила для создания интерфейсов в строгом минималистичном стиле. По ним можно подобрать и проверить оформление своего продукта. По сохранённым значениям и той же версии правил можно воспроизвести согласованное оформление.
+Дизайн-система помогает подобрать и проверить оформление продукта в строгом минималистичном стиле. [Разные команды](REQUIREMENTS.md#пример-двух-продуктов) могут использовать общие правила и выбирать свои цвета, шрифты и темы.
 
-[Требования к Strict](REQUIREMENTS.md) · [Общие правила](core/README.md) · [Storybook](https://krtninja.github.io/design-system-strict/)
+В [`tokens.json`](core/tokens.md) собраны цвета, стили текста, отступы, скругления, уровни глубины, тени и непрозрачность затемнения. Иконки хранятся отдельно в SVG. Компоненты команда реализует сама.
 
-## Как применить к продукту
+## Как посмотреть пример и собрать токены
 
-1. Укажите в репозитории продукта версию правил, например ссылку на конкретный коммит.
-2. Подберите значения по [правилам основ](#как-проверить-значения-продукта) или возьмите [базовый пример](example-design/). Для воспроизведения используйте сохранённые данные продукта и указанную для них версию правил.
-3. [Соберите и проверьте токены](core/tokens.md#как-собрать-и-проверить-файл) командой `node core/build.js design/ tokens.json`. Для базового примера выполните `node core/build.js example-design/ tokens.json`.
-4. Отдельно проверьте SVG и [оцените результат на экране](core/README.md#проверка-на-экране). Для визуальной оценки можно [открыть Storybook со своими значениями](storybook/README.md#как-проверить-своё-оформление).
-5. Согласуйте и сохраните [исходные данные](core/README.md#как-воспроизвести-оформление) в репозитории продукта.
+[Storybook](https://krtninja.github.io/design-system-strict/) показывает, как выглядит оформление из [`example-design/`](example-design/). В «Обзоре» можно сравнить темы и открыть любую из шести основ. Значения загружаются из готового `tokens.json`, иконки — из файлов SVG.
 
-[Пример продуктов А и Б](REQUIREMENTS.md#оформление-продуктов) показывает, как две команды используют одни правила и независимо меняют оформление.
+Чтобы собрать такой же `tokens.json`, достаточно Node.js 24. Выполните две команды в корне репозитория.
+
+```sh
+node core/build.js example-design/ tokens.json
+node -p "require('./tokens.json').ds.sys.measurement.space150"
+```
+
+Первая команда проверит пять файлов JSON и создаст или обновит `tokens.json`. Вторая выведет `12`. В примере [базовый шаг отступов](example-design/spacing.json) равен `8`, а `space150` — это полтора шага.
+
+## Как применить правила к своему продукту
+
+Если вы воспроизводите готовое оформление, возьмите [сохранённые данные продукта](core/README.md#как-воспроизвести-оформление) и указанную для них версию правил. Подбирать значения заново не нужно.
+
+1. Скопируйте [`core/`](core/) в проект. Укажите в репозитории продукта версию правил, например ссылку на конкретный коммит.
+2. Для нового оформления подберите значения по [руководствам](#как-проверить-значения-продукта) или начните с [готового примера](example-design/). Положите пять файлов JSON в `design/`, а иконки — в `design/icons/`. В командах можно указать свои пути.
+3. Из корня проекта [соберите токены](core/tokens.md#как-собрать-и-проверить-файл). Для сборки нужны только Node.js 24, папка `core/` и пять файлов JSON.
+
+   ```sh
+   node core/build.js design/ tokens.json
+   ```
+
+4. Отдельно [проверьте SVG](core/icons/icons.md#проверка-svg) и [оцените оформление на экране](core/README.md#проверка-на-экране). Для сравнения можно [открыть Storybook со своими данными](storybook/README.md#как-проверить-своё-оформление).
+5. Согласуйте оформление и сохраните в репозитории продукта исходные файлы JSON, шрифт с нужными начертаниями и исходные SVG или версию набора иконок.
 
 ## Как проверить значения продукта
 
-Для сборки и проверки JSON достаточно Node.js 24, папки [core](core/) и ваших данных. Сборка проверяет все исходные JSON. Команды в таблице позволяют проверить отдельный файл. Для [проверки структуры SVG](core/icons/icons.md#проверка-svg) дополнительно нужен пакет `saxes`. В этом репозитории его устанавливает `npm ci`. Замените `design/` путём к своим файлам.
+В [ядре](core/README.md) собраны общие правила измерения и масштабирования, справочники, расчёты и проверки.
 
-| Основа | Как подобрать значения | Базовый пример | Команда проверки |
-| --- | --- | --- | --- |
-| [Цвет](core/colors/color.md) | [Палитра каждой темы](core/colors/custom-brand.md) | [colors.json](example-design/colors.json) | `node core/check.js colors design/colors.json` |
-| [Тени и глубина](core/elevation/elevation.md) | [Тени и затемнение](core/elevation/elevation.md#своя-шкала) | [elevation.json](example-design/elevation.json) | `node core/check.js elevation design/elevation.json` |
-| [Иконки](core/icons/icons.md) | [Построение набора](core/icons/icons.md#как-построить-набор) | [Рисунки SVG](example-design/icons/) | `node core/check.js svg design/icons/*.svg` |
-| [Скругления](core/shape/shape.md) | [Радиусы](core/shape/shape.md#своя-шкала) | [shape.json](example-design/shape.json) | `node core/check.js shape design/shape.json` |
-| [Типографика](core/typography/typography.md) | [Базовые и усиленные стили](core/typography/typography.md#своя-шкала) | [typography.json](example-design/typography.json) | `node core/check.js typography design/typography.json` |
-| [Отступы](core/spacing/spacing.md) | [Базовый шаг](core/spacing/spacing.md#своя-шкала) | [spacing.json](example-design/spacing.json) | `node core/check.js spacing design/spacing.json` |
+| Основа | С чего начать | Базовый пример |
+| --- | --- | --- |
+| [Цвет](core/colors/color.md) | [Палитра каждой темы](core/colors/custom-brand.md) | [colors.json](example-design/colors.json) |
+| [Тени и глубина](core/elevation/elevation.md) | [Тени и затемнение](core/elevation/elevation.md#своя-шкала) | [elevation.json](example-design/elevation.json) |
+| [Иконки](core/icons/icons.md) | [Построение набора](core/icons/icons.md#как-построить-набор) | [Рисунки SVG](example-design/icons/) |
+| [Скругления](core/shape/shape.md) | [Радиусы](core/shape/shape.md#своя-шкала) | [shape.json](example-design/shape.json) |
+| [Типографика](core/typography/typography.md) | [Базовые и усиленные стили](core/typography/typography.md#своя-шкала) | [typography.json](example-design/typography.json) |
+| [Отступы](core/spacing/spacing.md) | [Базовый шаг](core/spacing/spacing.md#своя-шкала) | [spacing.json](example-design/spacing.json) |
 
-## Где искать правила и примеры
+При сборке проверяются все пять файлов JSON. Чтобы проверить один файл отдельно, достаточно Node.js 24, папки `core/` и самого файла. Для проверки структуры SVG дополнительно нужен пакет [`saxes`](core/icons/icons.md#проверка-svg). В этом репозитории его устанавливает `npm ci`.
 
-- [Ядро](core/README.md) содержит правила, справочники, расчёты и проверки. В нём описаны [имена токенов и формат передачи](core/tokens.md).
-- [Требования](REQUIREMENTS.md) определяют [критерии готовности](REQUIREMENTS.md#как-оценить-готовность) и [архитектуру документации](REQUIREMENTS.md#архитектура-документации-и-токенов).
-- [Базовый пример](example-design/) содержит JSON и иконки SVG для одного варианта оформления.
-- [Storybook](storybook/README.md) показывает оформление по готовому `tokens.json` и иконкам SVG из базового примера. В «Обзоре» можно сравнить темы и открыть демонстрацию каждой основы.
+Выберите команду для нужной основы и замените `design/` путём к своим данным.
+
+```sh
+node core/check.js colors design/colors.json
+node core/check.js elevation design/elevation.json
+node core/check.js svg design/icons/*.svg
+node core/check.js shape design/shape.json
+node core/check.js typography design/typography.json
+node core/check.js spacing design/spacing.json
+```
+
+## Для тех, кто развивает дизайн-систему
+
+- [Требования к дизайн-системе](REQUIREMENTS.md) объясняют, [как оценить готовность основы](REQUIREMENTS.md#как-оценить-готовность) и [где хранить правила и данные](REQUIREMENTS.md#архитектура-документации-и-токенов).
+- [Руководство по Storybook](storybook/README.md) поможет запустить и опубликовать демонстрацию.
