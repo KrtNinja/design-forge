@@ -1,11 +1,7 @@
 export default {
   framework: '@storybook/html-vite',
   addons: ['@storybook/addon-docs'],
-  staticDirs: [
-    { from: '../core', to: '/core' },
-    { from: '../example/design', to: '/example/design' },
-    { from: '../docs', to: '/docs' },
-  ],
+  staticDirs: ['core', 'example/design', 'docs'].map(dir => ({ from: `../${dir}`, to: `/${dir}` })),
   stories: ['../example/storybook/*.stories.js'],
   storySorts: [{
     order: [

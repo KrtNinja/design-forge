@@ -1,4 +1,4 @@
-import { isOpaqueHex } from './color-contrast.js';
+import { contrastIssues, isOpaqueHex } from './color-contrast.js';
 
 const labels = { light: 'Светлая тема', dark: 'Тёмная тема' };
 
@@ -37,4 +37,12 @@ export function themeDifferences(themes, { sameAcrossThemes, roles, roleNames })
   const fixed = sameAcrossThemes.flatMap(group => Object.keys(roles[group]));
   return fixed.filter(role => Object.hasOwn(roleNames, role) &&
     new Set(themes.map(({ colors }) => colors[role].toUpperCase())).size > 1);
+}
+
+export function paletteIssues(themes, scheme) {
+  const issues = themeDifferences(themes, scheme).map(role => {
+    const values = themes.map(({ name, colors }) => `${name} ${colors[role]}`);
+    return `${role} — укажите один цвет во всех темах (${values.join(', ')})`;
+  });
+  return issues.concat(themes.flatMap(theme => contrastIssues(theme, scheme)));
 }

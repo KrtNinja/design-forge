@@ -2,8 +2,8 @@ import { markdownPage } from './markdown-page.js';
 import { shadowCSS, textStyle } from './web.js';
 import { documented } from './guide.js';
 import { topics } from './styles.js';
-import { contrast, contrastingLabel, contrastIssues, formatContrast } from '../../core/colors/color-contrast.js';
-import { themeDifferences } from '../../core/colors/color-palette.js';
+import { contrast, contrastingLabel, formatContrast } from '../../core/colors/color-contrast.js';
+import { paletteIssues, themeDifferences } from '../../core/colors/color-palette.js';
 import { primaryTextRoles, themePicker, themeStyles } from './color-palette.js';
 import { colorPicker } from './color-picker.js';
 import css from './colors.css?raw';
@@ -252,31 +252,28 @@ function surfacePalette(docs, groups) {
     + singleSwatches(docs, roles.filter(role => !role.startsWith('surface')));
 }
 
-function paletteTable({ scheme, themes }) {
+function paletteTable({ scheme, themes }, title) {
   const headers = themes.map(({ label }) => `<th scope="col">${label}</th>`);
   const rows = Object.entries(scheme.roleNames).map(row => schemeRow(themes, row));
-  return `<div class="scheme-values"><table>
+  return `<details><summary>${title}</summary><div class="scheme-values"><table>
     <caption>${scheme.palette.description}</caption>
     <thead><tr><th scope="col">Роль</th>${headers.join('')}</tr></thead>
     <tbody>${rows.join('\n')}</tbody>
-  </table></div>`;
+  </table></div></details>`;
 }
 
-function comparison({ themes, scheme }) {
+function comparison({ themes, scheme }, title) {
   const [first] = themes;
   const same = themes.every(({ colors }) =>
     colors.primary === first.colors.primary && colors['on-primary'] === first.colors['on-primary']);
-  return same
+  const samples = same
     ? primaryComparison(first, 'Два варианта надписи на заливке', scheme)
     : themes.map(theme => primaryComparison(theme, `${theme.label}, заливка`, scheme)).join('\n');
+  return `<details><summary>${title}</summary>${samples}</details>`;
 }
 
 function report({ themes, scheme }) {
-  const issues = themeDifferences(themes, scheme).map(role => {
-    const values = themes.map(({ name, colors }) => `${name} ${colors[role]}`);
-    return `${role} — укажите один цвет во всех темах (${values.join(', ')})`;
-  });
-  issues.push(...themes.flatMap(theme => contrastIssues(theme, scheme)));
+  const issues = paletteIssues(themes, scheme);
   const confirmation = themes.length > 1 ? ' Фиксированные цвета в обеих темах совпадают.' : '';
   return issues.length
     ? `<p><strong>Проверьте цветовую схему</strong></p><ul>${issues.map(issue => `<li>${issue}</li>`).join('')}</ul>`
@@ -284,7 +281,11 @@ function report({ themes, scheme }) {
 }
 
 const demos = {
-  picker: ({ themes }) => themePicker(themes),
+  picker: ({ themes, pagePath }) => {
+    const hint = pagePath.endsWith('/color-roles.md')
+      ? '<p>Нажмите на образец рядом с кодом цвета, чтобы изменить его и пересчитать контраст. Изменения в файле не сохраняются.</p>' : '';
+    return hint + themePicker(themes);
+  },
   roles: roleGroup,
   fixed: fixedPicker,
   notice,
@@ -295,7 +296,7 @@ const demos = {
   'fixed-palette': fixedPalette,
   surfaces: surfacePalette,
   swatches: (docs, groups) => singleSwatches(docs, activeRoles(docs, groups)),
-  match: docs => colorPicker(docs, docs.scheme.roleNames.primary),
+  match: docs => colorPicker(docs, docs.scheme.roleNames.primary) + '<p>Подбор цвета не меняет файл палитры.</p>',
   comparison,
   report,
 };

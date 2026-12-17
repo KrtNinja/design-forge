@@ -48,14 +48,19 @@ async function read(path, parse) {
 
 export const typographyPage = 'core/typography/typography.md';
 export const spacingPage = 'core/spacing/spacing.md';
+export const designFiles = {
+  color: 'example/design/colors.json',
+  typography: 'example/design/typography.json',
+  spacing: 'example/design/spacing.json',
+};
 
 export async function loadDocuments({ pagePath, overview } = {}) {
   const withScale = pagePath === typographyPage;
   const [source, index, roles, { palette }, colorRules, type, icons, spacingBase, spacingRules,
     geometry, levels, web, page, typeRoles, typeRules, typeIntro, spacingIntro] = await Promise.all([
     read('docs/design-system-foundations.md'), read('core/colors/color.md'), read('core/colors/color-roles.json'),
-    read('example/design/colors.json'), read('core/colors/colors.rules.json'), read('example/design/typography.json'),
-    read('docs/icon-scale.json'), read('example/design/spacing.json', parseSpacing), read('core/spacing/spacing.rules.json'),
+    read(designFiles.color), read('core/colors/colors.rules.json'), read(designFiles.typography),
+    read('docs/icon-scale.json'), read(designFiles.spacing, parseSpacing), read('core/spacing/spacing.rules.json'),
     read('docs/geometry-scale.json'), read('docs/elevation-scale.json'), read('docs/web.json'), pagePath && read(pagePath),
     withScale && read('core/typography/typography-roles.json'), withScale && read('core/typography/typography.rules.json'),
     overview && read(typographyPage), overview && read(spacingPage),

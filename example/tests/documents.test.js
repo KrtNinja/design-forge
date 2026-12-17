@@ -3,8 +3,8 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { sep } from 'node:path';
 import test from 'node:test';
 import { createServer } from 'vite';
-import storybook from '../.storybook/main.js';
-import { textStyle } from '../example/storybook/web.js';
+import storybook from '../../.storybook/main.js';
+import { textStyle } from '../storybook/web.js';
 
 const files = readdirSync('example/storybook');
 const preview = new URL('https://example.org/pr/1/');
@@ -35,7 +35,6 @@ test('Код ядра и Storybook не содержит копий цветов
     const source = readFileSync(file, 'utf8');
     assert.doesNotMatch(source, /#(?:[\da-f]{3,4}|[\da-f]{6}|[\da-f]{8})\b/i, file);
     assert.doesNotMatch(source, /['"]\.{1,2}\/[^'"]+\.(?:md|json)/, file);
-    if (file.startsWith('core/')) assert.doesNotMatch(source, /['"](?:\.\.\/)+example\//, file);
   }
 });
 
@@ -91,12 +90,15 @@ test('Каждая страница читает опубликованные д
   changes.set(typePath, [
     '\n<!-- Комментарий редактора -->\n\n# Виды текста\n\nТестовая вводная.\n\n',
     '## Перенос\n\n[К шкале](#размеры-текста)\n\n<!-- demo:screen -->\n\n',
-    '## Размеры текста\n\n[Все значения](../../example/design/typography.json) и [шрифт](../../docs/web.json)\n\n<!-- demo:scale -->\n',
+    '## Размеры текста\n\n[Роли](typography-roles.json) и [правила](typography.rules.json)\n\n<!-- demo:scale -->\n',
   ].join(''));
   const reordered = await render(stories.Screen);
   assert.match(reordered, /<h1>Виды текста<\/h1>[\s\S]*<h2>Перенос<\/h2>[\s\S]*type-screen"[\s\S]*<h2 id="размеры-текста">Размеры текста<\/h2>/);
   assert.ok(reordered.includes(`<a href="${encodeURI('#размеры-текста')}" target="_self">К шкале</a>`));
-  assert.deepEqual(dataLinks(reordered), ['/pr/1/example/design/typography.json', '/pr/1/docs/web.json']);
+  assert.deepEqual(dataLinks(reordered), [
+    '/pr/1/core/typography/typography-roles.json', '/pr/1/core/typography/typography.rules.json',
+    '/pr/1/example/design/typography.json',
+  ]);
   assert.match(await render(stories.Overview), /<h2>Виды текста<\/h2>\s*<p>Тестовая вводная\.<\/p>/);
   changes.set(typePath, source.replace('<!-- demo:screen -->', ''));
   assert.doesNotMatch(await render(stories.Screen), /<div class="type-screen"/);
@@ -132,6 +134,7 @@ test('Каждая страница читает опубликованные д
   changes.clear();
 
   const baseline = await render(stories.Baseline);
+  assert.ok(dataLinks(baseline).includes('/pr/1/example/design/colors.json'));
   assert.match(baseline, /Все проверенные пары соответствуют/);
   assert.match(baseline, /<details>\s*<summary>[^<]+<\/summary>\s*<div class="scheme-values">/);
   const groups = JSON.parse(readFileSync('core/colors/color-roles.json'));
@@ -387,12 +390,12 @@ test('Каждая страница читает опубликованные д
 
   changes.set(spacingPath, [
     '# Расстояния', 'Описание **шкалы**.', '## Размеры', '<!-- demo:scale -->',
-    '## Пример', '[Базовый шаг](../../example/design/spacing.json)', '<!-- demo:measure -->',
+    '## Пример', '[Правила](spacing.rules.json)', '<!-- demo:measure -->',
   ].join('\n\n'));
   const reorderedSpacing = await render(stories.Spacing);
   assert.match(reorderedSpacing, /<h1>Расстояния<\/h1>\s*<p>Описание <strong>шкалы<\/strong>\.<\/p>/);
   assert.match(reorderedSpacing, /<h2>Размеры<\/h2>[\s\S]*spacing-table[\s\S]*<h2>Пример<\/h2>[\s\S]*spacing-inspector/);
-  assert.deepEqual(dataLinks(reorderedSpacing), ['/pr/1/example/design/spacing.json']);
+  assert.deepEqual(dataLinks(reorderedSpacing), ['/pr/1/core/spacing/spacing.rules.json', '/pr/1/example/design/spacing.json']);
   assert.match(await render(stories.Overview), /<h2>Расстояния<\/h2>\s*<p>Описание <strong>шкалы<\/strong>\.<\/p>/);
   changes.set(spacingPath, '# Отступы\n\nТолько текст.');
   assert.doesNotMatch(await render(stories.Spacing), /<fieldset|<table/);

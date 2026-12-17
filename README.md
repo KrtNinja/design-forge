@@ -43,13 +43,15 @@ Strict помогает командам создавать интерфейсы
 
 ### Как проверить значения продукта
 
-В отдельной рабочей копии выбранной версии замените нужные файлы в `example/design/` файлами продукта. Запустите проверки из корня этой копии. Для визуальной оценки [откройте Storybook](#запуск-storybook) с теми же данными.
+Для проверки достаточно Node.js 24 и папки [core](core/). В командах ниже замените `design/` путём к своим файлам. Для проверки высоты строки передайте также [общую шкалу иконок](docs/icon-scale.json) или шкалу продукта.
 
-| Что подобрать | Файл значений | Команда проверки |
+| Что подобрать | Базовый пример | Команда проверки |
 | --- | --- | --- |
-| [Цвета для каждой темы](core/colors/custom-brand.md) | [colors.json](example/design/colors.json) | `node --test tests/color-contrast.test.js` |
-| [Базовые и усиленные стили текста](core/typography/typography.md#своя-шкала) | [typography.json](example/design/typography.json) | `node --test tests/foundations.test.js` |
-| [Базовый шаг отступов](core/spacing/spacing.md#своя-шкала) | [spacing.json](example/design/spacing.json) | `node --test tests/spacing.test.js` |
+| [Цвета для каждой темы](core/colors/custom-brand.md) | [colors.json](example/design/colors.json) | `node core/check.js colors design/colors.json` |
+| [Базовые и усиленные стили текста](core/typography/typography.md#своя-шкала) | [typography.json](example/design/typography.json) | `node core/check.js typography design/typography.json docs/icon-scale.json` |
+| [Базовый шаг отступов](core/spacing/spacing.md#своя-шкала) | [spacing.json](example/design/spacing.json) | `node core/check.js spacing design/spacing.json` |
+
+Для визуальной оценки замените нужные файлы в `example/design/` в отдельной рабочей копии и [откройте Storybook](#запуск-storybook). Он использует шкалу иконок из `docs/icon-scale.json`.
 
 В разделе «Стили → Цвет» можно выбрать [цветовую роль](core/colors/color-roles.md) и посмотреть [базовую схему](core/colors/baseline.md). Результат проверки контраста виден на обеих страницах «Цветовой схемы».
 
