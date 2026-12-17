@@ -309,7 +309,7 @@ function colorStyles({ type, themes }) {
 @container (min-width: 12rem) {
   .color-guide .palette-row li > div:first-child span { ${textStyle(type['ds.sys.typescale.title-medium'])} }
 }
-.color-guide :is(.palette-row, .color-swatch, .effect-editor, .scheme-values table, .scheme-samples, strict-color-match) { ${textStyle(type['ds.sys.typescale.body-medium'])} }
+.color-guide :is(.palette-row, .color-swatch, .effect-editor, .scheme-values table, .scheme-samples, color-match) { ${textStyle(type['ds.sys.typescale.body-medium'])} }
 .color-guide .color-swatch > span { ${textStyle(type['ds.sys.typescale.title-small'])} }
 .color-guide .color-swatch .sample-large { ${textStyle(type['ds.sys.typescale.headline-small'])} }
 .color-guide .fixed-samples .color-swatch { ${textStyle(type['ds.sys.typescale.body-large'])} }

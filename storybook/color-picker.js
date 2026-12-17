@@ -26,7 +26,7 @@ export function colorPicker({ themes, scheme }, sample) {
   const { colors } = themes[0];
   const pair = scheme.pairs.primary;
   const minimum = scheme.contrast[pair.contrast];
-  return `<strict-color-match data-minimum="${minimum}">
+  return `<color-match data-minimum="${minimum}">
     <div class="match-grid">
       ${field('match-fill', 'Фирменный цвет', colors.primary)}
       ${field('match-text', 'Цвет надписи', colors[pair.foreground])}
@@ -36,7 +36,7 @@ export function colorPicker({ themes, scheme }, sample) {
       ${preview('Предложение Oklab', themes, sample)}
     </div>
     <output aria-live="polite"></output>
-  </strict-color-match>`;
+  </color-match>`;
 }
 
 function readHex(input) {
@@ -57,8 +57,8 @@ function show(card, fill, text, minimum) {
   return ratio;
 }
 
-if (globalThis.customElements && !customElements.get('strict-color-match')) {
-  customElements.define('strict-color-match', class extends HTMLElement {
+if (globalThis.customElements && !customElements.get('color-match')) {
+  customElements.define('color-match', class extends HTMLElement {
     connectedCallback() {
       this.oninput = ({ target }) => {
         if (target.type === 'color') target.nextElementSibling.value = target.value.toUpperCase();

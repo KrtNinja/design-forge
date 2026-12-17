@@ -156,12 +156,14 @@ jobs:
           script: |
             const published = process.env.PUBLISHED.split(' ')
             const base = process.env.PAGE_URL.replace(/\/$/, '')
-            const marker = '<!-- strict-storybook -->'
+            const marker = '<!-- storybook-preview -->'
             for (const { name, sha } of JSON.parse(process.env.VERSIONS)) {
               if (name === 'main') continue
               const issue = { ...context.repo, issue_number: Number(name) }
               const comments = await github.paginate(github.rest.issues.listComments, { ...issue, per_page: 100 })
-              const previous = comments.find(c => c.user.login === 'github-actions[bot]' && c.body.startsWith(marker))
+              // При повторном открытии PR обновляем и комментарий с прежней меткой.
+              const previous = comments.find(c => c.user.login === 'github-actions[bot]' &&
+                (c.body.startsWith(marker) || c.body.startsWith('<!-- strict-storybook -->')))
               const commit = sha.slice(0, 7)
               const message = published.includes(name)
                 ? `[Открыть Storybook](${base}/pr/${name}/) · Коммит ${commit}. Ссылка действует до закрытия PR.`
