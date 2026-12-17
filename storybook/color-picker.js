@@ -1,4 +1,5 @@
 import { contrast, formatContrast, isOpaqueHex } from '../core/colors/color-contrast.js';
+import { preferredTheme } from './color-palette.js';
 
 function field(id, label, value) {
   return `<div class="match-field">
@@ -23,7 +24,7 @@ function preview(title, themes, sample) {
 }
 
 export function colorPicker({ themes, scheme }, sample) {
-  const { colors } = themes[0];
+  const { colors } = preferredTheme(themes);
   const pair = scheme.pairs.primary;
   const minimum = scheme.contrast[pair.contrast];
   return `<color-match data-minimum="${minimum}">
@@ -47,14 +48,12 @@ function readHex(input) {
   return valid ? hex : null;
 }
 
-function show(card, fill, text, minimum, custom = true) {
+function show(card, fill, text, minimum) {
   const ratio = contrast(text, fill);
   card.hidden = false;
-  // До редактирования образец использует цвета из подключённой темы.
-  if (custom) {
-    card.style.setProperty('--match-fill', fill);
-    card.style.setProperty('--match-text', text);
-  }
+  // Сравниваем одну выбранную пару на поверхностях обеих тем.
+  card.style.setProperty('--match-fill', fill);
+  card.style.setProperty('--match-text', text);
   card.querySelector('code').textContent = fill;
   card.querySelector('.match-ratio').textContent = formatContrast(ratio, { minimum }, 4);
   return ratio;
@@ -67,7 +66,7 @@ if (globalThis.customElements && !customElements.get('color-match')) {
         if (target.type === 'color') target.nextElementSibling.value = target.value.toUpperCase();
         this.update();
       };
-      this.update(false);
+      this.update();
     }
 
     disconnectedCallback() {
@@ -80,16 +79,12 @@ if (globalThis.customElements && !customElements.get('color-match')) {
       this.worker = null;
     }
 
-    update(custom = true) {
+    update() {
       this.cancel();
       const output = this.querySelector('output');
       const [original, suggestion] = this.querySelectorAll('.match-preview');
       suggestion.hidden = true;
-      const styles = getComputedStyle(this);
-      const [fill, text] = Array.from(this.querySelectorAll('input[type=text]'), input => {
-        if (!custom) input.value = styles.getPropertyValue('--' + input.id).trim();
-        return readHex(input);
-      });
+      const [fill, text] = Array.from(this.querySelectorAll('input[type=text]'), readHex);
       if (!fill || !text) {
         original.hidden = true;
         output.textContent = 'Введите цвет в формате #RRGGBB. Допустимы цифры от 0 до 9 и буквы от A до F.';
@@ -97,7 +92,7 @@ if (globalThis.customElements && !customElements.get('color-match')) {
       }
 
       const minimum = Number(this.dataset.minimum);
-      if (show(original, fill, text, minimum, custom) >= minimum) {
+      if (show(original, fill, text, minimum) >= minimum) {
         output.textContent = 'Контраст достаточен. Оставьте исходную заливку.';
         return;
       }
@@ -151,12 +146,11 @@ if (globalThis.customElements && !customElements.get('color-pair')) {
           if (field.value === field.defaultValue.toLowerCase()) sample.style.removeProperty(key);
           else sample.style.setProperty(key, field.value);
         }
-        const styles = getComputedStyle(sample);
-        const color = role => styles.getPropertyValue('--ds-sys-color-' + role).trim();
+        const colors = Object.fromEntries(fields.map(field => [field.name, field.value]));
         for (const output of outputs) {
           const minimum = Number(output.dataset.minimum);
           const { background, foreground } = output.dataset;
-          const ratio = contrast(color(background), color(foreground));
+          const ratio = contrast(colors[background], colors[foreground]);
           const warning = ratio < minimum ? ` · минимум ${formatContrast(minimum, {})}` : '';
           output.textContent = `Контраст ${formatContrast(ratio, { minimum })}${warning}`;
         }

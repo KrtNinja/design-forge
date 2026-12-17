@@ -3,31 +3,42 @@ import roles from '../core/colors/color-roles.json' with { type: 'json' };
 import rules from '../core/colors/colors.rules.json' with { type: 'json' };
 import web from './config/web.json' with { type: 'json' };
 
-// Читаем каждую тему в своей области. Нейтральная схема родителя позволяет
-// отличить отсутствующую тему от цветов, унаследованных от :root.
-function readScheme() {
-  const scheme = colorScheme({ themes: {} }, roles, rules);
+// В переменной может остаться light-dark(). Браузер выбирает цвет в свойстве фона.
+function readColors(name, roles) {
   const scope = document.createElement('div');
   scope.hidden = true;
-  scope.style.colorScheme = 'normal';
-  const sample = document.createElement('div');
-  scope.append(sample);
+  scope.dataset.scheme = name;
+  scope.style.forcedColorAdjust = 'none';
+  const samples = roles.map(role => {
+    const sample = document.createElement('span');
+    sample.style.backgroundColor = `var(--ds-sys-color-${role})`;
+    scope.append(sample);
+    return sample;
+  });
   document.body.append(scope);
   try {
-    for (const name of ['light', 'dark']) {
-      sample.dataset.scheme = name;
-      const style = getComputedStyle(sample);
-      if (style.colorScheme !== name) continue;
-      scheme.palette.themes[name] = Object.fromEntries(Object.keys(scheme.roleNames).map(role =>
-        [role, style.getPropertyValue('--ds-sys-color-' + role).trim()]));
-    }
-    if (!Object.keys(scheme.palette.themes).length) {
-      throw new Error('В tokens.css нет доступных тем. Проверьте подключение файла.');
-    }
-    return scheme;
+    return Object.fromEntries(roles.map((role, i) => {
+      const color = getComputedStyle(samples[i]).backgroundColor;
+      const rgb = color.match(/^rgb\((\d+), (\d+), (\d+)\)$/);
+      if (!rgb) throw new Error(`Проверьте --ds-sys-color-${role} в tokens.css для темы ${name}.`);
+      const hex = rgb.slice(1).map(channel => Number(channel).toString(16).padStart(2, '0')).join('');
+      return [role, '#' + hex.toUpperCase()];
+    }));
   } finally {
     scope.remove();
   }
+}
+
+function readScheme() {
+  const scheme = colorScheme({ themes: {} }, roles, rules);
+  const supported = getComputedStyle(document.documentElement).colorScheme.split(/\s+/);
+  for (const name of ['light', 'dark']) {
+    if (supported.includes(name)) scheme.palette.themes[name] = readColors(name, Object.keys(scheme.roleNames));
+  }
+  if (!Object.keys(scheme.palette.themes).length) {
+    throw new Error('В tokens.css нет доступных тем. Проверьте подключение файла.');
+  }
+  return scheme;
 }
 
 function named(group, prefix) {

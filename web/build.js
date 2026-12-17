@@ -23,17 +23,19 @@ function colors(group) {
     throw new Error('В color.primary укажите light, dark или обе темы');
   }
   if (!group.shadow) throw new Error('Для теней нужен цвет color.shadow');
-  return themes.map((name, index) => {
-    const selector = (index === 0 ? ':root, ' : '') + `[data-scheme="${name}"]`;
-    const values = roles.map(([role, palette]) => {
+  const values = roles.map(([role, palette]) => {
+    const [first, second] = themes.map(name => {
       const hex = palette?.[name];
       if (typeof hex !== 'string' || !/^#[0-9a-f]{6}$/i.test(hex) || Object.keys(palette).length !== themes.length) {
         throw new Error(`Проверьте темы и цвет color.${role}.${name} в формате #RRGGBB`);
       }
-      return `  --ds-sys-color-${role}: ${hex};`;
+      return hex;
     });
-    return `${selector} {\n  color-scheme: ${name};\n${values.join('\n')}\n}`;
-  }).join('\n\n');
+    const value = second && first.toUpperCase() !== second.toUpperCase()
+      ? `light-dark(${first}, ${second})` : first;
+    return `  --ds-sys-color-${role}: ${value};`;
+  });
+  return { themes, values };
 }
 
 function shadow(layers, path) {
@@ -48,17 +50,17 @@ function shadow(layers, path) {
 function css(tokens) {
   const sys = tokens?.ds?.sys;
   if (!sys) throw new Error('В файле нет ds.sys');
-  const themes = colors(sys.color);
-  const lines = [];
+  const { themes, values } = colors(sys.color);
+  const lines = [`  color-scheme: ${themes.join(' ')};`, ...values];
   const add = (name, value) => lines.push(`  --ds-sys-${name}: ${value};`);
   const rem = value => value / 16 + 'rem';
 
   for (const [name, value] of entries(sys.measurement, 'measurement')) {
-    add('measurement-' + name, rem(number(value, 'measurement.' + name)));
+    add('measurement-' + name, number(value, 'measurement.' + name) + 'px');
   }
   for (const [name, value] of entries(sys.shape?.corner, 'shape.corner')) {
     if (name === 'full' && value !== null) throw new Error('Для shape.corner.full укажите null');
-    add('shape-corner-' + name, name === 'full' ? 'calc(infinity * 1px)' : rem(number(value, 'shape.corner.' + name)));
+    add('shape-corner-' + name, name === 'full' ? 'calc(infinity * 1px)' : number(value, 'shape.corner.' + name) + 'px');
   }
   for (const [name, value] of entries(sys.elevation, 'elevation')) {
     add('elevation-' + name, number(value, 'elevation.' + name) + 'px');
@@ -80,11 +82,15 @@ function css(tokens) {
     }
   }
 
-  // На границе каждой темы заново связываем тени с её цветом.
+  const blocks = [`:root {\n${lines.join('\n')}\n}`];
+  if (themes.length > 1) {
+    for (const name of themes) blocks.push(`[data-scheme="${name}"] { color-scheme: ${name}; }`);
+  }
+  // В области со своим цветом тени заново подставляем его в оба слоя.
   const shadows = entries(sys.shadow, 'shadow').map(([name, layers]) =>
     `  --ds-sys-shadow-${name}: ${shadow(layers, 'shadow.' + name)};`);
-  return `/* Файл создан из tokens.json. Для обновления запустите web/build.js. */\n` +
-    `:root {\n${lines.join('\n')}\n}\n\n${themes}\n\n:root, [data-scheme] {\n${shadows.join('\n')}\n}\n`;
+  blocks.push(`:root, [data-scheme] {\n${shadows.join('\n')}\n}`);
+  return `/* Файл создан из tokens.json. Для обновления запустите web/build.js. */\n${blocks.join('\n\n')}\n`;
 }
 
 function build(input, output) {

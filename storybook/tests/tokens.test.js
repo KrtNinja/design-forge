@@ -29,34 +29,48 @@ test('Для сборки CSS достаточно web/build.js и готовы�
   for (const themes of [['dark'], ['light'], ['dark', 'light']]) {
     const tokens = JSON.parse(readFileSync(json));
     const sys = tokens.ds.sys;
-    for (const role of Object.keys(sys.color)) {
-      sys.color[role] = Object.fromEntries(themes.map(name => [name, sys.color[role][name]]));
+    for (const [role, values] of Object.entries(sys.color)) {
+      const fallback = values.light ?? values.dark;
+      sys.color[role] = Object.fromEntries(themes.map(name => [name, values[name] ?? fallback]));
+    }
+    if (themes.length === 2) {
+      sys.color.primary = { light: '#ABCDEF', dark: '#abcdef' };
+      sys.color.shadow = { light: '#121212', dark: '#102030' };
     }
     sys.measurement.space150 = 9.75;
     sys.shape.corner.medium = 5.5;
-    sys.shadow.level2[0].blur = 2.25;
-    sys.shadow.level2[0].opacity = 19.5;
+    sys.shadow.level2 = [
+      { offsetX: 0, offsetY: 1.125, blur: 2.25, spread: 0, opacity: 19.5 },
+      { offsetX: 0, offsetY: 2.25, blur: 6.75, spread: 2.25, opacity: 12 },
+    ];
     sys.opacity.scrim = 28;
     writeFileSync(input, JSON.stringify(tokens));
     execFileSync(process.execPath, ['build.js', input, output], { cwd: dir });
     const css = readFileSync(output, 'utf8');
-    assert.ok(css.includes(`:root, [data-scheme="${themes.includes('light') ? 'light' : 'dark'}"]`));
-    for (const name of ['light', 'dark']) {
-      const selector = `[data-scheme="${name}"] {`;
-      assert.equal(css.includes(selector), themes.includes(name));
-      if (!themes.includes(name)) continue;
-      const block = css.split(selector)[1].split('}')[0];
-      assert.ok(block.includes(`color-scheme: ${name};`));
-      for (const [role, values] of Object.entries(sys.color)) {
-        assert.ok(block.includes(`--ds-sys-color-${role}: ${values[name]};`), role);
-      }
+    const root = css.split(':root {')[1].split('}')[0];
+    const supported = themes.length === 2 ? 'light dark' : themes[0];
+    assert.ok(root.includes(`color-scheme: ${supported};`));
+    const variables = [...css.matchAll(/^  (--ds-sys-[\w-]+):/gm)].map(match => match[1]);
+    assert.equal(new Set(variables).size, variables.length, 'Каждый токен объявлен один раз');
+    if (themes.length === 2) {
+      for (const name of themes) assert.ok(css.includes(`[data-scheme="${name}"] { color-scheme: ${name}; }`));
+      assert.ok(root.includes('--ds-sys-color-primary: #ABCDEF;'));
+      assert.ok(root.includes('--ds-sys-color-shadow: light-dark(#121212, #102030);'));
+    } else {
+      assert.doesNotMatch(css, /light-dark\(|data-scheme=/);
     }
-    assert.ok(css.includes('--ds-sys-measurement-space150: 0.609375rem;'));
-    assert.ok(css.includes('--ds-sys-shape-corner-medium: 0.34375rem;'));
+    for (const [role, { light, dark }] of Object.entries(sys.color)) {
+      const expected = light && dark && light.toUpperCase() !== dark.toUpperCase()
+        ? `light-dark(${light}, ${dark})` : light ?? dark;
+      assert.ok(root.includes(`--ds-sys-color-${role}: ${expected};`), role);
+    }
+    assert.ok(css.includes('--ds-sys-measurement-space150: 9.75px;'));
+    assert.ok(css.includes('--ds-sys-shape-corner-medium: 5.5px;'));
     assert.ok(css.includes('--ds-sys-shape-corner-full: calc(infinity * 1px);'));
     assert.ok(css.includes('--ds-sys-elevation-level2: 3px;'));
     assert.ok(css.includes('--ds-sys-shadow-level0: none;'));
-    assert.ok(css.includes('2.25px 0px color-mix(in srgb, var(--ds-sys-color-shadow) 19.5%, transparent)'));
+    assert.ok(css.includes('--ds-sys-shadow-level2: 0px 1.125px 2.25px 0px color-mix(in srgb, var(--ds-sys-color-shadow) 19.5%, transparent),\n' +
+      '    0px 2.25px 6.75px 2.25px color-mix(in srgb, var(--ds-sys-color-shadow) 12%, transparent);'));
     assert.ok(css.includes('--ds-sys-opacity-scrim: 28%;'));
     assert.doesNotMatch(css, /null|undefined|NaN/);
   }

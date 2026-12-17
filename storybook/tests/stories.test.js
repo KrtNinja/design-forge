@@ -71,7 +71,7 @@ test('При изменении исходных данных Storybook обно
   assert.equal(JSON.parse(tokens).ds.sys.measurement.space200, 12);
   const styles = join(root, 'web/tokens.css');
   const generated = readFileSync(styles, 'utf8');
-  assert.match(generated, /--ds-sys-measurement-space200: 0\.75rem;/);
+  assert.match(generated, /--ds-sys-measurement-space200: 12px;/);
   change(styles);
   change(output);
   assert.equal(messages.length, 1, 'Запись tokens.json не должна запускать повторную сборку');
@@ -88,7 +88,13 @@ test('Storybook читает готовый tokens.json при каждом от
   const original = readFileSync('example-design/tokens.json', 'utf8');
   let data;
   let applied;
+  const preference = { matches: false, addEventListener() {} };
+  globalThis.matchMedia = query => {
+    assert.equal(query, '(prefers-color-scheme: dark)');
+    return preference;
+  };
   function reset() {
+    preference.matches = false;
     data = JSON.parse(original);
     applied = structuredClone(data.ds.sys);
     return data.ds.sys;
@@ -107,22 +113,26 @@ test('Storybook читает готовый tokens.json при каждом от
   // Подменяем вычисленные стили независимо от ответа fetch с исходными значениями.
   globalThis.document = {
     addEventListener() {},
+    documentElement: {},
     body: { append() {} },
-    createElement: () => ({ style: {}, dataset: {}, append() {}, remove() {} }),
+    createElement: () => ({ style: {}, dataset: {}, append(child) { child.parentElement = this; }, remove() {} }),
   };
-  globalThis.getComputedStyle = ({ dataset, style }) => {
+  globalThis.getComputedStyle = element => {
+    if (element === document.documentElement) return { colorScheme: Object.keys(applied.color.primary).join(' ') };
+    const { style, parentElement } = element;
     if (style.height) {
-      const [, height, token] = style.height.match(/([\d.]+)rem - 2 \* var\(--ds-sys-measurement-(\w+)\)/);
-      return { height: Math.max(0, Number(height) * 16 - 2 * applied.measurement[token]) + 'px' };
+      const [, height, token] = style.height.match(/([\d.]+)px - 2 \* var\(--ds-sys-measurement-(\w+)\)/);
+      return { height: Math.max(0, Number(height) - 2 * applied.measurement[token]) + 'px' };
     }
-    const name = dataset.scheme;
-    return {
-      colorScheme: applied.color.primary[name] ? name : 'normal',
-      getPropertyValue: key => applied.color[key.slice('--ds-sys-color-'.length)][name],
-    };
+    const [, role] = style.backgroundColor.match(/^var\(--ds-sys-color-([\w-]+)\)$/);
+    const hex = applied.color[role][parentElement.dataset.scheme];
+    if (!hex) return { backgroundColor: 'rgba(0, 0, 0, 0)' };
+    const rgb = hex.slice(1).match(/../g).map(channel => parseInt(channel, 16));
+    return { backgroundColor: `rgb(${rgb.join(', ')})` };
   };
   t.after(() => {
     delete globalThis.document;
+    delete globalThis.matchMedia;
     delete globalThis.getComputedStyle;
   });
 
@@ -325,16 +335,29 @@ test('Storybook читает готовый tokens.json при каждом от
     const sys = twoThemes();
     for (const pair of Object.values(sys.color)) delete pair.light;
     const overview = await render(stories.Overview);
-    assert.match(overview, /<section data-scheme="light">/);
+    assert.match(overview, /name="color-scheme" value="light" checked/);
+    assert.doesNotMatch(overview, /<section data-scheme=/);
     assert.equal(overview.match(/name="color-scheme"/g).length, 2);
     assert.match(await render(stories.Baseline), /data-role="primary"[^>]+>\s*<span>[^<]+<\/span><code>—<\/code>/);
     twoThemes();
     for (const pair of Object.values(applied.color)) delete pair.light;
     const dark = await render(stories.Overview);
-    assert.match(dark, /<section data-scheme="dark">/);
+    assert.match(dark, /<p>Тёмная тема<\/p>/);
     assert.doesNotMatch(dark, /name="color-scheme"/);
     for (const pair of Object.values(applied.color)) delete pair.dark;
     await assert.rejects(render(stories.Overview), /tokens.css/);
+  });
+
+  await t.test('При двух темах начальный выбор и подбор цвета учитывают настройки пользователя', async () => {
+    twoThemes();
+    preference.matches = true;
+    applied.color.primary = { light: '#FEDCBA', dark: '#102030' };
+    assert.match(await render(stories.Overview), /name="color-scheme" value="dark" checked/);
+    assert.match(await render(stories.CustomBrand), /id="match-fill" value="#102030"/);
+    delete applied.color.primary.dark;
+    assert.match(await render(stories.CustomBrand), /id="match-fill" value="#FEDCBA"/);
+    delete applied.color.secondary.light;
+    await assert.rejects(render(stories.Overview), /--ds-sys-color-secondary/);
   });
 
   await t.test('Вложенный контур скрывается только при нехватке места по CSS', async () => {

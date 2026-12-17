@@ -64,7 +64,6 @@
   & .role-picker > label:not(:has(:checked)) + ul { display: none; }
   & .role-picker > ul { order: 1; grid-column: 1 / -1; }
   & .fixed-picker { grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); }
-  & .fixed-picker > label { color-scheme: only light; }
   & .fixed-picker > label input { accent-color: currentColor; }
   & .fixed-samples, & .fixed-picker .pair-values {
     display: grid;
@@ -149,8 +148,6 @@
 }
 
 .color-guide color-match {
-  --match-fill: var(--ds-sys-color-primary);
-  --match-text: var(--ds-sys-color-on-primary);
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--ds-sys-measurement-space150);
@@ -199,8 +196,8 @@
   }
   & .match-sample {
     padding: var(--ds-sys-measurement-space125) var(--ds-sys-measurement-space200);
-    background: var(--match-fill);
-    color: var(--match-text);
+    background: var(--match-fill, var(--ds-sys-color-primary));
+    color: var(--match-text, var(--ds-sys-color-on-primary));
     border-radius: var(--ds-sys-shape-corner-medium);
     font-weight: var(--emphasis);
   }

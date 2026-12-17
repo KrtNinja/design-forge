@@ -3,7 +3,8 @@ import { loadDesign } from './design.js';
 import { textStyle } from './web.js';
 
 function baseStyles({ web }) {
-  return `.guide {
+  return `html:has(.guide) { background-color: ${web.guide['guide-background']}; }
+.guide {
   --edge: ${web.borderPx}px;
   --emphasis: var(--ds-sys-typescale-title-small-weight);
   --data-size: var(--ds-sys-typescale-body-medium-size);
@@ -30,7 +31,7 @@ export function preview(className, createPage) {
       return `<style>\n${common}\n${baseStyles(design)}\n${css}</style>
         <main class="guide ${className}" lang="ru">
           <h1>${name}</h1>
-          <section data-scheme="${design.themes[0].name}">${html}</section>
+          <section>${html}</section>
         </main>`;
     },
   };

@@ -1,6 +1,5 @@
 import { preview } from './preview.js';
 import { innerRadius, radiusForBox } from '../core/shape/shape.js';
-import { rem } from './web.js';
 import css from './geometry.css?raw';
 
 const number = new Intl.NumberFormat('ru-RU', { maximumSignificantDigits: 15, useGrouping: false }).format;
@@ -32,7 +31,7 @@ function scale({ radii }) {
     });
     return {
       label: `${name} · ${width} × ${height}`,
-      sample: `<ul class="radius-scale" style="--width: ${rem(width)}; --height: ${rem(height)}">${steps.join('')}</ul>`,
+      sample: `<ul class="radius-scale" style="--width: ${width}px; --height: ${height}px">${steps.join('')}</ul>`,
     };
   }));
 }
@@ -41,7 +40,7 @@ function group({ radii, spacing }) {
   const width = 48;
   const height = 32;
   const radius = radiusLabel(radii.medium, radiusForBox(radii.medium, width, height));
-  const parts = `<div class="parts" aria-hidden="true" style="--width: ${rem(width)}; --height: ${rem(height)}"><i></i><i></i><i></i></div>`;
+  const parts = `<div class="parts" aria-hidden="true" style="--width: ${width}px; --height: ${height}px"><i></i><i></i><i></i></div>`;
   return `<div class="shape-groups">
     <figure class="joined">${parts}
       <figcaption>Снаружи <code>medium</code> · ${radius}, на стыках <code>none</code> · ${number(radii.none)}</figcaption>
@@ -56,7 +55,7 @@ function group({ radii, spacing }) {
 function hasInnerSpace(height, inset) {
   const box = document.createElement('div');
   box.hidden = true;
-  box.style.height = `max(0px, ${rem(height)} - 2 * ${inset})`;
+  box.style.height = `max(0px, ${height}px - 2 * ${inset})`;
   document.body.append(box);
   const remaining = getComputedStyle(box).height;
   box.remove();
@@ -78,7 +77,7 @@ function nested({ radii, spacing }) {
     return {
       label,
       sample: `<figure class="nested">
-        <div aria-hidden="true" style="--width: ${rem(width)}; --height: ${rem(height)}; --inset: ${inset}">
+        <div aria-hidden="true" style="--width: ${width}px; --height: ${height}px; --inset: ${inset}">
           <i></i>
         </div>
         <figcaption>Внешний радиус <code>large</code> · ${radiusLabel(radii.large, outer)}<br>

@@ -1,7 +1,8 @@
 .depth-guide {
   & code { font-size: .95em; }
   & .scale { font-variant-numeric: tabular-nums; }
-  & .depth-example { margin-block: 1.5rem; color-scheme: only light; }
+  & .depth-example { margin-block: 1.5rem; }
+  & .depth-example fieldset, & .depth-example > label { color-scheme: only light; }
   & .depth-example figcaption { color: var(--guide-text); font-weight: var(--emphasis); font-size: 1rem; }
   & .depth-example fieldset { margin-block-end: 0; }
   & .depth-example fieldset > label { margin-inline-end: 1.25rem; }

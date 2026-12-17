@@ -1,4 +1,4 @@
-export function rem(size) {
+function rem(size) {
   return `${size / 16}rem`;
 }
 
