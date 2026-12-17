@@ -1,34 +1,15 @@
 .depth-guide {
-  & .depth-rules h2 { font-size: 1rem; }
-  & .depth-rules {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
-    gap: 1rem;
-    max-inline-size: 55rem;
-    margin: 2rem auto;
-  }
-  & .depth-rules p { margin-block-start: 0.25rem; color: var(--muted); font-size: var(--data-size); }
-  & .depth-diagram {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    block-size: 6rem;
-    margin-block-end: 0.75rem;
-    background: var(--plane);
-    border-radius: 0.5rem;
-  }
-  & .depth-diagram i {
-    inline-size: min(36%, 5rem);
-    block-size: 3.25rem;
-    border-radius: 0.375rem;
-    background: var(--guide-background);
-  }
-  & .adjacent { gap: 0.75rem; }
-  & .joined { flex-direction: column; }
-  & .joined i { inline-size: min(80%, 10.75rem); block-size: 1.75rem; border-radius: 0.375rem 0.375rem 0 0; }
-  & .joined i + i { border-block-start: var(--edge) solid var(--icon-outline); border-radius: 0 0 0.375rem 0.375rem; }
-  & .overlapping i:first-child { margin-block-end: 1.5rem; }
-  & .overlapping i + i { margin: 1rem 0 0 -2rem; box-shadow: var(--panel-shadow); }
+  & section > h2:not(:first-child) { margin-block-start: 2rem; }
+  & section > h3 { margin-block-start: 1.25rem; font-size: 1.125rem; }
+  & section > ul { list-style: disc; max-inline-size: 72ch; padding-inline-start: 1.4rem; }
+  & section > ul li { margin-block-start: .5rem; }
+  & code { font-size: .95em; }
+  & pre { font-size: var(--data-size); }
+  & .scale { font-variant-numeric: tabular-nums; }
+  & .depth-example { margin-block: 1.5rem; color-scheme: only light; }
+  & .depth-example figcaption { color: var(--guide-text); font-weight: var(--emphasis); font-size: 1rem; }
+  & .depth-example fieldset { margin-block-end: 0; }
+  & .depth-example fieldset > label { margin-inline-end: 1.25rem; }
 
   & .depth-options { container-type: inline-size; display: block; margin-block: 0.75rem 1.75rem; }
   & .depth-example > label { margin-block-start: 0.5rem; }
@@ -75,22 +56,30 @@
     border-radius: var(--radius);
     font-variant-numeric: tabular-nums;
   }
-  & :is(table, aside) { background: var(--surface-container); border-radius: var(--radius); }
-  & aside { padding: var(--ds-sys-measurement-space200); }
+  & .depth-stack :is(table, aside) { background: var(--surface-container); border-radius: var(--radius); }
   & .depth-stack { display: grid; }
-  & table, & aside { grid-area: 1 / 1; }
-  & table { inline-size: 100%; border-spacing: 0; text-align: start; }
-  & :is(th, td) { padding: var(--ds-sys-measurement-space50) var(--ds-sys-measurement-space200); font-weight: inherit; text-align: start; }
+  & .depth-stack > * { grid-area: 1 / 1; }
+  & .depth-stack table { inline-size: 100%; border-spacing: 0; text-align: start; }
+  & .depth-stack :is(th, td) { padding: var(--ds-sys-measurement-space50) var(--ds-sys-measurement-space200); font-weight: inherit; text-align: start; }
 
-  & tr > :last-child { text-align: end; }
-  & tbody :is(th, td) { border-block-start: var(--edge) solid var(--outline-variant); }
+  & .depth-stack tr > :last-child { text-align: end; }
+  & .depth-stack tbody :is(th, td) { border-block-start: var(--edge) solid var(--outline-variant); }
   & aside {
     place-self: center;
     box-sizing: border-box;
     inline-size: min(18em, 80%);
     margin-block: var(--ds-sys-measurement-space150);
-    border: var(--edge) solid var(--outline-variant);
-    box-shadow: var(--panel-shadow);
+    padding: var(--ds-sys-measurement-space200);
+    border: var(--edge) solid transparent;
+  }
+  & .depth-example:has([name="panel-tone"]:checked) aside { background: var(--surface-container-high); }
+  & .depth-example:has([name="panel-shadow"]:checked) aside { box-shadow: var(--panel-shadow); }
+  & .depth-example:has([name="panel-outline"]:checked) aside { border-color: var(--outline); }
+  @media (max-width: 35rem) {
+    & section > table.scale :is(th, td) { padding: .5rem .125rem; }
+    & .scale { table-layout: fixed; font-size: .8rem; }
+    & .scale thead { font-size: .75rem; }
+    & .scale th:nth-child(-n+2) { width: 19%; }
   }
   @container (width < 30em) {
     & aside {
@@ -99,13 +88,12 @@
       padding: var(--ds-sys-measurement-space100);
     }
   }
-  & h3 { font-size: inherit; }
+  & aside h3 { font-size: inherit; }
   & aside p { margin-block-start: var(--ds-sys-measurement-space50); }
   & .depth-example:not(:has([name="show-panel"]:checked)) aside {
     display: none;
   }
   @media (forced-colors: active) {
-    & :is(.depth-diagram i, .depth-sample, table) { outline: 1px solid CanvasText; }
-    & aside { border-color: CanvasText; }
+    & :is(.depth-sample, .depth-stack table, aside) { outline: var(--edge) solid CanvasText; }
   }
 }

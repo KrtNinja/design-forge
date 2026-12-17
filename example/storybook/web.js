@@ -3,8 +3,9 @@ export function variables(values, prefix = '') {
 }
 
 export function shadowCSS(shadows) {
-  return shadows.map(({ offsetY, blur, spread, opacity }) =>
-    `0 ${offsetY}px ${blur}px ${spread}px color-mix(in srgb, var(--shadow) ${opacity}%, transparent)`
+  const size = value => value ? `calc(${value}px * var(--scale, 1))` : '0';
+  return shadows.map(({ offsetX, offsetY, blur, spread, opacity }) =>
+    `${size(offsetX)} ${size(offsetY)} ${size(blur)} ${size(spread)} color-mix(in srgb, var(--shadow) ${opacity}%, transparent)`
   ).join(', ') || 'none';
 }
 

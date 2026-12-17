@@ -7,9 +7,11 @@ import { paletteIssues, themeDifferences } from '../../core/colors/color-palette
 import { primaryTextRoles, themePicker, themeStyles } from './color-palette.js';
 import { colorPicker } from './color-picker.js';
 import css from './colors.css?raw';
+import effectsCSS from './color-effects.css?raw';
 
 const stories = {
   'color-roles.md': topics.color.id,
+  '../elevation/elevation.md': topics.elevation.id,
   'baseline.md': 'стили-цвет-цветовая-схема--baseline',
   'custom-brand.md': 'стили-цвет-цветовая-схема--custom-brand',
 };
@@ -131,18 +133,25 @@ function notice({ themes, scheme }) {
   return `<ul class="color-pairs notice"><li>${cards.join('')}</li></ul>`;
 }
 
-function effects({ themes, web, depth, scheme }) {
+function effects({ themes, depth, scheme }) {
+  const styles = `--dialog-shadow: ${shadowCSS(depth.shadow.level3)}; --scrim-opacity: ${depth.opacity.scrim}%;`;
   const cards = themes.map(({ name, colors }) => `
     <color-pair class="pair-${name}">
       <div class="effect-editor">
-        <div class="effect-preview">
+        <div class="effect-preview" style="${styles}">
+          <dl class="effect-summary" aria-hidden="true">
+            <dt>Выдано книг</dt><dd>128</dd>
+            <dt>Возвращено</dt><dd>96</dd>
+            <dt>Продлено</dt><dd>24</dd>
+            <dt>Новых читателей</dt><dd>12</dd>
+          </dl>
           <div class="effect-window">${scheme.roleNames['surface-container']}</div>
         </div>
         <div class="pair-caption">
           <fieldset>
-            <legend>Диалог · уровень +${depth.dialog}</legend>
+            <legend>Модальный диалог · уровень +3</legend>
             <label><input type="checkbox" name="show-shadow" checked>${scheme.roleNames.shadow}</label>
-            <label><input type="checkbox" name="show-scrim" checked>${scheme.roleNames.scrim} ${web.scrimOpacity} %</label>
+            <label><input type="checkbox" name="show-scrim" checked>${scheme.roleNames.scrim} ${depth.opacity.scrim.toLocaleString('ru-RU', { maximumSignificantDigits: 15 })} %</label>
           </fieldset>
           <div class="pair-values">
             ${colorField(scheme.roleNames.shadow, 'shadow', colors.shadow)}
@@ -302,16 +311,12 @@ const demos = {
 };
 
 function renderPage(docs) {
-  const { type, themes, navigation, colorTitle, web, depth } = docs;
+  const { type, themes, navigation, colorTitle } = docs;
   const html = markdownPage(docs, {
     topic: topics.color, className: 'color-guide', demos, stories, navigation, navLabel: colorTitle,
   });
 
   const styles = `
-.color-guide .effect-preview {
-  --dialog-shadow: ${shadowCSS(web.shadows[depth.dialog])};
-  --scrim-opacity: ${web.scrimOpacity}%;
-}
 .color-guide .role-palette h3 { ${textStyle(type['ds.sys.typescale.title-medium'])} }
 .color-guide .palette-row li > div:first-child span { ${textStyle(type['ds.sys.typescale.title-small'])} }
 @container (min-width: 12rem) {
@@ -325,7 +330,7 @@ function renderPage(docs) {
 .color-guide .fixed-samples output { ${textStyle(type['ds.sys.typescale.body-medium'])} }
 .color-guide .pair-values { ${textStyle(type['ds.sys.typescale.body-small'])} }`;
 
-  return { html, css: themeStyles(themes, '.color-guide') + css + styles };
+  return { html, css: themeStyles(themes, '.color-guide') + css + (docs.depth ? effectsCSS : '') + styles };
 }
 
 export function colorPage(file) {

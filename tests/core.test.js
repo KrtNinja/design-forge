@@ -38,6 +38,9 @@ test('Для проверки JSON продукта достаточно одн�
   const shape = { 'ds.sys.shape.corner.small': 3, 'ds.sys.shape.corner.medium': 5, 'ds.sys.shape.corner.large': 9 };
   check('shape', shape);
   check('shape', { ...shape, 'ds.sys.shape.corner.small': 5 }, /medium должен быть больше .*small/);
+  const depth = { shadowScale: 0.9, keyOpacity: 26, ambientOpacity: 14, scrimOpacity: 38 };
+  check('elevation', depth);
+  check('elevation', { ...depth, scrimOpacity: 100 }, /scrimOpacity/);
   const palette = customPalette();
   check('colors', { palette });
   palette.themes.dark.primary = palette.themes.dark['on-primary'];

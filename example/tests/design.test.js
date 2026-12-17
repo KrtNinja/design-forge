@@ -3,12 +3,11 @@ import test from 'node:test';
 import { execFileSync } from 'node:child_process';
 import { readFileSync, readdirSync } from 'node:fs';
 import type from '../design/typography.json' with { type: 'json' };
-import levels from '../../docs/elevation-scale.json' with { type: 'json' };
 import web from '../../docs/web.json' with { type: 'json' };
 import { textStyle } from '../storybook/web.js';
 import { primaryTextRoles } from '../storybook/color-palette.js';
 
-for (const topic of ['colors', 'typography', 'spacing', 'shape']) {
+for (const topic of ['colors', 'typography', 'spacing', 'shape', 'elevation']) {
   test(`Ядро проверяет файл оформления ${topic}.json`, () => {
     execFileSync(process.execPath, ['core/check.js', topic, `example/design/${topic}.json`]);
   });
@@ -45,19 +44,7 @@ test('Все параметры текста из шкалы передаютс�
   }
 });
 
-test('В настройках веб-примера храним непрозрачность затемнения, цвета берём из палитры', () => {
-  assert.ok(Number.isFinite(web.scrimOpacity) && web.scrimOpacity >= 0 && web.scrimOpacity <= 100);
+test('Настройки веб-примера не дублируют параметры теней и палитру', () => {
+  assert.ok(!Object.hasOwn(web, 'shadows') && !Object.hasOwn(web, 'scrimOpacity'));
   assert.ok(!Object.hasOwn(web.guide, 'shadow') && !Object.hasOwn(web.guide, 'scrim'));
-});
-
-test('Каждому общему уровню глубины соответствуют параметры тени для веба', () => {
-  assert.deepEqual(Object.keys(web.shadows), levels.map(item => String(item.level)));
-  for (const { level } of levels) {
-    const shadows = web.shadows[level];
-    assert.equal(shadows.length, level === 0 ? 0 : 2);
-    for (const { offsetY, blur, spread, opacity } of shadows) {
-      assert.ok([offsetY, blur, spread, opacity].every(Number.isFinite));
-      assert.ok(blur >= 0 && opacity >= 0 && opacity <= 100);
-    }
-  }
 });
