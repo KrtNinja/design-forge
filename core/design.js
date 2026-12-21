@@ -1,16 +1,18 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { colorScheme, colorThemes, paletteIssues } from './colors/color-palette.js';
+import { colorScheme, colorThemes, paletteIssues } from './colors/scripts/color-palette.js';
 import { elevationScale, parseElevation } from './elevation/elevation.js';
 import { parseSpacing, spacingScale } from './spacing/spacing.js';
 import { parseShape, shapeScale } from './shape/shape.js';
 import { typeScale } from './typography/typography.js';
 
+function isObject(value) {
+  return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
+
 function parseObject(source) {
   const data = JSON.parse(source);
-  if (!data || typeof data !== 'object' || Array.isArray(data)) {
-    throw new Error('Нужен объект JSON');
-  }
+  if (!isObject(data)) throw new Error('Нужен объект JSON');
   return data;
 }
 
@@ -32,12 +34,18 @@ export const rules = path => readData(join(import.meta.dirname, path), parseObje
 function checkColors(source) {
   const data = parseObject(source);
   const { palette } = data;
-  if (!palette || Object.keys(data).length !== 1 || Object.keys(palette).length !== 2 ||
-      typeof palette.description !== 'string' || !palette.description.trim() ||
-      !palette.themes || typeof palette.themes !== 'object' || Array.isArray(palette.themes)) {
-    throw new Error('В colors.json нужен объект palette с описанием description и темами themes');
+  if (!isObject(palette)) throw new Error('В корне colors.json нужен объект palette');
+  for (const key of Object.keys(data)) {
+    if (key !== 'palette') throw new Error(`Уберите лишнее поле ${key} из корня colors.json`);
   }
-  const scheme = colorScheme(palette, rules('colors/color-roles.json'), rules('colors/colors.rules.json'));
+  for (const key of Object.keys(palette)) {
+    if (key !== 'description' && key !== 'themes') throw new Error(`Уберите лишнее поле palette.${key}`);
+  }
+  if (typeof palette.description !== 'string' || !palette.description.trim()) {
+    throw new Error('Заполните palette.description — кратко опишите назначение палитры');
+  }
+  if (!isObject(palette.themes)) throw new Error('Нужен объект palette.themes с темами продукта');
+  const scheme = colorScheme(palette, rules('colors/rules/color-roles.json'), rules('colors/rules/colors.rules.json'));
   const themes = colorThemes(scheme);
   const issues = paletteIssues(themes, scheme);
   if (issues.length) throw new Error(issues.join('\n'));

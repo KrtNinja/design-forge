@@ -56,7 +56,7 @@ node core/check.js svg design/icons/clock.svg design/icons/mail.svg
 
 Если знак повторяет подпись, исключите его из озвучивания. Если он сообщает дополнительную информацию, передайте её словами. Действию без подписи задайте доступное имя, например «Открыть историю». Проверьте, что программа чтения с экрана объявляет действие и его состояние один раз.
 
-Различайте состояния формой или текстом даже без цвета. В каждой теме проверьте [контраст](../colors/color-roles.md) значимых деталей с соседними цветами. Для веба [минимум](../colors/colors.rules.json) составляет `contrast.nonText` по [WCAG 2.2, 1.4.11](https://www.w3.org/TR/WCAG22/#non-text-contrast).
+Различайте состояния формой или текстом даже без цвета. В каждой теме проверьте контраст значимых деталей с соседними цветами. Для веба [минимум](../colors/check-palette.md#контраст) составляет 3:1 по [WCAG 2.2, 1.4.11](https://www.w3.org/TR/WCAG22/#non-text-contrast).
 
 В веб-интерфейсе проверьте область нажатия от 24 × 24 пикселей CSS с учётом исключений [WCAG 2.2, 2.5.8](https://www.w3.org/TR/WCAG22/#target-size-minimum). Для [Android](https://developer.android.com/develop/ui/compose/accessibility/api-defaults) ориентируйтесь на 48 × 48 dp, для кнопок [iOS](https://developer.apple.com/design/human-interface-guidelines/buttons) — на 44 × 44 pt. Увеличивайте область вокруг знака, сохраняя размер рисунка.
 
