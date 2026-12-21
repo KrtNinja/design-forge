@@ -52,7 +52,9 @@ async function checkSurface(page, theme, background, samples, labels) {
       text: output.textContent,
       labels: [...card.querySelectorAll('label > code')].map(code => code.textContent),
       fill: getComputedStyle(swatch).backgroundColor,
-      ink: sample.color, border: sample.borderTopColor, outline: sample.outlineColor,
+      ink: sample.color,
+      border: parseFloat(sample.borderTopWidth) > 0 && sample.borderTopColor,
+      outline: parseFloat(sample.outlineWidth) > 0 && sample.outlineColor,
       decoration: sample.textDecorationLine,
     };
   }));
