@@ -205,3 +205,35 @@ test('Переход к родительской папке после симв�
   assert.equal(other.status, 0, other.stderr);
   assert.deepEqual(JSON.parse(result()), expected);
 });
+
+test('Проверка и сборка сообщают об ошибках в каждой теме и сохраняют палитру и токены', t => {
+  const { cwd, data, write, path, build, result, run } = product(t);
+  const { palette } = data.colors;
+  const { light, dark } = palette.themes;
+  const check = () => spawnSync(process.execPath, ['core/scripts/check.js', 'colors', path('colors')], { cwd, encoding: 'utf8' });
+  for (const themes of [{ light }, { dark }, { light, dark }]) {
+    palette.themes = structuredClone(themes);
+    write('colors');
+    const valid = check();
+    assert.equal(valid.status, 0, valid.stderr);
+    build();
+    const previous = result();
+    const errors = [];
+    for (const [theme, colors] of Object.entries(palette.themes)) {
+      colors['surface-bright'] = '#F0F0F0';
+      colors.caption = '#767676';
+      colors.focus = '#949494';
+      errors.push(`${theme} · caption на surface-bright — 3,99:1, минимум 4,5:1`,
+        `${theme} · focus на surface-bright — 2,66:1, минимум 3:1`);
+    }
+    write('colors');
+    const source = readFileSync(path('colors'));
+    for (const command of [check, () => run('foundations', 'tokens.json')]) {
+      const { status, stderr } = command();
+      assert.equal(status, 1, stderr);
+      for (const error of errors) assert.ok(stderr.includes(error), stderr);
+      assert.deepEqual(readFileSync(path('colors')), source);
+      assert.equal(result(), previous);
+    }
+  }
+});

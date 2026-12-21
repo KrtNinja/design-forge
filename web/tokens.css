@@ -46,8 +46,8 @@
   --ds-sys-color-tertiary-fixed-dim: #A0CFD4;
   --ds-sys-color-on-tertiary-fixed: #002023;
   --ds-sys-color-on-tertiary-fixed-variant: #00363B;
-  --ds-sys-color-caption: light-dark(#737373, #A0A8B0);
-  --ds-sys-color-link: light-dark(#1E405A, #1A9CFF);
+  --ds-sys-color-caption: light-dark(#5E5E5E, #AFB7BF);
+  --ds-sys-color-link: light-dark(#1E405A, #4DC0FF);
   --ds-sys-color-focus: light-dark(#737373, #10BF6A);
   --ds-sys-color-success: #00855C;
   --ds-sys-color-on-success: #FFFFFF;

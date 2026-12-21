@@ -15,7 +15,14 @@
     "on-secondary-fixed-variant": { "foreground": "on-secondary-fixed-variant", "backgrounds": ["secondary-fixed", "secondary-fixed-dim"], "contrast": "text" },
     "on-tertiary-fixed": { "foreground": "on-tertiary-fixed", "backgrounds": ["tertiary-fixed", "tertiary-fixed-dim"], "contrast": "text" },
     "on-tertiary-fixed-variant": { "foreground": "on-tertiary-fixed-variant", "backgrounds": ["tertiary-fixed", "tertiary-fixed-dim"], "contrast": "text" },
-    "link": { "foreground": "link", "backgrounds": ["surface-container", "surface"], "contrast": "text" },
+    "link": {
+      "foreground": "link",
+      "backgrounds": [
+        "surface", "surface-container-lowest", "surface-container-low", "surface-container",
+        "surface-container-high", "surface-container-highest", "surface-bright", "surface-dim"
+      ],
+      "contrast": "text"
+    },
     "surface": { "foreground": "on-surface", "backgrounds": ["surface"], "contrast": "text" },
     "surface-container-lowest": { "foreground": "on-surface", "backgrounds": ["surface-container-lowest"], "contrast": "text" },
     "surface-container-low": { "foreground": "on-surface", "backgrounds": ["surface-container-low"], "contrast": "text" },
@@ -34,9 +41,30 @@
     },
     "inverse-on-surface": { "foreground": "inverse-on-surface", "backgrounds": ["inverse-surface"], "contrast": "text" },
     "inverse-primary": { "foreground": "inverse-primary", "backgrounds": ["inverse-surface"], "contrast": "text" },
-    "caption": { "foreground": "caption", "backgrounds": ["surface-container"], "contrast": "text" },
-    "outline": { "foreground": "outline", "backgrounds": ["surface-container", "surface"], "contrast": "nonText" },
-    "focus": { "foreground": "focus", "backgrounds": ["surface-container", "surface"], "contrast": "nonText" },
+    "caption": {
+      "foreground": "caption",
+      "backgrounds": [
+        "surface", "surface-container-lowest", "surface-container-low", "surface-container",
+        "surface-container-high", "surface-container-highest", "surface-bright", "surface-dim"
+      ],
+      "contrast": "text"
+    },
+    "outline": {
+      "foreground": "outline",
+      "backgrounds": [
+        "surface", "surface-container-lowest", "surface-container-low", "surface-container",
+        "surface-container-high", "surface-container-highest", "surface-bright", "surface-dim"
+      ],
+      "contrast": "nonText"
+    },
+    "focus": {
+      "foreground": "focus",
+      "backgrounds": [
+        "surface", "surface-container-lowest", "surface-container-low", "surface-container",
+        "surface-container-high", "surface-container-highest", "surface-bright", "surface-dim"
+      ],
+      "contrast": "nonText"
+    },
     "outline-variant": { "foreground": "outline-variant", "backgrounds": ["surface-container"], "contrast": null },
     "success": { "foreground": "on-success", "backgrounds": ["success"], "contrast": "text" },
     "warning": { "foreground": "on-warning", "backgrounds": ["warning"], "contrast": "text" },

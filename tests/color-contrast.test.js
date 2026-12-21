@@ -147,21 +147,62 @@ test('У фиксированных ролей одинаковые цвета �
   }
 });
 
-test('На каждой поверхности проверяем основной текст и пояснение, на обычной панели ещё и подпись', () => {
-  const backgrounds = Object.keys(roles.surface).filter(role => role.startsWith('surface'));
-  const variant = rules.pairs['on-surface-variant'];
-  assert.equal(variant.foreground, 'on-surface-variant');
-  assert.equal(variant.contrast, 'text');
-  assert.deepEqual(new Set(variant.backgrounds), new Set(backgrounds));
-  for (const role of backgrounds) {
-    assert.deepEqual(rules.pairs[role], { foreground: 'on-surface', backgrounds: [role], contrast: 'text' });
+// Эталон не читает ни правила, ни справочник. Сравнение списков сохраняет дубликаты.
+function expectedPairs() {
+  const pairs = [];
+  const add = (foreground, background, kind = 'text') => pairs.push([foreground, background, kind]);
+  for (const background of ['surface', 'surface-dim', 'surface-bright', 'surface-container-lowest',
+    'surface-container-low', 'surface-container', 'surface-container-high', 'surface-container-highest']) {
+    for (const role of ['on-surface', 'on-surface-variant', 'link', 'caption']) add(role, background);
+    for (const role of ['outline', 'focus']) add(role, background, 'nonText');
   }
-  assert.deepEqual(rules.pairs.caption, { foreground: 'caption', backgrounds: ['surface-container'], contrast: 'text' });
+  for (const role of ['primary', 'primary-container', 'secondary', 'secondary-container', 'tertiary',
+    'tertiary-container', 'success', 'warning', 'info', 'error', 'error-container']) add(`on-${role}`, role);
+  for (const fixed of ['primary-fixed', 'secondary-fixed', 'tertiary-fixed']) {
+    for (const background of [fixed, `${fixed}-dim`]) {
+      add(`on-${fixed}`, background);
+      add(`on-${fixed}-variant`, background);
+    }
+  }
+  add('inverse-on-surface', 'inverse-surface');
+  add('inverse-primary', 'inverse-surface');
+  return pairs;
+}
+
+test('В каждой теме ровно 73 обязательные пары с заданными порогами', () => {
+  const expected = expectedPairs();
+  assert.equal(expected.length, 73);
+  const pairs = Object.values(rules.pairs).flatMap(({ foreground, backgrounds, contrast }) =>
+    backgrounds.map(background => [foreground, background, contrast]));
+  assert.deepEqual(pairs.filter(pair => pair[2] !== null).sort(), expected.sort());
+  assert.deepEqual(pairs.filter(pair => pair[2] === null), [['outline-variant', 'surface-container', null]]);
 });
 
-test('На инверсном фоне отдельно проверяем контраст текста и действия', () => {
-  for (const foreground of ['inverse-on-surface', 'inverse-primary']) {
-    assert.deepEqual(rules.pairs[foreground], { foreground, backgrounds: ['inverse-surface'], contrast: 'text' });
+test('Каждое из 73 нарушений обнаруживается отдельно, включая второй фон фиксированных акцентов', () => {
+  for (const [foreground, background, kind] of expectedPairs()) {
+    // Только на выбранном фоне контраст не дотягивает до порога. На белом он достаточен.
+    const text = kind === 'text';
+    const colors = { ...customPalette().themes.light, [background]: '#F0F0F0', [foreground]: text ? '#767676' : '#949494' };
+    const issue = text ? '3,99:1, минимум 4,5:1' : '2,66:1, минимум 3:1';
+    assert.deepEqual(contrastIssues({ name: 'light', colors }, rules), [`light · ${foreground} на ${background} — ${issue}`]);
+  }
+});
+
+test('Контраст сравнивается до округления, равенство порогу допустимо', () => {
+  for (const [role, below, above, minimum] of [
+    ['link', '#168760', '#038A25', '4,5:1'],
+    ['focus', '#05AB60', '#05AB5F', '3:1'],
+  ]) {
+    const colors = { ...customPalette().themes.light, [role]: below };
+    const theme = { name: 'light', colors };
+    const issues = contrastIssues(theme, rules);
+    assert.equal(issues.length, 8);
+    assert.ok(issues.includes(`light · ${role} на surface — менее ${minimum}, минимум ${minimum}`));
+    const kind = rules.pairs[role].contrast;
+    const exact = { ...rules.contrast, [kind]: contrast(below, colors.surface) };
+    assert.deepEqual(contrastIssues(theme, { ...rules, contrast: exact }), []);
+    colors[role] = above;
+    assert.deepEqual(contrastIssues(theme, rules), []);
   }
 });
 
