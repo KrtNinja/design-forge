@@ -56,14 +56,18 @@ test('Документация соблюдает правила названи�
   }
 });
 
-function checkLinks(root, paths) {
+function checkLinks(root, paths, { portable = false } = {}) {
   const realRoot = realpathSync(root);
   for (const path of paths) {
     const file = join(root, path);
     const text = readFileSync(file, 'utf8');
+    if (portable) {
+      // Ссылка на исходники в GitHub тоже потребует доступа к репозиторию ядра.
+      assert.doesNotMatch(text, /(?:github\.com|raw\.githubusercontent\.com)\/KrtNinja\/design-forge\//i, path);
+    }
     const links = [
       ...text.matchAll(/\]\(([^)]+)\)/g),
-      ...text.matchAll(/<(?:a|img)\b[^>]*?\s(?:href|src)=["']([^"']+)["']/gi),
+      ...text.matchAll(/<(?:a|img)\b[^>]*?\s(?:href|src)\s*=\s*["']?([^\s"'<>]+)/gi),
       ...text.matchAll(/^ {0,3}\[[^\]\r\n]+\]:\s*(\S+)/gm),
     ];
     for (const [, href] of links) {
@@ -155,7 +159,8 @@ test('Ссылки после переноса ведут только в docs/ 
   const { cwd, build } = product(t);
   build();
   const root = handoff(t, cwd);
-  checkLinks(root, readdirSync(root, { recursive: true }).filter(path => path.endsWith('.md')));
+  const articles = readdirSync(root, { recursive: true }).filter(path => path.endsWith('.md'));
+  checkLinks(root, articles, { portable: true });
 
   const index = readFileSync(join(root, 'docs/README.md'), 'utf8');
   assert.ok(index.includes('](../tokens.json)'));
@@ -175,10 +180,12 @@ test('Проверка отклоняет ссылки на скрипты яд�
     '[ссылка](scripts/check.js)',
     '[ссылка][скрипт]\n\n[скрипт]: scripts/check.js',
     '[ссылка](../)',
-    '<a href="scripts/check.js">Проверить</a>',
+    '<a href = "../scripts/check.js">Проверить</a>',
+    '<a href=../scripts/check.js>Проверить</a>',
+    '[код](https://github.com/KrtNinja/design-forge/blob/main/core/scripts/check.js)',
   ]) {
     writeFileSync(join(root, path), text);
-    assert.throws(() => checkLinks(root, [path]), { code: 'ERR_ASSERTION' }, text);
+    assert.throws(() => checkLinks(root, [path], { portable: true }), { code: 'ERR_ASSERTION' }, text);
   }
 });
 
