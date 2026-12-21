@@ -4,6 +4,7 @@ import { cpSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync }
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
+import { checks } from '../core/design.js';
 import { customPalette } from './values.js';
 
 function project(t) {
@@ -27,6 +28,9 @@ test('init создаёт заготовку обеих тем, которую �
   const { palette } = data;
   assert.equal(palette.description, '');
   assert.deepEqual(Object.keys(palette.themes), ['light', 'dark']);
+  const empty = spawnSync(process.execPath, ['core/check.js', 'colors', path], { cwd, encoding: 'utf8' });
+  assert.equal(empty.status, 1);
+  assert.match(empty.stderr, /Заполните palette\.description/);
 
   const values = customPalette();
   palette.description = values.description;
@@ -40,6 +44,24 @@ test('init создаёт заготовку обеих тем, которую �
   writeFileSync(file, JSON.stringify(data));
   const check = spawnSync(process.execPath, ['core/check.js', 'colors', path], { cwd, encoding: 'utf8' });
   assert.equal(check.status, 0, check.stderr);
+});
+
+test('Проверка палитры указывает, какое поле заполнить или убрать', () => {
+  const palette = customPalette();
+  for (const [data, reason] of [
+    [{}, /объект palette/],
+    [{ palette: [] }, /объект palette/],
+    [{ palette: { themes: palette.themes } }, /Заполните palette\.description/],
+    [{ palette: { ...palette, description: '   ' } }, /Заполните palette\.description/],
+    [{ palette: { ...palette, description: 1 } }, /palette\.description/],
+    [{ palette: { description: palette.description } }, /объект palette\.themes/],
+    [{ palette: { ...palette, themes: null } }, /объект palette\.themes/],
+    [{ palette: { ...palette, themes: [] } }, /объект palette\.themes/],
+    [{ palette, version: 1 }, /Уберите лишнее поле version из корня/],
+    [{ palette: { ...palette, version: 1 } }, /Уберите лишнее поле palette\.version/],
+  ]) {
+    assert.throws(() => checks.colors(JSON.stringify(data)), reason);
+  }
 });
 
 test('init сохраняет существующий файл и сообщает, какой путь занят', t => {
