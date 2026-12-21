@@ -220,7 +220,7 @@ test('Storybook читает готовый tokens.json при каждом от
     const baseline = await render(stories.Baseline);
     assert.match(baseline, /Все проверенные пары соответствуют/);
     assert.match(baseline, /<details>\s*<summary>[^<]+<\/summary>\s*<div class="scheme-values">/);
-    const groups = JSON.parse(readFileSync('core/colors/color-roles.json'));
+    const groups = JSON.parse(readFileSync('core/colors/rules/color-roles.json'));
     const names = Object.assign({}, ...Object.values(groups));
     const { themes } = JSON.parse(readFileSync('example-design/colors.json')).palette;
     for (const [name, values] of Object.entries(themes)) {
@@ -269,7 +269,7 @@ test('Storybook читает готовый tokens.json при каждом от
     assert.match(await render(stories.Overview), /var\(--ds-sys-color-primary\)/);
 
     // В демонстрации есть только роли со значениями.
-    const { pairs } = JSON.parse(readFileSync('core/colors/colors.rules.json'));
+    const { pairs } = JSON.parse(readFileSync('core/colors/rules/colors.rules.json'));
     const active = Object.values(themes)[0];
     for (const background of pairs['on-surface-variant'].backgrounds) {
       assert.ok(color.includes(`name="surface-role" value="${background}"`));

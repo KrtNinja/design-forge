@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { colorScheme, colorThemes, paletteIssues } from './colors/color-palette.js';
+import { colorScheme, colorThemes, paletteIssues } from './colors/scripts/color-palette.js';
 import { elevationScale, parseElevation } from './elevation/elevation.js';
 import { parseSpacing, spacingScale } from './spacing/spacing.js';
 import { parseShape, shapeScale } from './shape/shape.js';
@@ -37,7 +37,7 @@ function checkColors(source) {
       !palette.themes || typeof palette.themes !== 'object' || Array.isArray(palette.themes)) {
     throw new Error('В colors.json нужен объект palette с описанием description и темами themes');
   }
-  const scheme = colorScheme(palette, rules('colors/color-roles.json'), rules('colors/colors.rules.json'));
+  const scheme = colorScheme(palette, rules('colors/rules/color-roles.json'), rules('colors/rules/colors.rules.json'));
   const themes = colorThemes(scheme);
   const issues = paletteIssues(themes, scheme);
   if (issues.length) throw new Error(issues.join('\n'));

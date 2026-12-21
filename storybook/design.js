@@ -1,6 +1,6 @@
-import { colorScheme, colorThemes } from '../core/colors/color-palette.js';
-import roles from '../core/colors/color-roles.json' with { type: 'json' };
-import rules from '../core/colors/colors.rules.json' with { type: 'json' };
+import { colorScheme, colorThemes } from '../core/colors/scripts/color-palette.js';
+import roles from '../core/colors/rules/color-roles.json' with { type: 'json' };
+import rules from '../core/colors/rules/colors.rules.json' with { type: 'json' };
 import web from './config/web.json' with { type: 'json' };
 
 // В переменной может остаться light-dark(). Браузер выбирает цвет в свойстве фона.

@@ -1,4 +1,4 @@
-import { contrast, formatContrast, isOpaqueHex } from '../core/colors/color-contrast.js';
+import { contrast, formatContrast, isOpaqueHex } from '../core/colors/scripts/color-contrast.js';
 import { preferredTheme } from './color-palette.js';
 
 function field(id, label, value) {

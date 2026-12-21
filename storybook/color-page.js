@@ -1,7 +1,7 @@
 import { preview } from './preview.js';
 import { textStyle } from './web.js';
-import { contrast, contrastingLabel, formatContrast, isOpaqueHex } from '../core/colors/color-contrast.js';
-import { paletteIssues, themeDifferences } from '../core/colors/color-palette.js';
+import { contrast, contrastingLabel, formatContrast, isOpaqueHex } from '../core/colors/scripts/color-contrast.js';
+import { paletteIssues, themeDifferences } from '../core/colors/scripts/color-palette.js';
 import { primaryTextRoles, themePicker } from './color-palette.js';
 import { colorPicker } from './color-picker.js';
 import css from './colors.css?raw';

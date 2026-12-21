@@ -1,4 +1,4 @@
-import { contrast } from '../core/colors/color-contrast.js';
+import { contrast } from '../core/colors/scripts/color-contrast.js';
 
 const preference = globalThis.matchMedia?.('(prefers-color-scheme: dark)');
 

@@ -43,7 +43,7 @@ npm run build-tokens
 
 | Основа | С чего начать | Базовый пример |
 | --- | --- | --- |
-| [Цвет](core/colors/color.md) | [Палитра каждой темы](core/colors/custom-brand.md) | [colors.json](example-design/colors.json) |
+| [Цвет](core/colors/color.md) | [Палитра каждой темы](core/colors/create-palette.md) | [colors.json](example-design/colors.json) |
 | [Тени и глубина](core/elevation/elevation.md) | [Тени и затемнение](core/elevation/elevation.md#своя-шкала) | [elevation.json](example-design/elevation.json) |
 | [Иконки](core/icons/icons.md) | [Построение набора](core/icons/icons.md#как-построить-набор) | [Рисунки SVG](example-design/icons/) |
 | [Скругления](core/shape/shape.md) | [Радиусы](core/shape/shape.md#своя-шкала) | [shape.json](example-design/shape.json) |

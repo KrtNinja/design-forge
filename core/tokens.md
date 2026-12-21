@@ -50,7 +50,7 @@ node -p "require('./tokens.json').ds.sys.measurement.space150"
 
 | Группа | Исходные данные | Что записать в `ds.sys` |
 | --- | --- | --- |
-| `color` | [Палитра](colors/custom-brand.md#подготовьте-темы) в `colors.json` | Сгруппируйте цвета по ролям. Для каждой роли сохраните все темы продукта (`light`, `dark` или обе), даже если цвета совпадают. Так, `palette.themes.light.primary` переходит в `ds.sys.color.primary.light`. |
+| `color` | [Палитра](colors/create-palette.md) в `colors.json` | Сгруппируйте цвета по ролям. Для каждой роли сохраните все темы продукта (`light`, `dark` или обе), даже если цвета совпадают. Так, `palette.themes.light.primary` переходит в `ds.sys.color.primary.light`. |
 | `typescale` | [Шкала текста](typography/typography.md#имена-токенов) в `typography.json` | Уберите из ключей префикс `ds.sys.typescale.`. Базовые стили запишите по коротким именам, усиленные — под теми же именами внутри `emphasized`. Для каждого стиля сохраните `size`, `line-height`, `weight` и `tracking`. |
 | `measurement` | [Базовый шаг](spacing/spacing.md#токены) `ds.sys.measurement.space100` в `spacing.json` | Запишите всю рассчитанную шкалу под короткими именами, например `space150`. |
 | `shape` | [Радиусы](shape/shape.md#своя-шкала) в `shape.json` | Внутри `shape.corner` сохраните числа `small`, `medium` и `large`. Добавьте `none` (0) и `full` (`null`) из [правил](shape/shape.rules.json). |
