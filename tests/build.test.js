@@ -32,7 +32,7 @@ function product(t) {
   return { cwd, data, path, write, run, result, build };
 }
 
-test('В отдельной папке ядро собирает все группы по образцу из tokens.md', t => {
+test('В отдельной папке ядро собирает все группы по примеру из справочника токенов', t => {
   const { data, write, build } = product(t);
   const { light, dark } = data.colors.palette.themes;
   Object.assign(light, { primary: '#3451B2', 'on-primary': '#FFFFFF' });
@@ -44,7 +44,7 @@ test('В отдельной папке ядро собирает все груп
   write('typography');
 
   const tokens = build();
-  const sample = readFileSync('core/tokens.md', 'utf8').split('```json')[1].split('```')[0];
+  const sample = readFileSync('core/tokens/format.md', 'utf8').split('```json')[1].split('```')[0];
   assert.partialDeepStrictEqual(tokens, JSON.parse(sample));
   const { sys } = tokens.ds;
   assert.deepEqual(Object.keys(tokens), ['ds']);
