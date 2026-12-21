@@ -32,7 +32,7 @@ export const Icons = {
     if (!Array.isArray(sizes) || !sizes.length || sizes.some(size => !Number.isFinite(size) || size <= 0)) {
       throw new Error('В iconPreviewSizes укажите размеры для сравнения числами больше нуля');
     }
-    const style = design.type['ds.sys.typescale.body-large'];
+    const style = design.type[`${design.prefix}.sys.typescale.body-large`];
     const html = `${samples(design, sizes, style['line-height'])}<h2>Сетка</h2>${grid()}`;
     const selection = sizes.map((size, index) =>
       `.icon-comparison:has([name="icon-size"][value="${index}"]:checked) .icon-line-stage {

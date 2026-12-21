@@ -61,3 +61,35 @@ test('Настройки веб-примера не дублируют пара�
   assert.ok(!Object.hasOwn(web, 'shadows') && !Object.hasOwn(web, 'scrimOpacity'));
   assert.ok(!Object.hasOwn(web.guide, 'shadow') && !Object.hasOwn(web.guide, 'scrim'));
 });
+
+test('Изменение и сброс цвета используют переменную открытой дизайн-системы', async t => {
+  const elements = new Map();
+  globalThis.customElements = { get: key => elements.get(key), define: (key, value) => elements.set(key, value) };
+  globalThis.HTMLElement = class {};
+  t.after(() => {
+    delete globalThis.HTMLElement;
+    delete globalThis.customElements;
+  });
+  await import('../color-picker.js');
+  const Pair = elements.get('color-pair');
+  for (const prefix of ['ds', 'alpha', 'a-2']) {
+    const overrides = new Map();
+    const sample = { style: {
+      setProperty: (key, value) => overrides.set(key, value),
+      removeProperty: key => overrides.delete(key),
+    } };
+    const reset = {};
+    const field = { name: 'primary', value: '#123456', defaultValue: '#123456', previousElementSibling: {}, focus() {} };
+    const pair = new Pair();
+    pair.closest = selector => selector === '.guide' && { dataset: { prefix } };
+    pair.querySelector = selector => selector === 'button' ? reset : sample;
+    pair.querySelectorAll = selector => selector === 'input[type=color]' ? [field] : [];
+    pair.connectedCallback();
+    field.value = '#654321';
+    pair.oninput();
+    assert.deepEqual([...overrides], [[`--${prefix}-sys-color-primary`, field.value]]);
+    reset.onclick();
+    assert.equal(overrides.size, 0);
+    assert.equal(field.value, field.defaultValue);
+  }
+});

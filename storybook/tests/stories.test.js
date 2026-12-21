@@ -84,6 +84,14 @@ test('При изменении исходных данных Storybook обно
   assert.match(messages[1].err.message, /spacing\.json/);
   assert.equal(readFileSync(output, 'utf8'), tokens);
   assert.equal(readFileSync(styles, 'utf8'), generated);
+
+  const config = join(root, 'example-design/.designconfig.json');
+  writeFileSync(config, '{"prefix":"alpha"}');
+  change(config);
+  assert.equal(messages[2].type, 'error');
+  assert.match(messages[2].err.message, /alpha\.sys/);
+  assert.equal(readFileSync(output, 'utf8'), tokens);
+  assert.equal(readFileSync(styles, 'utf8'), generated);
 });
 
 test('Storybook читает готовый tokens.json при каждом открытии страницы', async t => {
@@ -122,11 +130,14 @@ test('Storybook читает готовый tokens.json при каждом от
   globalThis.getComputedStyle = element => {
     if (element === document.documentElement) return { colorScheme: Object.keys(applied.color.primary).join(' ') };
     const { style, parentElement } = element;
+    const [prefix] = Object.keys(data);
     if (style.height) {
-      const [, height, token] = style.height.match(/([\d.]+)px - 2 \* var\(--ds-sys-measurement-(\w+)\)/);
+      assert.ok(style.height.includes(`var(--${prefix}-sys-measurement-`), style.height);
+      const [, height, token] = style.height.match(/([\d.]+)px - 2 \* var\(--[\w-]+-sys-measurement-(\w+)\)/);
       return { height: Math.max(0, Number(height) - 2 * applied.measurement[token]) + 'px' };
     }
-    const [, role] = style.backgroundColor.match(/^var\(--ds-sys-color-([\w-]+)\)$/);
+    assert.ok(style.backgroundColor.startsWith(`var(--${prefix}-sys-color-`), style.backgroundColor);
+    const [, role] = style.backgroundColor.match(/^var\(--[\w-]+-sys-color-([\w-]+)\)$/);
     const hex = applied.color[role][parentElement.dataset.scheme];
     if (!hex) return { backgroundColor: 'rgba(0, 0, 0, 0)' };
     const rgb = hex.slice(1).match(/../g).map(channel => parseInt(channel, 16));
@@ -192,8 +203,25 @@ test('Storybook читает готовый tokens.json при каждом от
 
   fetch.mock.mockImplementationOnce(() => new Response(null, { status: 404 }));
   await assert.rejects(render(stories.Overview), /tokens.json — HTTP 404/);
-  data = {};
-  await assert.rejects(render(stories.Overview), /tokens.json.*ds.sys/);
+  for (data of [{}, { ds: {}, alpha: {} }, { 'a.b': {} }]) {
+    await assert.rejects(render(stories.Overview), /tokens.json.*префикс/);
+  }
+  data = { alpha: {} };
+  await assert.rejects(render(stories.Overview), /tokens.json.*alpha\.sys/);
+
+  await t.test('После замены префикса во всех образцах меняются только имена и ссылки на переменные', async () => {
+    for (const story of Object.values(stories)) {
+      reset();
+      const original = await render(story);
+      const system = data.ds;
+      for (const prefix of ['alpha', 'a-2']) {
+        data = { [prefix]: system };
+        const expected = original.replaceAll('ds.sys.', prefix + '.sys.')
+          .replaceAll('--ds-sys-', `--${prefix}-sys-`).replace('data-prefix="ds"', `data-prefix="${prefix}"`);
+        assert.equal(await render(story), expected, story.name);
+      }
+    }
+  });
 
   await t.test('Типографика, включая усиленные стили и межбуквенный интервал', async () => {
     const sys = reset();

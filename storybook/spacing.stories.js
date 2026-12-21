@@ -3,21 +3,20 @@ import { textStyle } from './web.js';
 import css from './spacing.css?raw';
 import inspector from './spacing.html?raw';
 
-const shortName = id => id.split('.').at(-1);
 const distance = new Intl.NumberFormat('ru-RU', { maximumSignificantDigits: 15, useGrouping: false }).format;
 
-function measure({ spacing }) {
-  return inspector.replace(/<!-- (token|value):([\w.]+) -->/g, (_, part, id) => {
-    if (!Object.hasOwn(spacing, id)) throw new Error(`В шкале нет токена ${id} для схемы отступов`);
+function measure({ spacing, prefix }) {
+  return inspector.replace(/<!-- (token|value):(\w+) -->/g, (_, part, id) => {
+    if (!Object.hasOwn(spacing, id)) throw new Error(`В шкале нет токена ${prefix}.sys.measurement.${id} для схемы отступов`);
     const value = distance(spacing[id]);
-    return part === 'value' ? value : `<code>${shortName(id)}</code> · ${value}`;
+    return part === 'value' ? value : `<code>${id}</code> · ${value}`;
   });
 }
 
-function scale({ spacing }) {
+function scale({ spacing, prefix }) {
   const rows = Object.entries(spacing).map(([id, size]) => `<tr>
-      <th scope="row"><code>${shortName(id)}</code><small>${id}</small></th>
-      <td><span class="spacing-value">${distance(size)}</span><i aria-hidden="true" style="--distance: var(--ds-sys-measurement-${shortName(id)})"></i></td>
+      <th scope="row"><code>${id}</code><small>${prefix}.sys.measurement.${id}</small></th>
+      <td><span class="spacing-value">${distance(size)}</span><i aria-hidden="true" style="--distance: var(--ds-sys-measurement-${id})"></i></td>
     </tr>`);
   return `<table class="spacing-table scale">
     <thead><tr><th scope="col">Токен</th><th scope="col">Размер</th></tr></thead>

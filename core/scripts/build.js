@@ -1,6 +1,6 @@
 import { existsSync, mkdtempSync, realpathSync, renameSync, rmSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { checks, readData } from './design.js';
+import { basename, dirname, join } from 'node:path';
+import { checks, configName, projectPrefix, readData } from './design.js';
 
 function colorTokens({ roles, themes }) {
   const tokens = {};
@@ -34,10 +34,16 @@ function build(directory, output) {
   } catch (error) {
     throw new Error(`${directory} — не удалось открыть папку с данными. Проверьте путь и права доступа. ${error.code}`);
   }
+  const root = dirname(folder);
+  const prefix = projectPrefix(root);
   const target = existsSync(output) && realpathSync.native(output);
+  const config = join(root, configName);
+  if (basename(output) === configName || (target && existsSync(config) && realpathSync.native(config) === target)) {
+    throw new Error(`${output} — выберите для результата путь, отличный от файла настроек`);
+  }
   for (const [topic, check] of Object.entries(checks)) {
     const file = join(folder, topic + '.json');
-    data[topic] = readData(file, check);
+    data[topic] = readData(file, source => check(source, prefix));
     if (target && realpathSync.native(file) === target) {
       throw new Error(`${output} — выберите для результата путь, отличный от исходного файла`);
     }
@@ -51,7 +57,7 @@ function build(directory, output) {
     shape: { corner: shortNames(data.shape) },
     ...data.elevation,
   };
-  return { ds: { sys } };
+  return { [prefix]: { sys } };
 }
 
 function save(output, tokens) {

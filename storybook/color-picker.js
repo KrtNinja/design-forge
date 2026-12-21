@@ -134,6 +134,7 @@ if (globalThis.customElements && !customElements.get('color-match')) {
 if (globalThis.customElements && !customElements.get('color-pair')) {
   customElements.define('color-pair', class extends HTMLElement {
     connectedCallback() {
+      const { prefix } = this.closest('.guide').dataset;
       const fields = [...this.querySelectorAll('input[type=color]')];
       const sample = this.querySelector('.fixed-samples, .color-swatch, .effect-preview');
       const reset = this.querySelector('button');
@@ -141,7 +142,7 @@ if (globalThis.customElements && !customElements.get('color-pair')) {
 
       const update = () => {
         for (const field of fields) {
-          const key = '--ds-sys-color-' + field.name;
+          const key = `--${prefix}-sys-color-${field.name}`;
           field.previousElementSibling.textContent = field.value.toUpperCase();
           if (field.value === field.defaultValue.toLowerCase()) sample.style.removeProperty(key);
           else sample.style.setProperty(key, field.value);

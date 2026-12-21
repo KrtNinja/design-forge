@@ -16,7 +16,7 @@ function number(value, path) {
   return value;
 }
 
-function colors(group) {
+function colors(group, variable) {
   const roles = entries(group, 'color');
   const themes = ['light', 'dark'].filter(name => Object.hasOwn(group.primary ?? {}, name));
   if (!themes.length || themes.length !== Object.keys(group.primary).length) {
@@ -33,26 +33,32 @@ function colors(group) {
     });
     const value = second && first.toUpperCase() !== second.toUpperCase()
       ? `light-dark(${first}, ${second})` : first;
-    return `  --ds-sys-color-${role}: ${value};`;
+    return `  ${variable}color-${role}: ${value};`;
   });
   return { themes, values };
 }
 
-function shadow(layers, path) {
+function shadow(layers, path, variable) {
   if (!Array.isArray(layers)) throw new Error(`В ${path} нужен массив слоёв`);
   return layers.map((layer, i) => {
     const get = key => number(layer?.[key], `${path}[${i}].${key}`);
     const sizes = ['offsetX', 'offsetY', 'blur', 'spread'].map(key => get(key) + 'px');
-    return `${sizes.join(' ')} color-mix(in srgb, var(--ds-sys-color-shadow) ${get('opacity')}%, transparent)`;
+    return `${sizes.join(' ')} color-mix(in srgb, var(${variable}color-shadow) ${get('opacity')}%, transparent)`;
   }).join(',\n    ') || 'none';
 }
 
 function css(tokens) {
-  const sys = tokens?.ds?.sys;
-  if (!sys) throw new Error('В файле нет ds.sys');
-  const { themes, values } = colors(sys.color);
+  const roots = Object.keys(tokens ?? {});
+  const [prefix] = roots;
+  if (roots.length !== 1 || !/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/.test(prefix)) {
+    throw new Error('В корне tokens.json нужен один префикс, например ds или alpha');
+  }
+  const sys = tokens[prefix]?.sys;
+  if (!sys) throw new Error(`В файле нет ${prefix}.sys`);
+  const variable = `--${prefix}-sys-`;
+  const { themes, values } = colors(sys.color, variable);
   const lines = [`  color-scheme: ${themes.join(' ')};`, ...values];
-  const add = (name, value) => lines.push(`  --ds-sys-${name}: ${value};`);
+  const add = (name, value) => lines.push(`  ${variable}${name}: ${value};`);
   const rem = value => value / 16 + 'rem';
 
   for (const [name, value] of entries(sys.measurement, 'measurement')) {
@@ -68,9 +74,9 @@ function css(tokens) {
   add('opacity-scrim', number(sys.opacity?.scrim, 'opacity.scrim') + '%');
 
   const { emphasized, ...base } = sys.typescale ?? {};
-  for (const [prefix, group] of [['typescale', base], ['typescale.emphasized', emphasized]]) {
-    for (const [name, style] of entries(group, prefix)) {
-      const path = prefix + '.' + name;
+  for (const [section, group] of [['typescale', base], ['typescale.emphasized', emphasized]]) {
+    for (const [name, style] of entries(group, section)) {
+      const path = section + '.' + name;
       const id = path.replaceAll('.', '-');
       const get = key => number(style?.[key], path + '.' + key);
       const size = get('size');
@@ -88,7 +94,7 @@ function css(tokens) {
   }
   // В области со своим цветом тени заново подставляем его в оба слоя.
   const shadows = entries(sys.shadow, 'shadow').map(([name, layers]) =>
-    `  --ds-sys-shadow-${name}: ${shadow(layers, 'shadow.' + name)};`);
+    `  ${variable}shadow-${name}: ${shadow(layers, 'shadow.' + name, variable)};`);
   blocks.push(`:root, [data-scheme] {\n${shadows.join('\n')}\n}`);
   return `/* Файл создан из tokens.json. Для обновления запустите web/build.js. */\n${blocks.join('\n\n')}\n`;
 }

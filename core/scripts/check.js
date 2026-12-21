@@ -1,5 +1,6 @@
-import { readFileSync } from 'node:fs';
-import { checks, readData, rules } from './design.js';
+import { readFileSync, realpathSync } from 'node:fs';
+import { dirname } from 'node:path';
+import { checks, projectPrefix, readData, rules } from './design.js';
 
 async function checkDrawings(files) {
   const { checkSvg } = await import('../foundations/icons/scripts/svg.js').catch(error => {
@@ -21,7 +22,10 @@ async function checkDrawings(files) {
 async function check(topic, files) {
   const show = topic === 'spacing' && files.length === 2 && files[1] === '--show';
   if ((files.length === 1 || show) && Object.hasOwn(checks, topic)) {
-    const result = readData(files[0], checks[topic]);
+    const result = readData(files[0], source => {
+      const folder = realpathSync.native(dirname(files[0]));
+      return checks[topic](source, projectPrefix(dirname(folder)));
+    });
     if (show) {
       for (const [name, value] of Object.entries(result)) console.log(name, value);
     }

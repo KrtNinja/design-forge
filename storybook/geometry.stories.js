@@ -1,4 +1,4 @@
-import { preview } from './preview.js';
+import { preview, tokenStyles } from './preview.js';
 import { innerRadius, radiusForBox } from '../core/foundations/shape/scripts/shape.js';
 import css from './geometry.css?raw';
 
@@ -46,7 +46,7 @@ function group({ radii, spacing }) {
       <figcaption>Снаружи <code>medium</code> · ${radius}, на стыках <code>none</code> · ${number(radii.none)}</figcaption>
     </figure>
     <figure class="separate">${parts}
-      <figcaption>У каждой части <code>medium</code> · ${radius}, промежуток <code>space50</code> · ${number(spacing['ds.sys.measurement.space50'])}</figcaption>
+      <figcaption>У каждой части <code>medium</code> · ${radius}, промежуток <code>space50</code> · ${number(spacing.space50)}</figcaption>
     </figure>
   </div>`;
 }
@@ -62,16 +62,16 @@ function hasInnerSpace(height, inset) {
   return Number.parseFloat(remaining) > 0;
 }
 
-function nested({ radii, spacing }) {
+function nested({ radii, spacing, prefix }) {
   const width = 160;
   const height = 96;
   const outer = radiusForBox(radii.large, width, height);
   return choices('inset', 'Расстояние между контурами', ['space50', 'space100', 'space200'].map(id => {
-    const distance = spacing['ds.sys.measurement.' + id];
+    const distance = spacing[id];
     const inner = innerRadius(outer, distance);
     const label = `<code>${id}</code> · ${number(distance)}`;
     const inset = `var(--ds-sys-measurement-${id})`;
-    if (!hasInnerSpace(height, inset)) {
+    if (!hasInnerSpace(height, tokenStyles(inset, prefix))) {
       return { label, sample: `<p>При высоте ${height} для внутреннего контура нет места. Уменьшите расстояние.</p>` };
     }
     return {
