@@ -64,6 +64,42 @@ test('Проверка палитры указывает, какое поле з
   }
 });
 
+test('Проверка указывает путь к повторному ключу на каждом уровне палитры', () => {
+  const source = JSON.stringify({ palette: customPalette() });
+  // В каждом случае последнее значение корректно, поэтому одного JSON.parse недостаточно.
+  for (const [key, extra, path] of [
+    ['palette', '"palette":{},', 'palette'],
+    ['description', '"description":"Другое описание",', 'palette.description'],
+    ['themes', '"themes":{},', 'palette.themes'],
+    ['light', '"light":{},', 'palette.themes.light'],
+    ['dark', '"dark":{},', 'palette.themes.dark'],
+    ['primary', '"primary":"#FFFFFF",', 'palette.themes.light.primary'],
+    ['primary', String.raw`"pr\u0069mary" : "#101010",`, 'palette.themes.light.primary'],
+  ]) {
+    const invalid = source.replace(`"${key}":`, `${extra}"${key}":`);
+    assert.throws(() => checks.colors(invalid), { message: `Ключ ${path} повторяется` });
+  }
+});
+
+test('Одинаковые роли в разных темах и похожий на JSON текст описания допустимы', () => {
+  const palette = customPalette();
+  palette.description = 'Пример {"primary": "цвет"} и "themes": { }';
+  const { themes } = checks.colors(JSON.stringify({ palette }, null, 2));
+  assert.deepEqual(themes.map(theme => theme.colors), [palette.themes.light, palette.themes.dark]);
+});
+
+test('check.js отклоняет повтор роли в тёмной теме и сохраняет исходный файл', t => {
+  const cwd = project(t);
+  const file = join(cwd, 'colors.json');
+  const source = JSON.stringify({ palette: customPalette() })
+    .replace('"dark":{', '"dark":{\n  "primary": "#000000",');
+  writeFileSync(file, source);
+  const result = spawnSync(process.execPath, ['core/scripts/check.js', 'colors', 'colors.json'], { cwd, encoding: 'utf8' });
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /palette\.themes\.dark\.primary повторяется/);
+  assert.equal(readFileSync(file, 'utf8'), source);
+});
+
 test('init сохраняет существующий файл и сообщает, какой путь занят', t => {
   const cwd = project(t);
   const file = join(cwd, 'colors.json');

@@ -113,6 +113,18 @@ test('При пропуске файла, ошибке JSON или наруше�
   fails('spacing', /повторяется/);
 });
 
+test('Повтор роли в colors.json останавливает сборку и сохраняет прежний tokens.json', t => {
+  const { build, path, result, run } = product(t);
+  build();
+  const original = result();
+  const colors = readFileSync(path('colors'), 'utf8');
+  writeFileSync(path('colors'), colors.replace('"shadow":', '"primary":"#DDEEFF","shadow":'));
+  const { status, stderr } = run('foundations', 'tokens.json');
+  assert.equal(status, 1);
+  assert.match(stderr, /colors\.json.*palette\.themes\.light\.primary повторяется/);
+  assert.equal(result(), original);
+});
+
 test('Команда объясняет ошибку пути, не затирает исходники и убирает временные файлы', t => {
   const { cwd, path, run } = product(t);
   const source = readFileSync(path('colors'), 'utf8');

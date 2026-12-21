@@ -5,6 +5,7 @@ import { elevationScale, parseElevation } from '../elevation/scripts/elevation.j
 import { parseSpacing, spacingScale } from '../foundations/spacing/scripts/spacing.js';
 import { parseShape, shapeScale } from '../shape/scripts/shape.js';
 import { typeScale } from '../typography/scripts/typography.js';
+import { findDuplicateKey } from './parse-tokens.js';
 
 function isObject(value) {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -33,6 +34,8 @@ export const rules = path => readData(join(import.meta.dirname, '..', path), par
 
 function checkColors(source) {
   const data = parseObject(source);
+  const duplicate = findDuplicateKey(source);
+  if (duplicate !== undefined) throw new Error(`Ключ ${duplicate} повторяется`);
   const { palette } = data;
   if (!isObject(palette)) throw new Error('В корне colors.json нужен объект palette');
   for (const key of Object.keys(data)) {
