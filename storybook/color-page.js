@@ -7,9 +7,10 @@ import { colorPicker } from './color-picker.js';
 import css from './colors.css?raw';
 import effectsCSS from './color-effects.css?raw';
 
-function colorField(label, role, value) {
+function colorField(sourceColors, { name, colors }, label, role) {
+  const value = originalColor(sourceColors, role, name);
   return `<label><span>${label} <code>${role}</code></span> <code>${value}</code>
-    <input type="color" name="${role}" value="${value}" aria-label="${label} ${role}"></label>`;
+    <input type="color" name="${role}" value="${colors[role]}" aria-label="${label} ${role}"></label>`;
 }
 
 function contrastOutput(background, pair, thresholds, label) {
@@ -17,20 +18,20 @@ function contrastOutput(background, pair, thresholds, label) {
   return `<output data-background="${background}" data-foreground="${pair.foreground}" data-minimum="${minimum}" aria-label="Контраст ${label} на ${background}"></output>`;
 }
 
-function pairCard({ themes, scheme }, role, background = scheme.pairs[role].backgrounds[0]) {
+function pairCard({ themes, scheme, sourceColors }, role, background = scheme.pairs[role].backgrounds[0]) {
   const { foreground, contrast: kind } = scheme.pairs[role];
   const isText = kind === 'text' || kind === 'largeText';
   const label = scheme.roleNames[role];
-  const cards = themes.map(({ name, colors }) => {
-    return `<color-pair class="pair-${name}" data-scheme="${name}">
+  const cards = themes.map(theme => {
+    return `<color-pair class="pair-${theme.name}" data-scheme="${theme.name}">
       <div class="color-swatch" style="background: var(--ds-sys-color-${background}); color: var(--ds-sys-color-${foreground})">
         <span class="sample-${foreground}${kind === 'largeText' ? ' sample-large' : ''}">${isText ? label : ''}</span>
       </div>
       <div class="pair-caption">
         ${isText ? '' : `<h3>${label}</h3>`}
         <div class="pair-values">
-          ${colorField('Фон', background, colors[background])}
-          ${colorField(isText ? 'Текст' : 'Линия', foreground, colors[foreground])}
+          ${colorField(sourceColors, theme, 'Фон', background)}
+          ${colorField(sourceColors, theme, isText ? 'Текст' : 'Линия', foreground)}
           <div>${contrastOutput(background, scheme.pairs[role], scheme.contrast, isText ? 'текста' : 'линии')}
             <button type="button" hidden>Сбросить</button></div>
         </div>
@@ -48,12 +49,13 @@ function roleOption(label, group, background, foreground, index, cards) {
   <ul class="color-pairs">${cards}</ul>`;
 }
 
-function surfacePicker(design, backgrounds) {
-  const { pairs } = design.scheme;
-  const options = backgrounds.map((background, index) => {
-    const { foreground } = pairs[background];
-    return roleOption(design.scheme.roleNames[background], 'surface', background, foreground, index,
-      pairCard(design, background) + pairCard(design, 'on-surface-variant', background));
+function surfacePicker(design) {
+  const { pairs, roleNames } = design.scheme;
+  const roles = activeRoles(design, 'surface text outline focus');
+  const options = pairs['on-surface-variant'].backgrounds.map((background, index) => {
+    const cards = roles.filter(role => pairs[role]?.contrast && pairs[role].backgrounds.includes(background))
+      .map(role => pairCard(design, role, background));
+    return roleOption(roleNames[background], 'surface', background, pairs[background].foreground, index, cards.join(''));
   });
   return `<fieldset class="role-picker surface-picker"><legend>Фон примера</legend>${options.join('\n')}</fieldset>`;
 }
@@ -62,7 +64,7 @@ function fixedPairs({ roles, pairs }) {
   return Object.keys(roles.fixed).filter(key => pairs[key] && key.endsWith('-fixed'));
 }
 
-function fixedPicker({ themes, scheme }) {
+function fixedPicker({ themes, scheme, sourceColors }) {
   const { pairs, contrast } = scheme;
   const differences = themeDifferences(themes, scheme);
   const options = fixedPairs(scheme);
@@ -80,15 +82,15 @@ function fixedPicker({ themes, scheme }) {
         <div style="color: var(--ds-sys-color-${note.foreground})"><span class="sample-${note.foreground}">${scheme.roleNames[note.foreground]}</span>
           ${contrastOutput(background, note, contrast, 'пояснения')}</div>
       </div>`).join('');
-    const cards = (shared ? themes.slice(0, 1) : themes).map(({ name, colors }) => `
-      <color-pair class="pair-${shared ? 'fixed' : name}">
-        <div class="fixed-samples" data-scheme="${name}">${samples}</div>
+    const cards = (shared ? themes.slice(0, 1) : themes).map(theme => `
+      <color-pair class="pair-${shared ? 'fixed' : theme.name}">
+        <div class="fixed-samples" data-scheme="${theme.name}">${samples}</div>
         <div class="pair-caption">
           <div class="pair-values">
-            ${colorField('Фон', base, colors[base])}
-            ${colorField('Фон', dim, colors[dim])}
-            ${colorField('Название', text.foreground, colors[text.foreground])}
-            ${colorField('Пояснение', note.foreground, colors[note.foreground])}
+            ${colorField(sourceColors, theme, 'Фон', base)}
+            ${colorField(sourceColors, theme, 'Фон', dim)}
+            ${colorField(sourceColors, theme, 'Название', text.foreground)}
+            ${colorField(sourceColors, theme, 'Пояснение', note.foreground)}
           </div>
           <button type="button" hidden>Сбросить</button>
         </div>
@@ -99,23 +101,23 @@ function fixedPicker({ themes, scheme }) {
   return `<fieldset class="role-picker fixed-picker"><legend>Акцент</legend>${items.join('\n')}</fieldset>`;
 }
 
-function notice({ themes, scheme }) {
+function notice({ themes, scheme, sourceColors }) {
   const { pairs, contrast } = scheme;
   const message = pairs['inverse-on-surface'];
   const action = pairs['inverse-primary'];
   const [background] = message.backgrounds;
-  const cards = themes.map(({ name, colors }) => `
-    <color-pair class="pair-${name}" data-scheme="${name}">
+  const cards = themes.map(theme => `
+    <color-pair class="pair-${theme.name}" data-scheme="${theme.name}">
       <div class="color-swatch" style="background: var(--ds-sys-color-${background}); color: var(--ds-sys-color-${message.foreground})">
         <span class="sample-${message.foreground}">${scheme.roleNames[message.foreground]}</span>
         <span class="sample-${action.foreground}" style="color: var(--ds-sys-color-${action.foreground})">${scheme.roleNames[action.foreground]}</span>
       </div>
       <div class="pair-caption">
         <div class="pair-values">
-          ${colorField('Фон', background, colors[background])}
-          ${colorField('Текст', message.foreground, colors[message.foreground])}
+          ${colorField(sourceColors, theme, 'Фон', background)}
+          ${colorField(sourceColors, theme, 'Текст', message.foreground)}
           ${contrastOutput(background, message, contrast, 'текста')}
-          ${colorField('Действие', action.foreground, colors[action.foreground])}
+          ${colorField(sourceColors, theme, 'Действие', action.foreground)}
           <div>${contrastOutput(background, action, contrast, 'действия')}
             <button type="button" hidden>Сбросить</button></div>
         </div>
@@ -124,11 +126,11 @@ function notice({ themes, scheme }) {
   return `<ul class="color-pairs notice"><li>${cards.join('')}</li></ul>`;
 }
 
-function effects({ themes, depth, scheme }) {
-  const cards = themes.map(({ name, colors }) => `
-    <color-pair class="pair-${name}">
+function effects({ themes, depth, scheme, sourceColors }) {
+  const cards = themes.map(theme => `
+    <color-pair class="pair-${theme.name}">
       <div class="effect-editor">
-        <div class="effect-preview" data-scheme="${name}">
+        <div class="effect-preview" data-scheme="${theme.name}">
           <dl class="effect-summary" aria-hidden="true">
             <dt>Выдано книг</dt><dd>128</dd>
             <dt>Возвращено</dt><dd>96</dd>
@@ -144,8 +146,8 @@ function effects({ themes, depth, scheme }) {
             <label><input type="checkbox" name="show-scrim" checked>${scheme.roleNames.scrim} ${depth.opacity.scrim.toLocaleString('ru-RU', { maximumSignificantDigits: 15 })} %</label>
           </fieldset>
           <div class="pair-values">
-            ${colorField(scheme.roleNames.shadow, 'shadow', colors.shadow)}
-            ${colorField(scheme.roleNames.scrim, 'scrim', colors.scrim)}
+            ${colorField(sourceColors, theme, scheme.roleNames.shadow, 'shadow')}
+            ${colorField(sourceColors, theme, scheme.roleNames.scrim, 'scrim')}
             <button type="button" hidden>Сбросить</button>
           </div>
         </div>
@@ -192,12 +194,7 @@ function roleEntries({ roles }, groups) {
 function roleGroup(design, groups) {
   const { pairs } = design.scheme;
   const roles = activeRoles(design, groups).filter(key => pairs[key]);
-  // Основной текст и пояснение показываем рядом на одном выбранном фоне.
-  const variant = 'on-surface-variant';
-  const surfaces = roles.includes(variant) ? pairs[variant].backgrounds : [];
-  const picker = surfaces.length ? surfacePicker(design, surfaces) : '';
-  const cards = roles.filter(key => key !== variant && !surfaces.includes(key)).map(key => pairCard(design, key));
-  return picker + (cards.length ? `<ul class="color-pairs">${cards.join('\n')}</ul>` : '');
+  return `<ul class="color-pairs">${roles.map(key => pairCard(design, key)).join('\n')}</ul>`;
 }
 
 function swatch({ scheme, sourceColors }, { name, colors }, role) {
@@ -283,8 +280,8 @@ export function roles(design) {
     <h2>Акценты</h2>${roleGroup(design, 'primary secondary tertiary')}
     <h2>Состояния</h2>${roleGroup(design, 'states error')}
     <h2>Фиксированные акценты</h2>${fixedPicker(design)}
-    <h2>Поверхности и текст</h2>${roleGroup(design, 'surface text')}
-    <h2>Контуры и фокус</h2>${roleGroup(design, 'outline focus')}
+    <h2>Текст и контуры на поверхностях</h2>${surfacePicker(design)}
+    <h2>Декоративный разделитель</h2><ul class="color-pairs">${pairCard(design, 'outline-variant')}</ul>
     <h2>Инверсные цвета</h2>${notice(design)}
     <h2>Тень и затемнение</h2>${effects(design)}`;
 }

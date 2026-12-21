@@ -136,6 +136,7 @@ if (globalThis.customElements && !customElements.get('color-pair')) {
     connectedCallback() {
       const { prefix } = this.closest('.guide').dataset;
       const fields = [...this.querySelectorAll('input[type=color]')];
+      const labels = new Map(fields.map(field => [field, field.previousElementSibling.textContent]));
       const sample = this.querySelector('.fixed-samples, .color-swatch, .effect-preview');
       const reset = this.querySelector('button');
       const outputs = this.querySelectorAll('output');
@@ -143,8 +144,10 @@ if (globalThis.customElements && !customElements.get('color-pair')) {
       const update = () => {
         for (const field of fields) {
           const key = `--${prefix}-sys-color-${field.name}`;
-          field.previousElementSibling.textContent = field.value.toUpperCase();
-          if (field.value === field.defaultValue.toLowerCase()) sample.style.removeProperty(key);
+          // До правки и после сброса подписываем образец исходным значением из JSON.
+          const original = field.value === field.defaultValue.toLowerCase();
+          field.previousElementSibling.textContent = original ? labels.get(field) : field.value.toUpperCase();
+          if (original) sample.style.removeProperty(key);
           else sample.style.setProperty(key, field.value);
         }
         const colors = Object.fromEntries(fields.map(field => [field.name, field.value]));

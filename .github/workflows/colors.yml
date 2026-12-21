@@ -1,0 +1,27 @@
+name: Контраст цветовых ролей
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  colors:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: node --test tests/*.test.js
+      - run: npm run build-storybook
+      - run: npx playwright install --with-deps --only-shell chromium
+      - name: Проверить цветовые роли и фокус в Chromium
+        run: npm run test:colors

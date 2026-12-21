@@ -1,8 +1,12 @@
 .overview .topics {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
-  gap: var(--ds-sys-measurement-space200);
+  /* По 2px на отступ, линию фокуса и фон за её внешним краем. */
+  --focus-space: 6px;
+  gap: max(2 * var(--focus-space), var(--ds-sys-measurement-space200));
   margin-block-start: 1rem;
+  padding: max(var(--focus-space), var(--ds-sys-measurement-space100));
+  background: var(--ds-sys-color-surface);
 
   & a {
     display: grid;
