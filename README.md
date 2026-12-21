@@ -34,7 +34,7 @@ npm run build-tokens
    node web/build.js tokens.json tokens.css
    ```
 
-4. Отдельно [проверьте SVG](core/icons/icons.md#проверка-svg) и [оцените оформление на экране](core/README.md#проверка-на-экране). Для сравнения можно [открыть Storybook со своими данными](storybook/README.md#как-проверить-своё-оформление).
+4. Отдельно [проверьте SVG](core/icons/README.md#проверка-svg) и [оцените оформление на экране](core/README.md#проверка-на-экране). Для сравнения можно [открыть Storybook со своими данными](storybook/README.md#как-проверить-своё-оформление).
 5. Согласуйте оформление и сохраните в репозитории продукта исходные файлы JSON, шрифт с нужными начертаниями и исходные SVG или версию набора иконок.
 
 ## Как проверить значения продукта
@@ -43,14 +43,14 @@ npm run build-tokens
 
 | Основа | С чего начать | Базовый пример |
 | --- | --- | --- |
-| [Цвет](core/colors/color.md) | [Палитра каждой темы](core/colors/create-palette.md) | [colors.json](example-design/colors.json) |
-| [Тени и глубина](core/elevation/elevation.md) | [Тени и затемнение](core/elevation/elevation.md#своя-шкала) | [elevation.json](example-design/elevation.json) |
-| [Иконки](core/icons/icons.md) | [Построение набора](core/icons/icons.md#как-построить-набор) | [Рисунки SVG](example-design/icons/) |
-| [Скругления](core/shape/shape.md) | [Радиусы](core/shape/shape.md#своя-шкала) | [shape.json](example-design/shape.json) |
-| [Типографика](core/typography/typography.md) | [Базовые и усиленные стили](core/typography/typography.md#своя-шкала) | [typography.json](example-design/typography.json) |
-| [Отступы](core/spacing/spacing.md) | [Базовый шаг](core/spacing/spacing.md#своя-шкала) | [spacing.json](example-design/spacing.json) |
+| [Цвет](core/colors/README.md) | [Палитра каждой темы](core/colors/create-palette.md) | [colors.json](example-design/colors.json) |
+| [Тени и глубина](core/elevation/README.md) | [Тени и затемнение](core/elevation/README.md#своя-шкала) | [elevation.json](example-design/elevation.json) |
+| [Иконки](core/icons/README.md) | [Построение набора](core/icons/README.md#как-построить-набор) | [Рисунки SVG](example-design/icons/) |
+| [Скругления](core/shape/README.md) | [Радиусы](core/shape/README.md#своя-шкала) | [shape.json](example-design/shape.json) |
+| [Типографика](core/typography/README.md) | [Базовые и усиленные стили](core/typography/README.md#своя-шкала) | [typography.json](example-design/typography.json) |
+| [Отступы](core/spacing/README.md) | [Базовый шаг](core/spacing/README.md#своя-шкала) | [spacing.json](example-design/spacing.json) |
 
-При сборке проверяются все пять файлов JSON. Чтобы проверить один файл отдельно, достаточно Node.js 24, папки `core/` и самого файла. Для проверки структуры SVG дополнительно нужен пакет [`saxes`](core/icons/icons.md#проверка-svg). В этом репозитории его устанавливает `npm ci`.
+При сборке проверяются все пять файлов JSON. Чтобы проверить один файл отдельно, достаточно Node.js 24, папки `core/` и самого файла. Для проверки структуры SVG дополнительно нужен пакет [`saxes`](core/icons/README.md#проверка-svg). В этом репозитории его устанавливает `npm ci`.
 
 Выберите команду для нужной основы и замените `design/` путём к своим данным.
 
@@ -63,7 +63,7 @@ node core/check.js typography design/typography.json
 node core/check.js spacing design/spacing.json
 ```
 
-Чтобы увидеть [все доступные отступы](core/spacing/spacing.md#проверьте-шкалу), добавьте `--show` в конец команды для `spacing`. Достаточно одного файла `spacing.json`.
+Чтобы увидеть [все доступные отступы](core/spacing/README.md#проверьте-шкалу), добавьте `--show` в конец команды для `spacing`. Достаточно одного файла `spacing.json`.
 
 ## Для тех, кто развивает дизайн-систему
 

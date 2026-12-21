@@ -63,7 +63,7 @@ test('Пример SVG из руководства проходит провер
   const cwd = tempDir(t);
   cpSync('core', join(cwd, 'core'), { recursive: true });
   symlinkSync(realpathSync('node_modules'), join(cwd, 'node_modules'), 'junction');
-  const guide = readFileSync(join(cwd, 'core/icons/icons.md'), 'utf8');
+  const guide = readFileSync(join(cwd, 'core/icons/README.md'), 'utf8');
   const example = guide.match(/```svg\r?\n([\s\S]+?)```/)?.[1];
   assert.ok(example, 'В руководстве нет примера SVG');
   const file = 'design/icons/circle.svg';

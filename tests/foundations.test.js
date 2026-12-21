@@ -16,7 +16,7 @@ test('Для пяти ролей Material есть по три размера в
 });
 
 test('Таблица типографики описывает все сочетания ролей и размеров', () => {
-  const guide = readFileSync('core/typography/typography.md', 'utf8');
+  const guide = readFileSync('core/typography/README.md', 'utf8');
   const [header, , ...rows] = guide.split('\n').filter(line => line.startsWith('|'))
     .map(line => line.split('|').slice(1, -1).map(cell => cell.trim().replaceAll('`', '')));
   assert.deepEqual(header.slice(1), typeRules.sizesDescending);
