@@ -1,7 +1,11 @@
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import test from 'node:test';
-import rules from '../core/spacing/spacing.rules.json' with { type: 'json' };
-import { parseSpacing, spacingScale } from '../core/spacing/spacing.js';
+import rules from '../core/spacing/rules/spacing.rules.json' with { type: 'json' };
+import { parseSpacing, spacingScale } from '../core/spacing/scripts/spacing.js';
 
 const baseId = 'ds.sys.measurement.space100';
 const scale = size => spacingScale({ [baseId]: size }, rules);
@@ -44,12 +48,60 @@ test('Базовый шаг и все ненулевые размеры долж
   }
 });
 
-test('Состав шкалы задают проценты из правил, порядок произвольный', () => {
+test('Шкала идёт по возрастанию независимо от порядка процентов в правилах', () => {
   const from = percentages => spacingScale({ [baseId]: 6 }, { ...rules, percentages });
-  assert.deepEqual(from([100, 0, 325]), {
-    'ds.sys.measurement.space0': 0, [baseId]: 6, 'ds.sys.measurement.space325': 19.5,
-  });
+  assert.deepEqual(Object.entries(from([100, 0, 325])), [
+    ['ds.sys.measurement.space0', 0], [baseId, 6], ['ds.sys.measurement.space325', 19.5],
+  ]);
   for (const invalid of [null, [0], [100], [0, 100, -1], [0, 100, 25.5], [0, 100, '25'], [0, 100, 100]]) {
     assert.throws(() => from(invalid), /spacing.rules.json.*percentages/);
+  }
+});
+
+function input(t, step) {
+  const dir = mkdtempSync(join(tmpdir(), 'spacing-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const file = join(dir, 'spacing.json');
+  writeFileSync(file, JSON.stringify({ [baseId]: step }, null, 2) + '\n');
+  return file;
+}
+
+function check(...args) {
+  return spawnSync(process.execPath, ['core/check.js', ...args], { encoding: 'utf8' });
+}
+
+test('С --show команда выводит всю шкалу по порядку без округления и изменения файла', t => {
+  const step = 7.125;
+  const file = input(t, step);
+  const original = readFileSync(file, 'utf8');
+  const success = `${file} — проверка пройдена\n`;
+  const plain = check('spacing', file);
+  assert.equal(plain.status, 0, plain.stderr);
+  assert.equal(plain.stdout, success);
+
+  const shown = check('spacing', file, '--show');
+  const lines = rules.percentages.toSorted((a, b) => a - b)
+    .map(percent => `${rules.prefix}${percent} ${step * percent / 100}\n`);
+  assert.equal(shown.status, 0, shown.stderr);
+  assert.equal(shown.stdout, lines.join('') + success);
+  assert.equal(readFileSync(file, 'utf8'), original);
+});
+
+test('При переполнении или ошибке в аргументах команда не выводит даже часть шкалы', t => {
+  const file = input(t, Number.MAX_VALUE);
+  const original = readFileSync(file, 'utf8');
+  const usage = /spacing spacing\.json \[--show\]/;
+  for (const [args, reason] of [
+    [['spacing', file, '--show'], /space100.*не удалось вычислить/],
+    [['spacing', file, '--all'], usage],
+    [['spacing', file, '--show', '--show'], usage],
+    [['spacing', '--show', file], usage],
+    [['shape', file, '--show'], usage],
+  ]) {
+    const result = check(...args);
+    assert.equal(result.status, 1);
+    assert.equal(result.stdout, '');
+    assert.match(result.stderr, reason);
+    assert.equal(readFileSync(file, 'utf8'), original);
   }
 });

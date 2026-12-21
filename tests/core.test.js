@@ -4,7 +4,7 @@ import { cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, readlinkSyn
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve, sep } from 'node:path';
 import test from 'node:test';
-import spacing from '../core/spacing/spacing.rules.json' with { type: 'json' };
+import spacing from '../core/spacing/rules/spacing.rules.json' with { type: 'json' };
 import { customPalette, customScale } from './values.js';
 
 test('Код, данные и документация ядра не ссылаются на REQUIREMENTS.md, example-design/, web/ и Storybook', () => {

@@ -19,8 +19,12 @@ async function checkDrawings(files) {
 }
 
 async function check(topic, files) {
-  if (files.length === 1 && Object.hasOwn(checks, topic)) {
-    readData(files[0], checks[topic]);
+  const show = topic === 'spacing' && files.length === 2 && files[1] === '--show';
+  if ((files.length === 1 || show) && Object.hasOwn(checks, topic)) {
+    const result = readData(files[0], checks[topic]);
+    if (show) {
+      for (const [name, value] of Object.entries(result)) console.log(name, value);
+    }
   } else if (topic === 'svg' && files.length) {
     await checkDrawings(files);
   } else {
@@ -29,7 +33,7 @@ async function check(topic, files) {
       'node core/check.js svg clock.svg mail.svg\n' +
       'node core/check.js typography typography.json\n' +
       'node core/check.js elevation elevation.json\n' +
-      'node core/check.js spacing spacing.json\n' +
+      'node core/check.js spacing spacing.json [--show]\n' +
       'node core/check.js shape shape.json');
   }
 }

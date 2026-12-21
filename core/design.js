@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { colorScheme, colorThemes, paletteIssues } from './colors/scripts/color-palette.js';
 import { elevationScale, parseElevation } from './elevation/scripts/elevation.js';
-import { parseSpacing, spacingScale } from './spacing/spacing.js';
+import { parseSpacing, spacingScale } from './spacing/scripts/spacing.js';
 import { parseShape, shapeScale } from './shape/scripts/shape.js';
 import { typeScale } from './typography/scripts/typography.js';
 
@@ -57,7 +57,7 @@ export const checks = {
   colors: checkColors,
   typography: source => typeScale(parseObject(source),
     rules('typography/rules/typography-roles.json'), rules('typography/rules/typography.rules.json')),
-  spacing: source => spacingScale(parseSpacing(source), rules('spacing/spacing.rules.json')),
+  spacing: source => spacingScale(parseSpacing(source), rules('spacing/rules/spacing.rules.json')),
   shape: source => shapeScale(parseShape(source), rules('shape/rules/shape.rules.json')),
   elevation: source => elevationScale(parseElevation(source), rules('elevation/rules/elevation.rules.json')),
 };
