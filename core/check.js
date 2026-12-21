@@ -2,13 +2,13 @@ import { readFileSync } from 'node:fs';
 import { checks, readData, rules } from './design.js';
 
 async function checkDrawings(files) {
-  const { checkSvg } = await import('./icons/svg.js').catch(error => {
+  const { checkSvg } = await import('./icons/scripts/svg.js').catch(error => {
     if (error.code === 'ERR_MODULE_NOT_FOUND' && error.message.includes('saxes')) {
       throw new Error('Для проверки SVG установите saxes рядом с core/ командой npm install --no-save saxes@6.0.0');
     }
     throw error;
   });
-  const { svg } = rules('icons/icons.rules.json');
+  const { svg } = rules('icons/rules/icons.rules.json');
   for (const path of files) {
     try {
       checkSvg(readFileSync(path, 'utf8'), svg);
