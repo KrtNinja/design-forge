@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build-tokens": "node core/build.js example-design/ example-design/tokens.json && node web/build.js example-design/tokens.json web/tokens.css",
+    "build-tokens": "node core/scripts/build.js example-design/ example-design/tokens.json && node web/build.js example-design/tokens.json web/tokens.css",
     "storybook": "storybook dev -p 6006",
     "prebuild-storybook": "node --test storybook/tests/*.test.js",
     "build-storybook": "storybook build"

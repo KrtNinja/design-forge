@@ -28,7 +28,7 @@ test('init создаёт заготовку обеих тем, которую �
   const { palette } = data;
   assert.equal(palette.description, '');
   assert.deepEqual(Object.keys(palette.themes), ['light', 'dark']);
-  const empty = spawnSync(process.execPath, ['core/check.js', 'colors', path], { cwd, encoding: 'utf8' });
+  const empty = spawnSync(process.execPath, ['core/scripts/check.js', 'colors', path], { cwd, encoding: 'utf8' });
   assert.equal(empty.status, 1);
   assert.match(empty.stderr, /Заполните palette\.description/);
 
@@ -42,7 +42,7 @@ test('init создаёт заготовку обеих тем, которую �
     }
   }
   writeFileSync(file, JSON.stringify(data));
-  const check = spawnSync(process.execPath, ['core/check.js', 'colors', path], { cwd, encoding: 'utf8' });
+  const check = spawnSync(process.execPath, ['core/scripts/check.js', 'colors', path], { cwd, encoding: 'utf8' });
   assert.equal(check.status, 0, check.stderr);
 });
 

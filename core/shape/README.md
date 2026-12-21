@@ -5,7 +5,7 @@
 В [корне проекта](../tokens.md#как-собрать-и-проверить-файл) запустите [проверку `shape.json`](#что-проверяет-команда) с Node.js 24. Укажите путь к своему файлу.
 
 ```sh
-node core/check.js shape design/shape.json
+node core/scripts/check.js shape design/shape.json
 ```
 
 Форму и стыки [оцените на экране](#проверьте-на-экране).

@@ -31,7 +31,7 @@ npm run build-tokens
 3. Из корня проекта [соберите токены](core/tokens.md#как-собрать-и-проверить-файл). Для сборки нужны только Node.js 24, папка `core/` и пять файлов JSON.
 
    ```sh
-   node core/build.js design/ tokens.json
+   node core/scripts/build.js design/ tokens.json
    ```
 
    Для веба можно скопировать [`web/build.js`](web/build.js), собрать CSS и [подключить стили](web/README.md#подключение).
@@ -61,12 +61,12 @@ npm run build-tokens
 Выберите команду для нужной основы и замените `design/` путём к своим данным.
 
 ```sh
-node core/check.js colors design/colors.json
-node core/check.js elevation design/elevation.json
-node core/check.js svg design/icons/*.svg
-node core/check.js shape design/shape.json
-node core/check.js typography design/typography.json
-node core/check.js spacing design/spacing.json
+node core/scripts/check.js colors design/colors.json
+node core/scripts/check.js elevation design/elevation.json
+node core/scripts/check.js svg design/icons/*.svg
+node core/scripts/check.js shape design/shape.json
+node core/scripts/check.js typography design/typography.json
+node core/scripts/check.js spacing design/spacing.json
 ```
 
 Чтобы увидеть [все доступные отступы](core/spacing/README.md#проверьте-шкалу), добавьте `--show` в конец команды для `spacing`. Достаточно одного файла `spacing.json`.

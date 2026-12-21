@@ -21,7 +21,7 @@ npm install --no-save saxes@6.0.0
 Проверьте пример или подставьте путь к своему файлу. Несколько путей разделяйте пробелами.
 
 ```sh
-node core/check.js svg design/icons/circle.svg
+node core/scripts/check.js svg design/icons/circle.svg
 ```
 
 При первой ошибке команда укажет файл и причину. После исправления проверьте весь набор заново.

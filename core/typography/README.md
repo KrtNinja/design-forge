@@ -5,7 +5,7 @@
 Чтобы [проверить шкалу](#проверьте-шкалу), выполните команду из [корня проекта](../tokens.md#как-собрать-и-проверить-файл) с Node.js 24. Укажите путь к своему файлу.
 
 ```sh
-node core/check.js typography design/typography.json
+node core/scripts/check.js typography design/typography.json
 ```
 
 [Начертания и переносы](#масштабирование-и-перенос-текста) оцените на экране.

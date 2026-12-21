@@ -96,7 +96,7 @@ test('Для проверки JSON продукта достаточно одн�
 
   function check(topic, value, error) {
     writeFileSync(join(cwd, 'product.json'), JSON.stringify(value));
-    const args = ['core/check.js', topic, 'product.json'];
+    const args = ['core/scripts/check.js', topic, 'product.json'];
     const { status, stderr } = spawnSync(process.execPath, args, { cwd, encoding: 'utf8' });
     assert.equal(status, error ? 1 : 0, stderr);
     if (error) assert.match(stderr, error);

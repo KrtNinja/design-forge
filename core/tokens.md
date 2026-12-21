@@ -11,7 +11,7 @@
 Для нового оформления подготовьте [пять исходных файлов](README.md) в `design/` и выполните команду.
 
 ```sh
-node core/build.js design/ tokens.json
+node core/scripts/build.js design/ tokens.json
 ```
 
 Укажите папку с данными и путь к результату в существующей папке. Сборка проверит все пять файлов, рассчитает шкалы и заменит предыдущий результат только после успешной записи. Иконки [проверяйте отдельно](icons/README.md#проверка-svg).
@@ -36,7 +36,7 @@ node -p "require('./tokens.json').ds.sys.measurement.space150"
 Запустите сборку из корня проекта с Node.js 24. Команда создаст или заменит отдельный файл `repeat.json`.
 
 ```sh
-node core/build.js design/ repeat.json
+node core/scripts/build.js design/ repeat.json
 ```
 
 Только после успешной сборки сравните файлы побайтно. При ошибке сборки в `repeat.json` может остаться прежний результат.

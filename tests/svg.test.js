@@ -70,7 +70,7 @@ test('Пример SVG из руководства проходит провер
   mkdirSync(join(cwd, 'design/icons'), { recursive: true });
   writeFileSync(join(cwd, file), example);
 
-  const args = ['core/check.js', 'svg', file];
+  const args = ['core/scripts/check.js', 'svg', file];
   assert.ok(guide.includes(`node ${args.join(' ')}`));
   const { status, stdout, stderr } = spawnSync(process.execPath, args, { cwd, encoding: 'utf8' });
   assert.equal(status, 0, stderr);
@@ -82,7 +82,7 @@ test('Команда указывает файл, в котором наруше
   const files = ['first.svg', 'second.svg'].map(name => join(dir, name));
   writeFileSync(files[0], svg(circle));
   writeFileSync(files[1], svg(circle, '0 0 20 24'));
-  const { status, stderr } = spawnSync(process.execPath, ['core/check.js', 'svg', ...files], { encoding: 'utf8' });
+  const { status, stderr } = spawnSync(process.execPath, ['core/scripts/check.js', 'svg', ...files], { encoding: 'utf8' });
   assert.equal(status, 1);
   assert.match(stderr, /second.svg.*viewBox/);
 });

@@ -7,13 +7,13 @@
 Для проверки базового шага и расчёта шкалы запустите команду из [корня проекта](../tokens.md#как-собрать-и-проверить-файл) с Node.js 24. Укажите путь к файлу продукта.
 
 ```sh
-node core/check.js spacing design/spacing.json
+node core/scripts/check.js spacing design/spacing.json
 ```
 
 Чтобы выбрать ближайший отступ, добавьте `--show`. Команда покажет полные имена и размеры всех отступов по возрастанию, без округления. Файл останется без изменений.
 
 ```sh
-node core/check.js spacing design/spacing.json --show
+node core/scripts/check.js spacing design/spacing.json --show
 ```
 
 При ошибке [сверьтесь с образцом](#сохраните-базовый-шаг), уберите лишние ключи, повторы и кавычки вокруг числа.

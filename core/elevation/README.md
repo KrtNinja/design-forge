@@ -7,7 +7,7 @@
 Если файла ещё нет, [подберите четыре параметра](#своя-шкала). Проверьте `elevation.json` из [корня проекта](../tokens.md#как-собрать-и-проверить-файл) с помощью Node.js 24. Подставьте свой путь.
 
 ```sh
-node core/check.js elevation design/elevation.json
+node core/scripts/check.js elevation design/elevation.json
 ```
 
 Команда проверяет поля, повторы ключей и [диапазоны значений](#подберите-параметры), затем рассчитывает слои тени.
