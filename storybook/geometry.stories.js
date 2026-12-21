@@ -1,5 +1,5 @@
 import { preview } from './preview.js';
-import { innerRadius, radiusForBox } from '../core/shape/shape.js';
+import { innerRadius, radiusForBox } from '../core/shape/scripts/shape.js';
 import css from './geometry.css?raw';
 
 const number = new Intl.NumberFormat('ru-RU', { maximumSignificantDigits: 15, useGrouping: false }).format;

@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { innerRadius, parseShape, radiusForBox, shapeScale } from '../core/shape/shape.js';
-import rules from '../core/shape/shape.rules.json' with { type: 'json' };
+import { innerRadius, parseShape, radiusForBox, shapeScale } from '../core/shape/scripts/shape.js';
+import rules from '../core/shape/rules/shape.rules.json' with { type: 'json' };
 
 const small = 'ds.sys.shape.corner.small';
 const medium = 'ds.sys.shape.corner.medium';

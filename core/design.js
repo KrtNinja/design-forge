@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { colorScheme, colorThemes, paletteIssues } from './colors/scripts/color-palette.js';
 import { elevationScale, parseElevation } from './elevation/elevation.js';
 import { parseSpacing, spacingScale } from './spacing/spacing.js';
-import { parseShape, shapeScale } from './shape/shape.js';
+import { parseShape, shapeScale } from './shape/scripts/shape.js';
 import { typeScale } from './typography/typography.js';
 
 function isObject(value) {
@@ -58,6 +58,6 @@ export const checks = {
   typography: source => typeScale(parseObject(source),
     rules('typography/typography-roles.json'), rules('typography/typography.rules.json')),
   spacing: source => spacingScale(parseSpacing(source), rules('spacing/spacing.rules.json')),
-  shape: source => shapeScale(parseShape(source), rules('shape/shape.rules.json')),
+  shape: source => shapeScale(parseShape(source), rules('shape/rules/shape.rules.json')),
   elevation: source => elevationScale(parseElevation(source), rules('elevation/elevation.rules.json')),
 };
