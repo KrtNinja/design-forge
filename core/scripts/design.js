@@ -1,8 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { colorScheme, colorThemes, paletteIssues } from '../colors/scripts/color-palette.js';
+import { colorScheme, colorThemes, paletteIssues } from '../foundations/colors/scripts/color-palette.js';
 import { elevationScale, parseElevation } from '../elevation/scripts/elevation.js';
-import { parseSpacing, spacingScale } from '../spacing/scripts/spacing.js';
+import { parseSpacing, spacingScale } from '../foundations/spacing/scripts/spacing.js';
 import { parseShape, shapeScale } from '../shape/scripts/shape.js';
 import { typeScale } from '../typography/scripts/typography.js';
 
@@ -45,7 +45,8 @@ function checkColors(source) {
     throw new Error('Заполните palette.description — кратко опишите назначение палитры');
   }
   if (!isObject(palette.themes)) throw new Error('Нужен объект palette.themes с темами продукта');
-  const scheme = colorScheme(palette, rules('colors/rules/color-roles.json'), rules('colors/rules/colors.rules.json'));
+  const scheme = colorScheme(palette,
+    rules('foundations/colors/rules/color-roles.json'), rules('foundations/colors/rules/colors.rules.json'));
   const themes = colorThemes(scheme);
   const issues = paletteIssues(themes, scheme);
   if (issues.length) throw new Error(issues.join('\n'));
@@ -57,7 +58,7 @@ export const checks = {
   colors: checkColors,
   typography: source => typeScale(parseObject(source),
     rules('typography/rules/typography-roles.json'), rules('typography/rules/typography.rules.json')),
-  spacing: source => spacingScale(parseSpacing(source), rules('spacing/rules/spacing.rules.json')),
+  spacing: source => spacingScale(parseSpacing(source), rules('foundations/spacing/rules/spacing.rules.json')),
   shape: source => shapeScale(parseShape(source), rules('shape/rules/shape.rules.json')),
   elevation: source => elevationScale(parseElevation(source), rules('elevation/rules/elevation.rules.json')),
 };

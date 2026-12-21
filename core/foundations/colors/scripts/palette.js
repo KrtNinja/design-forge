@@ -46,8 +46,8 @@ try {
     match(args[0], args[1]);
   } else {
     throw new Error('Укажите команду и её аргументы\n' +
-      'node core/colors/scripts/palette.js init design/colors.json\n' +
-      'node core/colors/scripts/palette.js match "#RRGGBB" "#RRGGBB"\n' +
+      'node core/foundations/colors/scripts/palette.js init foundations/colors.json\n' +
+      'node core/foundations/colors/scripts/palette.js match "#RRGGBB" "#RRGGBB"\n' +
       'Для match укажите сначала цвет заливки, затем цвет надписи.');
   }
 } catch (error) {

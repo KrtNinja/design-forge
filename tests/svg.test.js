@@ -66,8 +66,8 @@ test('Пример SVG из руководства проходит провер
   const guide = readFileSync(join(cwd, 'core/icons/README.md'), 'utf8');
   const example = guide.match(/```svg\r?\n([\s\S]+?)```/)?.[1];
   assert.ok(example, 'В руководстве нет примера SVG');
-  const file = 'design/icons/circle.svg';
-  mkdirSync(join(cwd, 'design/icons'), { recursive: true });
+  const file = 'resources/icons/circle.svg';
+  mkdirSync(join(cwd, 'resources/icons'), { recursive: true });
   writeFileSync(join(cwd, file), example);
 
   const args = ['core/scripts/check.js', 'svg', file];

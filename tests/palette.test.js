@@ -15,7 +15,7 @@ function project(t) {
 }
 
 function run(cwd, ...args) {
-  return spawnSync(process.execPath, ['core/colors/scripts/palette.js', ...args], { cwd, encoding: 'utf8' });
+  return spawnSync(process.execPath, ['core/foundations/colors/scripts/palette.js', ...args], { cwd, encoding: 'utf8' });
 }
 
 test('init создаёт заготовку обеих тем, которую после заполнения принимает check.js', t => {
@@ -76,7 +76,7 @@ test('init сохраняет существующий файл и сообща�
 
 test('init берёт роли из проверяемых сочетаний и unpaired, а не весь справочник', t => {
   const cwd = project(t);
-  const dir = join(cwd, 'core/colors/rules');
+  const dir = join(cwd, 'core/foundations/colors/rules');
   const roles = join(dir, 'color-roles.json');
   const rules = join(dir, 'colors.rules.json');
   const groups = JSON.parse(readFileSync(roles, 'utf8'));
@@ -111,7 +111,7 @@ test('match показывает исходный и предложенный к
 
 test('match оставляет подходящую пару и учитывает порог primary из правил проекта', t => {
   const cwd = project(t);
-  const file = join(cwd, 'core/colors/rules/colors.rules.json');
+  const file = join(cwd, 'core/foundations/colors/rules/colors.rules.json');
   const rules = JSON.parse(readFileSync(file, 'utf8'));
   rules.pairs.primary.contrast = 'largeText';
   writeFileSync(file, JSON.stringify(rules));

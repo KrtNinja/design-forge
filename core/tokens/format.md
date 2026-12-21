@@ -14,7 +14,7 @@
 | Текст на этом фоне | `ds.sys.color.on-primary` |
 | Текст в ячейке таблицы | `ds.sys.typescale.body-medium` |
 | Выделенный текст в той же ячейке | `ds.sys.typescale.emphasized.body-medium` |
-| Половина базового шага [шкалы отступов](../spacing/README.md#своя-шкала) | `ds.sys.measurement.space50` |
+| Половина базового шага [шкалы отступов](../foundations/spacing/README.md#своя-шкала) | `ds.sys.measurement.space50` |
 | Средний радиус [скругления](../shape/README.md#шкала-радиусов) | `ds.sys.shape.corner.medium` |
 | Высота поверхности на уровне +2 | `ds.sys.elevation.level2` |
 | Слои тени на уровне +2 | `ds.sys.shadow.level2` |
@@ -36,9 +36,9 @@
 
 | Группа | Источник | Что содержит группа |
 | --- | --- | --- |
-| `color` | [Палитра](../colors/create-palette.md) | Цвета по ролям. В каждой роли сохранены все темы продукта, даже если цвета совпадают. Например, `palette.themes.light.primary` переходит в `ds.sys.color.primary.light`. |
+| `color` | [Палитра](../foundations/colors/create-palette.md) | Цвета по ролям. В каждой роли сохранены все темы продукта, даже если цвета совпадают. Например, `palette.themes.light.primary` переходит в `ds.sys.color.primary.light`. |
 | `typescale` | [Шкала текста](../typography/README.md#своя-шкала) | Базовые стили без префикса `ds.sys.typescale.` и усиленные стили под теми же именами внутри `emphasized`. Для каждого стиля заданы `size`, `line-height`, `weight` и `tracking`. |
-| `measurement` | [Базовый шаг](../spacing/README.md#своя-шкала) | Все рассчитанные отступы под короткими именами, например `space150`. |
+| `measurement` | [Базовый шаг](../foundations/spacing/README.md#своя-шкала) | Все рассчитанные отступы под короткими именами, например `space150`. |
 | `shape` | [Радиусы](../shape/README.md#своя-шкала) | В `shape.corner` входят `small`, `medium`, `large`, а также `none` (0) и `full` (`null`) из [правил](../shape/rules/shape.rules.json). |
 | `elevation` | [Шкала глубины](../elevation/rules/elevation.rules.json) | Высота `height` каждого [уровня](../elevation/README.md#как-выбрать-уровень) от `level0` до `level5`. |
 | `shadow` | [Параметры теней](../elevation/README.md#своя-шкала) | У `level0` пустой массив. У `level1`…`level5` два слоя, сначала ближний, затем рассеянный. Для каждого заданы `offsetX`, `offsetY`, `blur`, `spread` и непрозрачность `opacity` в процентах. |
@@ -48,7 +48,7 @@
 
 ### Пример для двух тем
 
-В этом фрагменте `tokens.json` показаны [отступы с базовым шагом 6,5](../spacing/README.md#сохраните-базовый-шаг) и [тени с масштабом 0,75](../elevation/README.md#своя-шкала). Полный файл содержит все значения каждой группы.
+В этом фрагменте `tokens.json` показаны [отступы с базовым шагом 6,5](../foundations/spacing/README.md#сохраните-базовый-шаг) и [тени с масштабом 0,75](../elevation/README.md#своя-шкала). Полный файл содержит все значения каждой группы.
 
 ```json
 {
