@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import typeRoles from '../core/typography/rules/typography-roles.json' with { type: 'json' };
-import typeRules from '../core/typography/rules/typography.rules.json' with { type: 'json' };
-import { typeScale } from '../core/typography/scripts/typography.js';
+import typeRoles from '../core/foundations/typography/rules/typography-roles.json' with { type: 'json' };
+import typeRules from '../core/foundations/typography/rules/typography.rules.json' with { type: 'json' };
+import { typeScale } from '../core/foundations/typography/scripts/typography.js';
 import { customScale } from './values.js';
 
 test('Для пяти ролей Material есть по три размера в обоих вариантах', () => {
@@ -16,7 +16,7 @@ test('Для пяти ролей Material есть по три размера в
 });
 
 test('Таблица типографики описывает все сочетания ролей и размеров', () => {
-  const guide = readFileSync('core/typography/README.md', 'utf8');
+  const guide = readFileSync('core/docs/foundations/typography/README.md', 'utf8');
   const [header, , ...rows] = guide.split('\n').filter(line => line.startsWith('|'))
     .map(line => line.split('|').slice(1, -1).map(cell => cell.trim().replaceAll('`', '')));
   assert.deepEqual(header.slice(1), typeRules.sizesDescending);

@@ -2,25 +2,25 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { execFileSync } from 'node:child_process';
 import { readFileSync, readdirSync } from 'node:fs';
-import type from '../../example-design/typography.json' with { type: 'json' };
+import type from '../../example-design/foundations/typography.json' with { type: 'json' };
 import web from '../config/web.json' with { type: 'json' };
 import { primaryTextRoles } from '../color-palette.js';
 
 for (const topic of ['colors', 'typography', 'spacing', 'shape', 'elevation']) {
   test(`Ядро проверяет файл оформления ${topic}.json`, () => {
-    execFileSync(process.execPath, ['core/scripts/check.js', topic, `example-design/${topic}.json`]);
+    execFileSync(process.execPath, ['core/scripts/check.js', topic, `example-design/foundations/${topic}.json`]);
   });
 }
 
 test('Команда svg проверяет все рисунки набора', () => {
-  const files = readdirSync('example-design/icons').filter(name => name.endsWith('.svg'));
-  execFileSync(process.execPath, ['core/scripts/check.js', 'svg', ...files.map(name => 'example-design/icons/' + name)]);
+  const files = readdirSync('example-design/resources/icons').filter(name => name.endsWith('.svg'));
+  execFileSync(process.execPath, ['core/scripts/check.js', 'svg', ...files.map(name => 'example-design/resources/icons/' + name)]);
 });
 
 test('Токены базового примера содержат цвета всех тем и оба варианта каждого стиля', () => {
   const tokens = JSON.parse(readFileSync('example-design/tokens.json', 'utf8'));
   const { color } = tokens.ds.sys;
-  const { palette } = JSON.parse(readFileSync('example-design/colors.json', 'utf8'));
+  const { palette } = JSON.parse(readFileSync('example-design/foundations/colors.json', 'utf8'));
   for (const [theme, colors] of Object.entries(palette.themes)) {
     assert.deepEqual(Object.keys(color).sort(), Object.keys(colors).sort());
     for (const [role, hex] of Object.entries(colors)) assert.equal(color[role][theme], hex);

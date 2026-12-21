@@ -5,8 +5,7 @@ export function watchTokens(server) {
   const { root, logger } = server.config;
   server.watcher.on('all', (_, file) => {
     const path = relative(root, file).replaceAll(sep, '/');
-    if (path === 'example-design/tokens.json') return;
-    if (!/^(example-design\/[^/]+\.json|core\/.*\.(js|json)|web\/build\.js)$/.test(path)) return;
+    if (!/^(example-design\/foundations\/[^/]+\.json|core\/.*\.(js|json)|web\/build\.js)$/.test(path)) return;
     try {
       execFileSync(process.execPath, ['--run', 'build-tokens'], { cwd: root, encoding: 'utf8', stdio: 'pipe' });
       server.ws.send({ type: 'full-reload' });

@@ -7,7 +7,8 @@ export default {
   staticDirs: [
     { from: '../web/tokens.css', to: '/tokens.css' },
     { from: '../example-design/tokens.json', to: '/tokens.json' },
-    { from: '../example-design/icons', to: '/icons' },
+    { from: '../example-design/resources/icons', to: '/icons' },
+    { from: '../example-design/resources/fonts', to: '/fonts' },
   ],
   viteFinal(config) {
     config.plugins.push({ name: 'example-tokens', configureServer: watchTokens });

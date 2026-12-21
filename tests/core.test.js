@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, readlinkSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdtempSync, readdirSync, readFileSync, readlinkSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join, resolve, sep } from 'node:path';
+import { join, resolve, sep } from 'node:path';
 import test from 'node:test';
 import spacing from '../core/foundations/spacing/rules/spacing.rules.json' with { type: 'json' };
+import { checkDocs, checkHandoff, checkLinks, foundations } from './docs.js';
 import { product } from './product.js';
 import { customPalette, customScale } from './values.js';
 
@@ -25,7 +26,7 @@ test('Код, данные и документация ядра не ссыла�
 
 test('Токены из руководств по типографике и отступам есть в шкалах', () => {
   const type = customScale();
-  const typography = readFileSync('core/typography/README.md', 'utf8');
+  const typography = readFileSync('core/foundations/typography/README.md', 'utf8');
   const pair = JSON.parse(typography.match(/```json\s+([\s\S]+?)```/)[1]);
   assert.equal(Object.keys(pair).length, 2);
   for (const id of Object.keys(pair)) assert.ok(type[id], id);
@@ -38,69 +39,16 @@ test('Токены из руководств по типографике и от
   }
 });
 
-const projectDocs = [
-  'README.md', 'REQUIREMENTS.md', 'AGENTS.md',
-  'web/README.md', 'web/AGENTS.md',
-  'storybook/README.md', 'storybook/AGENTS.md',
-];
-
-test('Документация соблюдает правила названий и единиц измерения', () => {
+test('Документация ядра соблюдает правила названий, единиц измерения и указывает существующие команды', () => {
   const files = readdirSync('core', { recursive: true }).map(file => join('core', file));
-  for (const path of [...files, ...projectDocs]) {
-    if (!/\.(md|html|json)$/.test(path)) continue;
-    const text = readFileSync(path, 'utf8');
-    assert.doesNotMatch(text, /(?<![\w/-])(?:strict|srtict|design[ -]?forge)(?![\w/-])/i, path);
-    if (!path.endsWith('.json') && (path.startsWith('core' + sep) || path === 'REQUIREMENTS.md')) {
-      assert.doesNotMatch(text.replace(/<[^>]*>/g, ''), /\b(?:px|rem)\b|\d(?:px|rem)\b|корнев\S* кегл/iu, path);
-    }
-  }
+  checkDocs(files);
 });
-
-function checkLinks(root, paths, { portable = false } = {}) {
-  const realRoot = realpathSync(root);
-  for (const path of paths) {
-    const file = join(root, path);
-    const text = readFileSync(file, 'utf8');
-    if (portable) {
-      // Ссылка на исходники в GitHub тоже потребует доступа к репозиторию ядра.
-      assert.doesNotMatch(text, /(?:github\.com|raw\.githubusercontent\.com)\/KrtNinja\/design-forge\//i, path);
-    }
-    const links = [
-      ...text.matchAll(/\]\(([^)]+)\)/g),
-      ...text.matchAll(/<(?:a|img)\b[^>]*?\s(?:href|src)\s*=\s*["']?([^\s"'<>]+)/gi),
-      ...text.matchAll(/^ {0,3}\[[^\]\r\n]+\]:\s*(\S+)/gm),
-    ];
-    for (const [, href] of links) {
-      if (/^https?:/i.test(href)) continue;
-      const [target, section] = href.split('#');
-      const dest = target ? resolve(dirname(file), target) : file;
-      const message = `${path} → ${href}`;
-      assert.ok(dest.startsWith(root + sep), message);
-      assert.ok(existsSync(dest), message);
-      assert.ok(realpathSync(dest).startsWith(realRoot + sep), message);
-      if (!section) continue;
-      const content = readFileSync(dest, 'utf8');
-      const headings = [...content.matchAll(/^#+ (.+)$/gm)].map(([, title]) =>
-        title.toLowerCase().replace(/[^\p{L}\p{M}\p{N}_ -]/gu, '').replaceAll(' ', '-'));
-      assert.ok(headings.includes(section), message);
-    }
-  }
-}
 
 test('Общее руководство ядра ведёт к README.md каждой основы', () => {
   const guide = readFileSync('core/README.md', 'utf8');
-  for (const name of ['foundations/colors', 'elevation', 'icons', 'shape', 'foundations/spacing', 'typography']) {
-    const path = `${name}/README.md`;
+  for (const name of foundations) {
+    const path = `foundations/${name}/README.md`;
     assert.ok(guide.includes(`](${path})`), path);
-  }
-});
-
-test('Команды в руководствах указывают на существующие скрипты', () => {
-  const guides = readdirSync('core', { recursive: true })
-    .filter(file => file.endsWith('.md')).map(file => join('core', file));
-  for (const file of [...projectDocs, ...guides]) {
-    const commands = readFileSync(file, 'utf8').matchAll(/^[ \t]*node (\S+\.js)\b/gm);
-    for (const [, script] of commands) assert.ok(existsSync(script), `${file} → ${script}`);
   }
 });
 
@@ -111,15 +59,11 @@ test('Ссылки из руководств по созданию основ о
   checkLinks(root, guides);
 });
 
-test('Ссылки в документах проекта, web/ и storybook/ ведут к существующим файлам, папкам и разделам', () => {
-  checkLinks(resolve('.'), projectDocs);
-});
-
 test('Для проверки JSON продукта достаточно одной папки core/', t => {
   const cwd = mkdtempSync(join(tmpdir(), 'core-'));
   t.after(() => rmSync(cwd, { recursive: true, force: true }));
   cpSync('core', join(cwd, 'core'), { recursive: true });
-  rmSync(join(cwd, 'core/icons'), { recursive: true });
+  rmSync(join(cwd, 'core/foundations/icons'), { recursive: true });
 
   function check(topic, value, error) {
     writeFileSync(join(cwd, 'product.json'), JSON.stringify(value));
@@ -155,21 +99,10 @@ function handoff(t, cwd) {
   return root;
 }
 
-test('Ссылки после переноса ведут только в docs/ и в соседний tokens.json', t => {
+test('Все шесть статей и справочник доступны без ядра после переноса шаблонов', t => {
   const { cwd, build } = product(t);
   build();
-  const root = handoff(t, cwd);
-  const articles = readdirSync(root, { recursive: true }).filter(path => path.endsWith('.md'));
-  checkLinks(root, articles, { portable: true });
-
-  const index = readFileSync(join(root, 'docs/README.md'), 'utf8');
-  assert.ok(index.includes('](../tokens.json)'));
-  for (const name of ['spacing', 'colors']) {
-    const path = `foundations/${name}/README.md`;
-    assert.ok(index.includes(`](${path})`), path);
-    const guide = readFileSync(join(root, 'docs', path), 'utf8');
-    assert.ok(guide.includes('](../../../tokens.json)'), path);
-  }
+  checkHandoff(handoff(t, cwd));
 });
 
 test('Проверка отклоняет ссылки на скрипты ядра и существующие файлы за пределами передачи', t => {

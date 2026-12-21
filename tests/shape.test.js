@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { innerRadius, parseShape, radiusForBox, shapeScale } from '../core/shape/scripts/shape.js';
-import rules from '../core/shape/rules/shape.rules.json' with { type: 'json' };
+import { innerRadius, parseShape, radiusForBox, shapeScale } from '../core/foundations/shape/scripts/shape.js';
+import rules from '../core/foundations/shape/rules/shape.rules.json' with { type: 'json' };
 
 const small = 'ds.sys.shape.corner.small';
 const medium = 'ds.sys.shape.corner.medium';
@@ -15,7 +15,7 @@ test('Три независимых радиуса дают пять токен�
   assert.deepEqual(Object.keys(tokens), ['ds.sys.shape.corner.none', small, medium, large, 'ds.sys.shape.corner.full']);
   assert.deepEqual(Object.values(tokens), [0, 2.5, 6, 13, null]);
   assert.deepEqual(scale({ ...settings, [medium]: 7.25 }), { ...tokens, [medium]: 7.25 });
-  const doc = readFileSync('core/shape/README.md', 'utf8');
+  const doc = readFileSync('core/foundations/shape/README.md', 'utf8');
   const source = doc.match(/```json\n([\s\S]+?)\n```/)[1];
   assert.doesNotThrow(() => scale(parseShape(source)));
 });
