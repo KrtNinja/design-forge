@@ -71,40 +71,13 @@ function fontWeightRange(font) {
   assert.fail(`${web.fontFile} — не найдена ось wght`);
 }
 
-function checkNames(root, articles, tokens) {
-  for (const file of articles) {
-    const text = readFileSync(join(root, file), 'utf8');
-    for (const [, name] of text.matchAll(/`([^`\r\n]+)`/g)) {
-      if (name === 'ds.' || name === 'ds.sys') continue;
-      if (!name.startsWith('ds.') && !name.includes('.sys.')) continue;
-      const message = `${file} → ${name}`;
-      assert.match(name, /^ds\.sys\.[a-z0-9-]+(?:\.[a-z0-9-]+)+$/, message);
-      // Общие статьи показывают пути для обеих тем даже в продукте с одной темой.
-      const path = file === join('docs', 'README.md') ? name :
-        name.replace(/^(ds\.sys\.color\.[\w-]+)\.(light|dark)$/, '$1');
-      let value = tokens;
-      for (const key of path.split('.')) {
-        assert.ok(value != null && Object.hasOwn(value, key), message);
-        value = value[key];
-      }
-      // Объект может быть стилем или цветом, но не целой группой.
-      if (value && typeof value === 'object' && !Array.isArray(value)) {
-        assert.ok('size' in value || 'light' in value || 'dark' in value, message);
-      }
-    }
-  }
-}
-
 function checkExample(root) {
-  const articles = checkHandoff(root);
-  const tokens = JSON.parse(readFileSync(join(root, 'tokens.json')));
+  const tokens = checkHandoff(root);
   const index = readFileSync(join(root, 'docs/README.md'), 'utf8');
   const { color, typescale } = tokens.ds.sys;
   const themes = Object.keys(color.primary).sort();
   const listed = [...index.matchAll(/`(light|dark)`/g)].map(match => match[1]);
   assert.deepEqual([...new Set(listed)].sort(), themes);
-  for (const [role, values] of Object.entries(color)) assert.deepEqual(Object.keys(values).sort(), themes, role);
-  checkNames(root, articles, tokens);
 
   const links = markdownLinks(index);
   const resources = [...drawings.map(name => `icons/${name}.svg`), `fonts/${web.fontFile}`, 'fonts/OFL.txt'];

@@ -73,6 +73,14 @@ test('Для сборки CSS достаточно web/build.js и готовы�
       '    0px 2.25px 6.75px 2.25px color-mix(in srgb, var(--ds-sys-color-shadow) 12%, transparent);'));
     assert.ok(css.includes('--ds-sys-opacity-scrim: 28%;'));
     assert.doesNotMatch(css, /null|undefined|NaN/);
+
+    for (const prefix of ['alpha', 'a-2']) {
+      writeFileSync(input, JSON.stringify({ [prefix]: { sys } }));
+      execFileSync(process.execPath, ['build.js', input, output], { cwd: dir });
+      const changed = readFileSync(output, 'utf8');
+      assert.equal(changed, css.replaceAll('--ds-sys-', `--${prefix}-sys-`));
+      assert.ok(changed.includes(`var(--${prefix}-sys-color-shadow)`));
+    }
   }
 });
 
@@ -89,9 +97,14 @@ test('Ошибка сборки CSS сохраняет исходные токе
     assert.equal(readFileSync(input, 'utf8'), source);
     assert.equal(readFileSync(output, 'utf8'), '/* прежние стили */');
   }
-  reject('{}', /ds\.sys/);
+  reject('{}', /префикс/);
+  reject('{"alpha":{}}', /alpha\.sys/);
   reject(readFileSync(json, 'utf8'), /путь, отличный от исходного/, input);
   const tokens = JSON.parse(readFileSync(json));
+  reject(JSON.stringify({ ...tokens, alpha: tokens.ds }), /префикс/);
+  for (const bad of ['', 'Alpha', '1a', 'a.b', 'a--b', 'a-', 'a b', 'а']) {
+    reject(JSON.stringify({ [bad]: tokens.ds }), /префикс/);
+  }
   tokens.ds.sys.shadow.level2[0].blur = null;
   reject(JSON.stringify(tokens), /shadow\.level2\[0\]\.blur/);
   tokens.ds.sys.color.primary = { light: 'не цвет' };

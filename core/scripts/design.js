@@ -1,11 +1,11 @@
-import { readFileSync } from 'node:fs';
+import { lstatSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { colorScheme, colorThemes, paletteIssues } from '../foundations/colors/scripts/color-palette.js';
 import { elevationScale, parseElevation } from '../foundations/elevation/scripts/elevation.js';
 import { parseSpacing, spacingScale } from '../foundations/spacing/scripts/spacing.js';
 import { parseShape, shapeScale } from '../foundations/shape/scripts/shape.js';
 import { typeScale } from '../foundations/typography/scripts/typography.js';
-import { findDuplicateKey } from './parse-tokens.js';
+import { findDuplicateKey, isPrefix } from './parse-tokens.js';
 
 function isObject(value) {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -32,7 +32,32 @@ export function readData(file, parse) {
   }
 }
 
+export const configName = '.designconfig.json';
+
+export function projectPrefix(root) {
+  const file = join(root, configName);
+  if (!lstatSync(file, { throwIfNoEntry: false })) return 'ds';
+  return readData(file, source => {
+    const data = parseObject(source);
+    if (Object.keys(data).length !== 1 || !Object.hasOwn(data, 'prefix')) {
+      throw new Error('Укажите только поле prefix, например {"prefix":"alpha"}');
+    }
+    if (!isPrefix(data.prefix)) {
+      throw new Error('Начните prefix со строчной латинской буквы. Используйте строчные латинские буквы, цифры и один дефис между словами');
+    }
+    return data.prefix;
+  });
+}
+
 export const rules = path => readData(join(import.meta.dirname, '..', path), parseObject);
+
+// Подставляем префикс в ожидаемые имена. Ключи в данных дизайнера проверяем как есть.
+function scaleRules(topic, prefix = 'ds') {
+  const scale = rules(`foundations/${topic}/rules/${topic}.rules.json`);
+  const variants = scale.variants ? Object.values(scale.variants) : [scale];
+  for (const variant of variants) variant.prefix = variant.prefix.replace(/^ds\./, prefix + '.');
+  return scale;
+}
 
 function checkColors(source) {
   const data = parseObject(source);
@@ -59,9 +84,9 @@ function checkColors(source) {
 // Обе команды читают данные одинаково. Для сборки сохраняем результаты проверок и расчётов.
 export const checks = {
   colors: checkColors,
-  typography: source => typeScale(parseObject(source),
-    rules('foundations/typography/rules/typography-roles.json'), rules('foundations/typography/rules/typography.rules.json')),
-  spacing: source => spacingScale(parseSpacing(source), rules('foundations/spacing/rules/spacing.rules.json')),
-  shape: source => shapeScale(parseShape(source), rules('foundations/shape/rules/shape.rules.json')),
+  typography: (source, prefix) => typeScale(parseObject(source),
+    rules('foundations/typography/rules/typography-roles.json'), scaleRules('typography', prefix)),
+  spacing: (source, prefix) => spacingScale(parseSpacing(source), scaleRules('spacing', prefix)),
+  shape: (source, prefix) => shapeScale(parseShape(source), scaleRules('shape', prefix)),
   elevation: source => elevationScale(parseElevation(source), rules('foundations/elevation/rules/elevation.rules.json')),
 };

@@ -35,7 +35,7 @@ function layerSize(layer, field, scale, path) {
   return result;
 }
 
-// Возвращаем группы внутри ds.sys. Высота уровня не зависит от масштаба тени.
+// Возвращаем группы внутри sys. Высота уровня не зависит от масштаба тени.
 export function elevationScale(settings, { levels }) {
   checkSettings(settings);
   if (!Array.isArray(levels) || levels.length !== 6) {

@@ -58,6 +58,48 @@ export function checkLinks(root, paths, { portable = false } = {}) {
   }
 }
 
+// Значением токена может быть число, null, массив слоёв, стиль текста или цвета по темам.
+function isToken(value) {
+  return value === null || typeof value !== 'object' || Array.isArray(value) ||
+    typeof value.size === 'number' || typeof value.light === 'string' || typeof value.dark === 'string';
+}
+
+function checkNames(root, articles, tokens) {
+  const [prefix] = Object.keys(tokens);
+  assert.deepEqual(Object.keys(tokens), [prefix]);
+  const { color } = tokens[prefix].sys;
+  const themes = Object.keys(color.primary).sort();
+  for (const [role, values] of Object.entries(color)) assert.deepEqual(Object.keys(values).sort(), themes, role);
+
+  for (const file of articles) {
+    const section = file.split(sep)[1];
+    const spec = section === 'components';
+    const text = readFileSync(join(root, file), 'utf8');
+    for (const [, name] of text.matchAll(/`([^`\r\n]+)`/g)) {
+      const keys = name.split('.');
+      // Учитываем опечатки в префиксе или уровне, но пропускаем имена файлов вроде tokens.json.
+      if (!spec && name === prefix + '.sys') continue;
+      const candidate = keys.length >= 3 && (keys[0] === prefix || keys.includes('sys'));
+      if (!candidate && keys[1] !== 'sys') continue;
+      const message = `${file} → ${name}`;
+      assert.equal(keys[0], prefix, message);
+      assert.match(name, /^[a-z0-9-]+\.sys\.[a-z0-9-]+(?:\.[a-z0-9-]+)+$/, message);
+      // Общие статьи показывают пути для обеих тем даже в продукте с одной темой.
+      if ((section === 'tokens' || section === 'foundations') && keys[2] === 'color' && keys.length === 5) {
+        assert.ok(['light', 'dark'].includes(keys.pop()), message);
+      }
+      let value = tokens;
+      for (const key of keys) {
+        // В спецификации указывают сам токен, без ключа темы или отдельного поля стиля.
+        if (spec) assert.ok(!isToken(value), message);
+        assert.ok(value !== null && typeof value === 'object' && Object.hasOwn(value, key), message);
+        value = value[key];
+      }
+      assert.ok(isToken(value), message);
+    }
+  }
+}
+
 export function checkHandoff(root) {
   const articles = readdirSync(join(root, 'docs'), { recursive: true })
     .filter(path => path.endsWith('.md')).map(path => join('docs', path));
@@ -72,5 +114,7 @@ export function checkHandoff(root) {
     const guide = readFileSync(join(root, 'docs', path), 'utf8');
     assert.ok(markdownLinks(guide).has('../../../tokens.json'), path);
   }
-  return articles;
+  const tokens = JSON.parse(readFileSync(join(root, 'tokens.json')));
+  checkNames(root, articles, tokens);
+  return tokens;
 }

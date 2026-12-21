@@ -1,3 +1,5 @@
+export const isPrefix = value => typeof value === 'string' && /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/.test(value);
+
 // Вызываем после проверки синтаксиса. JSON.parse оставляет только последнее значение ключа.
 export function findDuplicateKey(source) {
   const objects = [];

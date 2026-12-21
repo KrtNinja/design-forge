@@ -22,6 +22,11 @@ ${Object.entries(web.guide).map(([key, value]) => `  --${key}: ${value};`).join(
 .guide h3 { ${textStyle('title-small')} }`;
 }
 
+// Имена в шаблонах начинаются с ds. Значения переменных берёт браузер из tokens.css.
+export function tokenStyles(template, prefix) {
+  return template.replaceAll('var(--ds-sys-', `var(--${prefix}-sys-`);
+}
+
 export function preview(className, createPage) {
   return {
     parameters: {
@@ -34,11 +39,12 @@ export function preview(className, createPage) {
     loaders: [async () => ({ design: await loadDesign() })],
     render: (_, { name, loaded: { design } }) => {
       const { html, css } = createPage(design);
-      return `<style>\n${common}\n${baseStyles(design)}\n${css}</style>
-        <main class="guide ${className}" lang="ru">
+      const page = `<style>\n${common}\n${baseStyles(design)}\n${css}</style>
+        <main class="guide ${className}" lang="ru" data-prefix="${design.prefix}">
           <h1>${name}</h1>
           <section>${html}</section>
         </main>`;
+      return tokenStyles(page, design.prefix);
     },
   };
 }
