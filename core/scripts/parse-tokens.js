@@ -1,14 +1,26 @@
-// Для плоских файлов, в которых каждому имени соответствует число.
+// Вызываем после проверки синтаксиса. JSON.parse оставляет только последнее значение ключа.
+export function findDuplicateKey(source) {
+  const objects = [];
+  // Читаем строки целиком, чтобы не принять скобки и кавычки в значениях за разметку JSON.
+  for (const [token, quoted, colon] of source.matchAll(/("(?:[^"\\]|\\.)*")(\s*:)?|[{}]/g)) {
+    if (token === '{') {
+      objects.push({ keys: new Set() });
+    } else if (token === '}') {
+      objects.pop();
+    } else if (colon) {
+      const current = objects.at(-1);
+      current.key = JSON.parse(quoted);
+      if (current.keys.has(current.key)) return objects.map(object => object.key).join('.');
+      current.keys.add(current.key);
+    }
+  }
+}
+
 export function parseTokens(source, file) {
   const tokens = JSON.parse(source);
-  // При повторе ключа JSON.parse оставляет последнее значение. Проверяем имена в исходном тексте.
   if (tokens && typeof tokens === 'object' && !Array.isArray(tokens)) {
-    const seen = new Set();
-    for (const [key] of source.matchAll(/"(?:[^"\\]|\\.)*"(?=\s*:)/g)) {
-      const id = JSON.parse(key);
-      if (seen.has(id)) throw new Error(`Токен ${id} повторяется в ${file}`);
-      seen.add(id);
-    }
+    const duplicate = findDuplicateKey(source);
+    if (duplicate !== undefined) throw new Error(`Токен ${duplicate} повторяется в ${file}`);
   }
   return tokens;
 }

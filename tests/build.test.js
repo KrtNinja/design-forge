@@ -1,36 +1,8 @@
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { mkdirSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import test from 'node:test';
-import { customPalette, customScale } from './values.js';
-
-function product(t) {
-  const cwd = mkdtempSync(join(tmpdir(), 'product-'));
-  t.after(() => rmSync(cwd, { recursive: true, force: true }));
-  cpSync('core', join(cwd, 'core'), { recursive: true });
-  mkdirSync(join(cwd, 'design'));
-  const data = {
-    colors: { palette: customPalette() },
-    typography: customScale(),
-    spacing: { 'ds.sys.measurement.space100': 6.5 },
-    shape: { 'ds.sys.shape.corner.small': 3, 'ds.sys.shape.corner.medium': 5.5, 'ds.sys.shape.corner.large': 12 },
-    elevation: { shadowScale: 0.75, keyOpacity: 24, ambientOpacity: 12, scrimOpacity: 28 },
-  };
-  const path = topic => join(cwd, 'design', topic + '.json');
-  const write = topic => writeFileSync(path(topic), JSON.stringify(data[topic]));
-  for (const topic of Object.keys(data)) write(topic);
-
-  const run = (...args) => spawnSync(process.execPath, ['core/scripts/build.js', ...args], { cwd, encoding: 'utf8' });
-  const result = () => readFileSync(join(cwd, 'tokens.json'), 'utf8');
-  function build() {
-    const { status, stderr } = run('design/', 'tokens.json');
-    assert.equal(status, 0, stderr);
-    return JSON.parse(result());
-  }
-  return { cwd, data, path, write, run, result, build };
-}
+import { product } from './product.js';
 
 test('В отдельной папке ядро собирает все группы по примеру из справочника токенов', t => {
   const { data, write, build } = product(t);
@@ -111,7 +83,7 @@ test('При пропуске файла, ошибке JSON или наруше�
   build();
   const first = result();
   function fails(topic, reason) {
-    const { status, stderr } = run('design', 'tokens.json');
+    const { status, stderr } = run('foundations', 'tokens.json');
     assert.equal(status, 1);
     assert.ok(stderr.includes(topic + '.json'), stderr);
     assert.match(stderr, reason);
@@ -141,16 +113,28 @@ test('При пропуске файла, ошибке JSON или наруше�
   fails('spacing', /повторяется/);
 });
 
+test('Повтор роли в colors.json останавливает сборку и сохраняет прежний tokens.json', t => {
+  const { build, path, result, run } = product(t);
+  build();
+  const original = result();
+  const colors = readFileSync(path('colors'), 'utf8');
+  writeFileSync(path('colors'), colors.replace('"shadow":', '"primary":"#DDEEFF","shadow":'));
+  const { status, stderr } = run('foundations', 'tokens.json');
+  assert.equal(status, 1);
+  assert.match(stderr, /colors\.json.*palette\.themes\.light\.primary повторяется/);
+  assert.equal(result(), original);
+});
+
 test('Команда объясняет ошибку пути, не затирает исходники и убирает временные файлы', t => {
   const { cwd, path, run } = product(t);
   const source = readFileSync(path('colors'), 'utf8');
   const files = readdirSync(cwd);
   for (const [args, reason] of [
-    [['design'], /node core\/scripts\/build\.js design\/ tokens\.json/],
+    [['foundations'], /node core\/scripts\/build\.js foundations\/ tokens\.json/],
     [['missing', 'tokens.json'], /missing.*папк/],
-    [['design', path('colors')], /исходного файла/],
-    [['design', 'design'], /Не удалось записать design/],
-    [['design', 'missing/tokens.json'], /Не удалось записать missing/],
+    [['foundations', path('colors')], /исходного файла/],
+    [['foundations', 'foundations'], /Не удалось записать foundations/],
+    [['foundations', 'missing/tokens.json'], /Не удалось записать missing/],
   ]) {
     const { status, stderr } = run(...args);
     assert.equal(status, 1);
@@ -164,11 +148,11 @@ test('Переход к родительской папке после симв�
   skip: process.platform === 'win32',
 }, t => {
   const { cwd, path, run, build, result } = product(t);
-  mkdirSync(join(cwd, 'design', 'child'));
-  symlinkSync('design/child', join(cwd, 'link'));
+  mkdirSync(join(cwd, 'foundations', 'child'));
+  symlinkSync('foundations/child', join(cwd, 'link'));
   writeFileSync(join(cwd, 'colors.json'), '{}');
   const original = readFileSync(path('colors'), 'utf8');
-  const attempt = run('design', 'link/../colors.json');
+  const attempt = run('foundations', 'link/../colors.json');
   assert.equal(attempt.status, 1);
   assert.match(attempt.stderr, /исходного файла/);
   assert.equal(readFileSync(path('colors'), 'utf8'), original);

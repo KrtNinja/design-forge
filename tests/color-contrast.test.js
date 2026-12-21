@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import roles from '../core/colors/rules/color-roles.json' with { type: 'json' };
-import rules from '../core/colors/rules/colors.rules.json' with { type: 'json' };
-import { contrast, contrastIssues, formatContrast as format } from '../core/colors/scripts/color-contrast.js';
-import { nearestFill } from '../core/colors/scripts/color-match.js';
-import { colorScheme, colorThemes, themeDifferences } from '../core/colors/scripts/color-palette.js';
+import roles from '../core/foundations/colors/rules/color-roles.json' with { type: 'json' };
+import rules from '../core/foundations/colors/rules/colors.rules.json' with { type: 'json' };
+import { contrast, contrastIssues, formatContrast as format } from '../core/foundations/colors/scripts/color-contrast.js';
+import { nearestFill } from '../core/foundations/colors/scripts/color-match.js';
+import { colorScheme, colorThemes, themeDifferences } from '../core/foundations/colors/scripts/color-palette.js';
 
 import { customPalette } from './values.js';
 

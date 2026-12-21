@@ -1,4 +1,4 @@
-import colors from '../core/colors/rules/colors.rules.json' with { type: 'json' };
+import colors from '../core/foundations/colors/rules/colors.rules.json' with { type: 'json' };
 import typeRoles from '../core/typography/rules/typography-roles.json' with { type: 'json' };
 import typeRules from '../core/typography/rules/typography.rules.json' with { type: 'json' };
 

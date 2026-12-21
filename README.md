@@ -18,20 +18,26 @@ npm run build-tokens
 
 ## Как применить правила к своему продукту
 
-### Готовое оформление
+### Как применить отступы и цвет в интерфейсе
+
+Если у вас есть `docs/` и `tokens.json` одной версии, положите их рядом и откройте `docs/README.md`. Там описано, как найти отступы и цвета для доступных тем. Для этого не нужны исходные данные и сборка.
+
+Дизайнеру доступны [шаблоны этих статей и порядок передачи](core/README.md#как-передать-правила-применения). Для остальных четырёх основ правила применения пока входят в [руководства](#как-проверить-значения-продукта).
+
+### Как воспроизвести готовое оформление
 
 Возьмите [сохранённые данные продукта](core/README.md#как-воспроизвести-оформление) и указанную для них версию правил. [Сверьте повторную сборку с эталоном](core/tokens/README.md#как-сверить-токены-с-эталоном), сохранив переданный `tokens.json` без изменений.
 
-Если файлы совпали, [проверьте SVG](core/icons/README.md#проверка-svg). Для веба [соберите и подключите CSS](web/README.md) из проверенного `tokens.json`. Затем [сравните оформление на экране](core/README.md#проверка-на-экране).
+Если файлы совпали, [проверьте SVG](core/icons/README.md#проверка-svg). Для веба [соберите и подключите CSS](web/README.md) из проверенного `tokens.json`. Затем [сравните оформление на экране](core/docs/README.md#проверка-на-экране).
 
 ### Новое оформление
 
 1. Скопируйте [`core/`](core/) в проект. Укажите в репозитории продукта версию правил, например ссылку на конкретный коммит.
-2. Подберите значения по [руководствам](#как-проверить-значения-продукта) или начните с [готового примера](example-design/). Положите пять исходных файлов JSON из таблицы в `design/`, а иконки — в `design/icons/`. В командах можно указать свои пути.
+2. Подберите значения по [руководствам](#как-проверить-значения-продукта) или начните с [готового примера](example-design/). Положите пять исходных файлов JSON из таблицы в `foundations/`, а иконки — в `resources/icons/`. В командах можно указать свои пути.
 3. Из корня проекта [соберите токены](core/tokens/README.md#как-собрать-и-проверить-файл). Для сборки нужны только Node.js 24, папка `core/` и пять файлов JSON.
 
    ```sh
-   node core/scripts/build.js design/ tokens.json
+   node core/scripts/build.js foundations/ tokens.json
    ```
 
    Для веба можно скопировать [`web/build.js`](web/build.js), собрать CSS и [подключить стили](web/README.md#подключение).
@@ -40,7 +46,7 @@ npm run build-tokens
    node web/build.js tokens.json tokens.css
    ```
 
-4. Отдельно [проверьте SVG](core/icons/README.md#проверка-svg) и [оцените оформление на экране](core/README.md#проверка-на-экране). Для сравнения можно [открыть Storybook со своими данными](storybook/README.md#как-проверить-своё-оформление).
+4. Отдельно [проверьте SVG](core/icons/README.md#проверка-svg) и [оцените оформление на экране](core/docs/README.md#проверка-на-экране). Для сравнения можно [открыть Storybook со своими данными](storybook/README.md#как-проверить-своё-оформление).
 5. Согласуйте оформление. Сохраните в репозитории продукта эталонный `tokens.json`, пять исходных JSON, шрифт с нужными начертаниями, исходные SVG или версию набора и [решения по компонентам](core/README.md#как-воспроизвести-оформление).
 
 ## Как проверить значения продукта
@@ -49,27 +55,27 @@ npm run build-tokens
 
 | Основа | С чего начать | Базовый пример |
 | --- | --- | --- |
-| [Цвет](core/colors/README.md) | [Палитра каждой темы](core/colors/create-palette.md) | [colors.json](example-design/colors.json) |
+| [Цвет](core/foundations/colors/README.md) | [Палитра каждой темы](core/foundations/colors/create-palette.md) | [colors.json](example-design/colors.json) |
 | [Тени и глубина](core/elevation/README.md) | [Тени и затемнение](core/elevation/README.md#своя-шкала) | [elevation.json](example-design/elevation.json) |
 | [Иконки](core/icons/README.md) | [Построение набора](core/icons/README.md#как-построить-набор) | [Рисунки SVG](example-design/icons/) |
 | [Скругления](core/shape/README.md) | [Радиусы](core/shape/README.md#своя-шкала) | [shape.json](example-design/shape.json) |
 | [Типографика](core/typography/README.md) | [Базовые и усиленные стили](core/typography/README.md#своя-шкала) | [typography.json](example-design/typography.json) |
-| [Отступы](core/spacing/README.md) | [Базовый шаг](core/spacing/README.md#своя-шкала) | [spacing.json](example-design/spacing.json) |
+| [Отступы](core/foundations/spacing/README.md) | [Базовый шаг](core/foundations/spacing/README.md#своя-шкала) | [spacing.json](example-design/spacing.json) |
 
 При сборке проверяются все пять файлов JSON. Чтобы проверить один файл отдельно, достаточно Node.js 24, папки `core/` и самого файла. Для проверки структуры SVG дополнительно нужен пакет [`saxes`](core/icons/README.md#проверка-svg). В этом репозитории его устанавливает `npm ci`.
 
-Выберите команду для нужной основы и замените `design/` путём к своим данным.
+Выберите команду для нужной основы и укажите пути к своим данным.
 
 ```sh
-node core/scripts/check.js colors design/colors.json
-node core/scripts/check.js elevation design/elevation.json
-node core/scripts/check.js svg design/icons/*.svg
-node core/scripts/check.js shape design/shape.json
-node core/scripts/check.js typography design/typography.json
-node core/scripts/check.js spacing design/spacing.json
+node core/scripts/check.js colors foundations/colors.json
+node core/scripts/check.js elevation foundations/elevation.json
+node core/scripts/check.js svg resources/icons/*.svg
+node core/scripts/check.js shape foundations/shape.json
+node core/scripts/check.js typography foundations/typography.json
+node core/scripts/check.js spacing foundations/spacing.json
 ```
 
-Чтобы увидеть [все доступные отступы](core/spacing/README.md#проверьте-шкалу), добавьте `--show` в конец команды для `spacing`. Достаточно одного файла `spacing.json`.
+Чтобы увидеть [все доступные отступы](core/foundations/spacing/README.md#проверьте-шкалу), добавьте `--show` в конец команды для `spacing`. Достаточно одного файла `spacing.json`.
 
 ## Для тех, кто развивает дизайн-систему
 
