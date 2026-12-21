@@ -1,4 +1,4 @@
-import { levels } from '../core/elevation/elevation.rules.json';
+import { levels } from '../core/elevation/rules/elevation.rules.json';
 import { preview } from './preview.js';
 import { textStyle } from './web.js';
 import { themePicker } from './color-palette.js';

@@ -56,13 +56,13 @@ node -p "require('./tokens.json').ds.sys.measurement.space150"
 | `typescale` | [Шкала текста](typography/typography.md#имена-токенов) в `typography.json` | Уберите из ключей префикс `ds.sys.typescale.`. Базовые стили запишите по коротким именам, усиленные — под теми же именами внутри `emphasized`. Для каждого стиля сохраните `size`, `line-height`, `weight` и `tracking`. |
 | `measurement` | [Базовый шаг](spacing/spacing.md#токены) `ds.sys.measurement.space100` в `spacing.json` | Запишите всю рассчитанную шкалу под короткими именами, например `space150`. |
 | `shape` | [Радиусы](shape/shape.md#своя-шкала) в `shape.json` | Внутри `shape.corner` сохраните числа `small`, `medium` и `large`. Добавьте `none` (0) и `full` (`null`) из [правил](shape/rules/shape.rules.json). |
-| `elevation` | [Уровни глубины](elevation/elevation.rules.json) | Для `level0`…`level5` запишите высоту `height` каждого уровня. |
-| `shadow` | [Параметры теней](elevation/elevation.md#рассчитайте-тени) в `elevation.json` | Для `level0` запишите пустой массив. Для `level1`…`level5` запишите два рассчитанных слоя в порядке от ближнего к рассеянному. Каждый слой содержит размеры `offsetX`, `offsetY`, `blur`, `spread` и непрозрачность `opacity` в процентах. |
+| `elevation` | [Уровни глубины](elevation/rules/elevation.rules.json) | Для `level0`…`level5` запишите высоту `height` каждого уровня. |
+| `shadow` | [Параметры теней](elevation/elevation.md#подберите-параметры) в `elevation.json` | Для `level0` запишите пустой массив. Для `level1`…`level5` запишите два рассчитанных слоя в порядке от ближнего к рассеянному. Каждый слой содержит размеры `offsetX`, `offsetY`, `blur`, `spread` и непрозрачность `opacity` в процентах. |
 | `opacity` | `scrimOpacity` в `elevation.json` | В `scrim` запишите непрозрачность затемнения в процентах. |
 
 Значение `null` у `ds.sys.shape.corner.full` обозначает [полное скругление](shape/shape.md#шкала-радиусов). Фактический радиус и [радиус вложенного контура](shape/shape.md#вложенные-контуры) зависят от размеров на экране и в файл не входят.
 
-Функция `elevationScale` из [расчёта теней](elevation/elevation.js) принимает значения продукта и правила шкалы. Сборка переносит полученные группы `elevation`, `shadow` и `opacity` в `ds.sys` без изменений.
+Функция `elevationScale` из [расчёта теней](elevation/scripts/elevation.js) принимает значения продукта и правила шкалы. Сборка переносит полученные группы `elevation`, `shadow` и `opacity` в `ds.sys` без изменений.
 
 ### Пример для двух тем
 

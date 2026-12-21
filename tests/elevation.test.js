@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { elevationScale, parseElevation } from '../core/elevation/elevation.js';
-import rules from '../core/elevation/elevation.rules.json' with { type: 'json' };
+import { elevationScale, parseElevation } from '../core/elevation/scripts/elevation.js';
+import rules from '../core/elevation/rules/elevation.rules.json' with { type: 'json' };
 
 const settings = { shadowScale: 1.25, keyOpacity: 22.5, ambientOpacity: 9, scrimOpacity: 35.5 };
 const scale = changes => elevationScale({ ...settings, ...changes }, rules);
