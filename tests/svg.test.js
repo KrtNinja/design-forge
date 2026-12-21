@@ -6,8 +6,8 @@ import {
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
-import { checkSvg } from '../core/icons/scripts/svg.js';
-import rules from '../core/icons/rules/icons.rules.json' with { type: 'json' };
+import { checkSvg } from '../core/foundations/icons/scripts/svg.js';
+import rules from '../core/foundations/icons/rules/icons.rules.json' with { type: 'json' };
 
 const svg = (body, box = '0 0 24 24') => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${box}">${body}</svg>`;
 const check = source => checkSvg(source, rules.svg);
@@ -63,7 +63,7 @@ test('Пример SVG из руководства проходит провер
   const cwd = tempDir(t);
   cpSync('core', join(cwd, 'core'), { recursive: true });
   symlinkSync(realpathSync('node_modules'), join(cwd, 'node_modules'), 'junction');
-  const guide = readFileSync(join(cwd, 'core/icons/README.md'), 'utf8');
+  const guide = readFileSync(join(cwd, 'core/foundations/icons/README.md'), 'utf8');
   const example = guide.match(/```svg\r?\n([\s\S]+?)```/)?.[1];
   assert.ok(example, 'В руководстве нет примера SVG');
   const file = 'resources/icons/circle.svg';

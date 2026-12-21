@@ -1,10 +1,10 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { colorScheme, colorThemes, paletteIssues } from '../foundations/colors/scripts/color-palette.js';
-import { elevationScale, parseElevation } from '../elevation/scripts/elevation.js';
+import { elevationScale, parseElevation } from '../foundations/elevation/scripts/elevation.js';
 import { parseSpacing, spacingScale } from '../foundations/spacing/scripts/spacing.js';
-import { parseShape, shapeScale } from '../shape/scripts/shape.js';
-import { typeScale } from '../typography/scripts/typography.js';
+import { parseShape, shapeScale } from '../foundations/shape/scripts/shape.js';
+import { typeScale } from '../foundations/typography/scripts/typography.js';
 import { findDuplicateKey } from './parse-tokens.js';
 
 function isObject(value) {
@@ -14,6 +14,8 @@ function isObject(value) {
 function parseObject(source) {
   const data = JSON.parse(source);
   if (!isObject(data)) throw new Error('Нужен объект JSON');
+  const duplicate = findDuplicateKey(source);
+  if (duplicate !== undefined) throw new Error(`Ключ ${duplicate} повторяется`);
   return data;
 }
 
@@ -34,8 +36,6 @@ export const rules = path => readData(join(import.meta.dirname, '..', path), par
 
 function checkColors(source) {
   const data = parseObject(source);
-  const duplicate = findDuplicateKey(source);
-  if (duplicate !== undefined) throw new Error(`Ключ ${duplicate} повторяется`);
   const { palette } = data;
   if (!isObject(palette)) throw new Error('В корне colors.json нужен объект palette');
   for (const key of Object.keys(data)) {
@@ -60,8 +60,8 @@ function checkColors(source) {
 export const checks = {
   colors: checkColors,
   typography: source => typeScale(parseObject(source),
-    rules('typography/rules/typography-roles.json'), rules('typography/rules/typography.rules.json')),
+    rules('foundations/typography/rules/typography-roles.json'), rules('foundations/typography/rules/typography.rules.json')),
   spacing: source => spacingScale(parseSpacing(source), rules('foundations/spacing/rules/spacing.rules.json')),
-  shape: source => shapeScale(parseShape(source), rules('shape/rules/shape.rules.json')),
-  elevation: source => elevationScale(parseElevation(source), rules('elevation/rules/elevation.rules.json')),
+  shape: source => shapeScale(parseShape(source), rules('foundations/shape/rules/shape.rules.json')),
+  elevation: source => elevationScale(parseElevation(source), rules('foundations/elevation/rules/elevation.rules.json')),
 };

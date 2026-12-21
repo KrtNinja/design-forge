@@ -12,7 +12,7 @@ function temporaryDirectory(t) {
 }
 
 const json = 'example-design/tokens.json';
-for (const [saved, command, source] of [[json, 'core/scripts/build.js', 'example-design/'], ['web/tokens.css', 'web/build.js', json]]) {
+for (const [saved, command, source] of [[json, 'core/scripts/build.js', 'example-design/foundations/'], ['web/tokens.css', 'web/build.js', json]]) {
   test(`${saved} побайтно совпадает с результатом сборки`, t => {
     const output = join(temporaryDirectory(t), 'result');
     execFileSync(process.execPath, [command, source, output]);

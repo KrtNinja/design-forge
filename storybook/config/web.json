@@ -1,5 +1,7 @@
 {
-  "font": "SB Sans Text",
+  "font": "Manrope",
+  "fontFile": "Manrope.ttf",
+  "fontWeightRange": [200, 800],
   "guide": {
     "guide-background": "#FFFFFF",
     "guide-text": "#132D30",

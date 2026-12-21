@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import test from 'node:test';
 import { createServer } from 'vite';
 import storybook from '../../.storybook/main.js';
+import config from '../config/web.json' with { type: 'json' };
 
 const css = readFileSync('web/tokens.css', 'utf8');
 const files = readdirSync('storybook').filter(name => /\.(?:js|css|html)$/.test(name));
@@ -36,12 +37,13 @@ test('Код ядра и Storybook не содержит копий цветов
   }
 });
 
-test('Storybook подключает готовый CSS и публикует его вместе с JSON и иконками', () => {
+test('Storybook подключает готовый CSS и публикует его вместе с JSON, иконками и шрифтами', () => {
   assert.match(readFileSync('.storybook/preview-head.html', 'utf8'), /<link rel="stylesheet" href="\.\/tokens\.css">/);
   assert.deepEqual(storybook.staticDirs, [
     { from: '../web/tokens.css', to: '/tokens.css' },
     { from: '../example-design/tokens.json', to: '/tokens.json' },
-    { from: '../example-design/icons', to: '/icons' },
+    { from: '../example-design/resources/icons', to: '/icons' },
+    { from: '../example-design/resources/fonts', to: '/fonts' },
   ]);
 });
 
@@ -51,7 +53,7 @@ test('При изменении исходных данных Storybook обно
   for (const path of ['package.json', 'core', 'example-design', 'web']) {
     cpSync(path, join(root, path), { recursive: true, filter: file => !/\.(md|markdown)$/.test(file) });
   }
-  const source = join(root, 'example-design/spacing.json');
+  const source = join(root, 'example-design/foundations/spacing.json');
   const output = join(root, 'example-design/tokens.json');
   const watcher = new EventEmitter();
   const messages = [];
@@ -195,8 +197,12 @@ test('Storybook читает готовый tokens.json при каждом от
 
   await t.test('Типографика, включая усиленные стили и межбуквенный интервал', async () => {
     const sys = reset();
-    const tokens = JSON.parse(readFileSync('example-design/typography.json'));
+    const tokens = JSON.parse(readFileSync('example-design/foundations/typography.json'));
     const screen = await render(stories.Screen);
+    const face = screen.match(/@font-face\s*\{[^}]+\}/)?.[0];
+    assert.ok(face?.includes(`font-family: ${JSON.stringify(config.font)}`));
+    assert.ok(face.includes(`url("./fonts/${config.fontFile}")`));
+    assert.ok(face.includes(`font-weight: ${config.fontWeightRange.join(' ')}`));
     for (const id of Object.keys(tokens)) {
       assert.ok(screen.includes(`<span data-type="${id}">`), id);
       assert.ok(screen.includes(`<code>${id}</code>`), id);
@@ -222,7 +228,7 @@ test('Storybook читает готовый tokens.json при каждом от
     assert.match(baseline, /<details>\s*<summary>[^<]+<\/summary>\s*<div class="scheme-values">/);
     const groups = JSON.parse(readFileSync('core/foundations/colors/rules/color-roles.json'));
     const names = Object.assign({}, ...Object.values(groups));
-    const { themes } = JSON.parse(readFileSync('example-design/colors.json')).palette;
+    const { themes } = JSON.parse(readFileSync('example-design/foundations/colors.json')).palette;
     for (const [name, values] of Object.entries(themes)) {
       const rows = [...baseline.matchAll(/<ul class="palette-row pair-(\w+)">([\s\S]*?)<\/ul>/g)]
         .filter(([, theme]) => theme === name).map(([,, row]) => row).join('');
@@ -498,7 +504,7 @@ test('Storybook читает готовый tokens.json при каждом от
     for (const path of paths) {
       const url = new URL(path, preview);
       assert.match(url.pathname, /^\/pr\/1\/icons\/[\w-]+\.svg$/);
-      assert.ok(readFileSync('example-design/' + path).length);
+      assert.ok(readFileSync('example-design/resources/' + path).length);
     }
     assert.match(baseIcons, /class="icon-diagrams"/);
     const customIcons = await render(stories.Icons, { iconPreviewSizes: [19.5] });

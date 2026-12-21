@@ -3,7 +3,13 @@ import { loadDesign } from './design.js';
 import { textStyle } from './web.js';
 
 function baseStyles({ web }) {
-  return `html:has(.guide) { background-color: ${web.guide['guide-background']}; }
+  return `@font-face {
+  font-family: ${JSON.stringify(web.font)};
+  src: url("./fonts/${web.fontFile}");
+  font-weight: ${web.fontWeightRange.join(' ')};
+  font-display: swap;
+}
+html:has(.guide) { background-color: ${web.guide['guide-background']}; }
 .guide {
   --edge: ${web.borderPx}px;
   --emphasis: var(--ds-sys-typescale-title-small-weight);
