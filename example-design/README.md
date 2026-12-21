@@ -1,10 +1,10 @@
 # Базовый пример оформления
 
-Для реализации интерфейса перенесите в пустую папку [`docs/`](docs/README.md), [`resources/`](resources/) и [`tokens.json`](tokens.json) из одного коммита. Начните с [правил применения](docs/README.md). Для веба [соберите CSS](../web/README.md) из переданного JSON.
+Для реализации интерфейса достаточно [`docs/`](docs/README.md), [`resources/`](resources/) и [`tokens.json`](tokens.json) одной версии оформления. Они должны находиться рядом. Начните с [правил применения](docs/README.md). Для веба можно [подключить готовый CSS](../web/README.md#подключение) или [собрать его из `tokens.json`](../web/README.md).
 
 ## Как воспроизвести пример
 
-Версия правил — [`core/`](../core/README.md) из того же коммита, что и пример. Из корня репозитория с Node.js 24 после `npm ci` выполните команды по порядку.
+Для этого примера возьмите [`core/`](../core/README.md) из того же коммита, что и исходные данные. Из корня репозитория с Node.js 24 после `npm ci` выполните команды по порядку.
 
 ```sh
 node core/scripts/build.js example-design/foundations/ repeat.json
@@ -22,10 +22,12 @@ node -p "const fs = require('node:fs'); fs.readFileSync('repeat.json').equals(fs
 node core/scripts/check.js svg example-design/resources/icons/*.svg
 ```
 
-Для обновления эталона и CSS после изменения [исходных JSON](foundations/) выполните [`npm run build-tokens`](../README.md#как-посмотреть-пример-и-собрать-токены).
+Для обновления эталона и CSS после изменения [исходных JSON](foundations/) выполните [`npm run build-tokens`](../README.md#обновление-базового-примера).
 
 В примере используется [Manrope 4.505 из Google Fonts](https://github.com/google/fonts/tree/main/ofl/manrope). Файл `Manrope[wght].ttf` сохранён как [`Manrope.ttf`](resources/fonts/Manrope.ttf) вместе с [лицензией](resources/fonts/OFL.txt). [Проверьте отображение](../storybook/README.md#как-проверить-своё-оформление) во всех темах.
 
 ## Как обновить документацию
 
-Общие статьи храним в Git. При изменении [шаблонов](../core/docs/) обновляйте и их копии в `docs/`. От шаблона отличается только раздел [«Темы и ресурсы»](docs/README.md#темы-и-ресурсы). Команда `node --test storybook/tests/*.test.js` сверяет общие материалы и проверяет передачу в пустую папку. В своих проектах дизайнеры редактируют копии независимо.
+Общие статьи примера храним в Git. При изменении [шаблонов](../core/docs/) обновляйте и их копии в `docs/`. От шаблона отличается только раздел [«Темы и ресурсы»](docs/README.md#темы-и-ресурсы). В своих проектах дизайнеры редактируют копии независимо.
+
+Из корня репозитория с Node.js 24 после `npm ci` выполните `node --test storybook/tests/*.test.js`. Команда сверяет общие статьи примера с шаблонами. В отдельной папке с `docs/`, `resources/` и `tokens.json` тесты проверяют ссылки, имена токенов, темы, наличие иконок и диапазон насыщенности шрифта. Структуру SVG они проверяют в исходном наборе.
