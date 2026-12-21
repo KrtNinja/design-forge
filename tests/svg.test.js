@@ -1,11 +1,13 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  cpSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
-import { checkSvg } from '../core/icons/svg.js';
-import rules from '../core/icons/icons.rules.json' with { type: 'json' };
+import { checkSvg } from '../core/icons/scripts/svg.js';
+import rules from '../core/icons/rules/icons.rules.json' with { type: 'json' };
 
 const svg = (body, box = '0 0 24 24') => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${box}">${body}</svg>`;
 const check = source => checkSvg(source, rules.svg);
@@ -51,9 +53,32 @@ test('Ошибки структуры и неподдерживаемые воз
   }
 });
 
-test('Команда указывает файл, в котором нарушено правило', t => {
+function tempDir(t) {
   const dir = mkdtempSync(join(tmpdir(), 'icons-'));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
+  return dir;
+}
+
+test('Пример SVG из руководства проходит проверку в отдельном проекте', t => {
+  const cwd = tempDir(t);
+  cpSync('core', join(cwd, 'core'), { recursive: true });
+  symlinkSync(realpathSync('node_modules'), join(cwd, 'node_modules'), 'junction');
+  const guide = readFileSync(join(cwd, 'core/icons/README.md'), 'utf8');
+  const example = guide.match(/```svg\r?\n([\s\S]+?)```/)?.[1];
+  assert.ok(example, 'В руководстве нет примера SVG');
+  const file = 'design/icons/circle.svg';
+  mkdirSync(join(cwd, 'design/icons'), { recursive: true });
+  writeFileSync(join(cwd, file), example);
+
+  const args = ['core/check.js', 'svg', file];
+  assert.ok(guide.includes(`node ${args.join(' ')}`));
+  const { status, stdout, stderr } = spawnSync(process.execPath, args, { cwd, encoding: 'utf8' });
+  assert.equal(status, 0, stderr);
+  assert.equal(stdout.trim(), `${file} — проверка пройдена`);
+});
+
+test('Команда указывает файл, в котором нарушено правило', t => {
+  const dir = tempDir(t);
   const files = ['first.svg', 'second.svg'].map(name => join(dir, name));
   writeFileSync(files[0], svg(circle));
   writeFileSync(files[1], svg(circle, '0 0 20 24'));

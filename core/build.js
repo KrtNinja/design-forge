@@ -1,6 +1,6 @@
 import { existsSync, mkdtempSync, realpathSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { checks, readData } from './design.js';
+import { checks, readData } from './scripts/design.js';
 
 function colorTokens({ roles, themes }) {
   const tokens = {};

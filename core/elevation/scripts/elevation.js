@@ -1,4 +1,4 @@
-import { parseTokens } from '../parse-tokens.js';
+import { parseTokens } from '../../scripts/parse-tokens.js';
 
 export const parseElevation = source => parseTokens(source, 'elevation.json');
 

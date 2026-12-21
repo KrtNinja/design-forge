@@ -4,7 +4,7 @@ import { cpSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync }
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
-import { checks } from '../core/design.js';
+import { checks } from '../core/scripts/design.js';
 import { customPalette } from './values.js';
 
 function project(t) {

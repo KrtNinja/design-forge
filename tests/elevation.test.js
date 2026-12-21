@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { elevationScale, parseElevation } from '../core/elevation/elevation.js';
-import rules from '../core/elevation/elevation.rules.json' with { type: 'json' };
+import { elevationScale, parseElevation } from '../core/elevation/scripts/elevation.js';
+import rules from '../core/elevation/rules/elevation.rules.json' with { type: 'json' };
 
 const settings = { shadowScale: 1.25, keyOpacity: 22.5, ambientOpacity: 9, scrimOpacity: 35.5 };
 const scale = changes => elevationScale({ ...settings, ...changes }, rules);
@@ -35,7 +35,7 @@ test('Высоты постоянны, оба слоя масштабируют�
 
 test('По исходным данным из руководства получаются опубликованные в описании токены', () => {
   const block = file => readFileSync(file, 'utf8').split('```json')[1].split('```')[0];
-  const input = parseElevation(block('core/elevation/elevation.md'));
+  const input = parseElevation(block('core/elevation/README.md'));
   const { ds: { sys } } = JSON.parse(block('core/tokens.md'));
   const actual = elevationScale(input, rules);
   for (const group of ['elevation', 'shadow', 'opacity']) {

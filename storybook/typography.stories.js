@@ -1,5 +1,5 @@
-import roles from '../core/typography/typography-roles.json' with { type: 'json' };
-import { variants as typeVariants } from '../core/typography/typography.rules.json';
+import roles from '../core/typography/rules/typography-roles.json' with { type: 'json' };
+import { variants as typeVariants } from '../core/typography/rules/typography.rules.json';
 import { preview } from './preview.js';
 import { textStyle } from './web.js';
 import css from './typography.css?raw';

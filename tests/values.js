@@ -1,6 +1,6 @@
 import colors from '../core/colors/rules/colors.rules.json' with { type: 'json' };
-import typeRoles from '../core/typography/typography-roles.json' with { type: 'json' };
-import typeRules from '../core/typography/typography.rules.json' with { type: 'json' };
+import typeRoles from '../core/typography/rules/typography-roles.json' with { type: 'json' };
+import typeRules from '../core/typography/rules/typography.rules.json' with { type: 'json' };
 
 export function customPalette() {
   const light = {};

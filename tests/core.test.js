@@ -4,7 +4,7 @@ import { cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, readlinkSyn
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve, sep } from 'node:path';
 import test from 'node:test';
-import spacing from '../core/spacing/spacing.rules.json' with { type: 'json' };
+import spacing from '../core/spacing/rules/spacing.rules.json' with { type: 'json' };
 import { customPalette, customScale } from './values.js';
 
 test('Код, данные и документация ядра не ссылаются на REQUIREMENTS.md, example-design/, web/ и Storybook', () => {
@@ -24,11 +24,14 @@ test('Код, данные и документация ядра не ссыла�
 
 test('Токены из руководств по типографике и отступам есть в шкалах', () => {
   const type = customScale();
-  const typography = readFileSync('core/typography/typography.md', 'utf8');
+  const typography = readFileSync('core/typography/README.md', 'utf8');
+  const pair = JSON.parse(typography.match(/```json\s+([\s\S]+?)```/)[1]);
+  assert.equal(Object.keys(pair).length, 2);
+  for (const id of Object.keys(pair)) assert.ok(type[id], id);
   for (const [, id] of typography.matchAll(/`(ds\.[^`]+)`/g)) assert.ok(type[id], id);
 
   const spaces = new Set(spacing.percentages.flatMap(n => [spacing.prefix + n, 'space' + n]));
-  const distances = readFileSync('core/spacing/spacing.md', 'utf8');
+  const distances = readFileSync('core/spacing/README.md', 'utf8');
   for (const [, id] of distances.matchAll(/`(ds\.[^`]+|space\d+)`/g)) assert.ok(spaces.has(id), id);
 });
 
@@ -67,6 +70,14 @@ function checkLinks(root, paths) {
     }
   }
 }
+
+test('Общее руководство ядра ведёт к README.md каждой основы', () => {
+  const guide = readFileSync('core/README.md', 'utf8');
+  for (const name of ['colors', 'elevation', 'icons', 'shape', 'spacing', 'typography']) {
+    const path = `${name}/README.md`;
+    assert.ok(guide.includes(`](${path})`), path);
+  }
+});
 
 test('Все локальные ссылки в документации ядра открываются внутри core/', () => {
   const root = resolve('core');
