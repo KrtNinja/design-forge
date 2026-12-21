@@ -1,4 +1,4 @@
-import { parseTokens } from '../../parse-tokens.js';
+import { parseTokens } from '../../scripts/parse-tokens.js';
 
 export const parseShape = source => parseTokens(source, 'shape.json');
 

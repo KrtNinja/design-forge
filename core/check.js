@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { checks, readData, rules } from './design.js';
+import { checks, readData, rules } from './scripts/design.js';
 
 async function checkDrawings(files) {
   const { checkSvg } = await import('./icons/scripts/svg.js').catch(error => {

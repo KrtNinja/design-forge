@@ -1,10 +1,10 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { colorScheme, colorThemes, paletteIssues } from './colors/scripts/color-palette.js';
-import { elevationScale, parseElevation } from './elevation/scripts/elevation.js';
-import { parseSpacing, spacingScale } from './spacing/scripts/spacing.js';
-import { parseShape, shapeScale } from './shape/scripts/shape.js';
-import { typeScale } from './typography/scripts/typography.js';
+import { colorScheme, colorThemes, paletteIssues } from '../colors/scripts/color-palette.js';
+import { elevationScale, parseElevation } from '../elevation/scripts/elevation.js';
+import { parseSpacing, spacingScale } from '../spacing/scripts/spacing.js';
+import { parseShape, shapeScale } from '../shape/scripts/shape.js';
+import { typeScale } from '../typography/scripts/typography.js';
 
 function isObject(value) {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -29,7 +29,7 @@ export function readData(file, parse) {
   }
 }
 
-export const rules = path => readData(join(import.meta.dirname, path), parseObject);
+export const rules = path => readData(join(import.meta.dirname, '..', path), parseObject);
 
 function checkColors(source) {
   const data = parseObject(source);

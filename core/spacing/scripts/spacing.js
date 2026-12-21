@@ -1,4 +1,4 @@
-import { parseTokens } from '../../parse-tokens.js';
+import { parseTokens } from '../../scripts/parse-tokens.js';
 
 export const parseSpacing = source => parseTokens(source, 'spacing.json');
 

@@ -63,6 +63,8 @@ node core/check.js typography design/typography.json
 node core/check.js spacing design/spacing.json
 ```
 
+Чтобы увидеть [все доступные отступы](core/spacing/spacing.md#проверьте-шкалу), добавьте `--show` в конец команды для `spacing`. Достаточно одного файла `spacing.json`.
+
 ## Для тех, кто развивает дизайн-систему
 
 - [Требования к дизайн-системе](REQUIREMENTS.md) объясняют, [как оценить готовность основы](REQUIREMENTS.md#как-оценить-готовность) и [где хранить правила и данные](REQUIREMENTS.md#архитектура-документации-и-токенов).
