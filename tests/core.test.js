@@ -25,6 +25,9 @@ test('Код, данные и документация ядра не ссыла�
 test('Токены из руководств по типографике и отступам есть в шкалах', () => {
   const type = customScale();
   const typography = readFileSync('core/typography/typography.md', 'utf8');
+  const pair = JSON.parse(typography.match(/```json\s+([\s\S]+?)```/)[1]);
+  assert.equal(Object.keys(pair).length, 2);
+  for (const id of Object.keys(pair)) assert.ok(type[id], id);
   for (const [, id] of typography.matchAll(/`(ds\.[^`]+)`/g)) assert.ok(type[id], id);
 
   const spaces = new Set(spacing.percentages.flatMap(n => [spacing.prefix + n, 'space' + n]));

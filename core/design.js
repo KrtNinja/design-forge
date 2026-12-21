@@ -4,7 +4,7 @@ import { colorScheme, colorThemes, paletteIssues } from './colors/scripts/color-
 import { elevationScale, parseElevation } from './elevation/scripts/elevation.js';
 import { parseSpacing, spacingScale } from './spacing/spacing.js';
 import { parseShape, shapeScale } from './shape/scripts/shape.js';
-import { typeScale } from './typography/typography.js';
+import { typeScale } from './typography/scripts/typography.js';
 
 function isObject(value) {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -56,7 +56,7 @@ function checkColors(source) {
 export const checks = {
   colors: checkColors,
   typography: source => typeScale(parseObject(source),
-    rules('typography/typography-roles.json'), rules('typography/typography.rules.json')),
+    rules('typography/rules/typography-roles.json'), rules('typography/rules/typography.rules.json')),
   spacing: source => spacingScale(parseSpacing(source), rules('spacing/spacing.rules.json')),
   shape: source => shapeScale(parseShape(source), rules('shape/rules/shape.rules.json')),
   elevation: source => elevationScale(parseElevation(source), rules('elevation/rules/elevation.rules.json')),
