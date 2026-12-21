@@ -1,8 +1,8 @@
 import { readFileSync } from 'node:fs';
-import { checks, readData, rules } from './scripts/design.js';
+import { checks, readData, rules } from './design.js';
 
 async function checkDrawings(files) {
-  const { checkSvg } = await import('./icons/scripts/svg.js').catch(error => {
+  const { checkSvg } = await import('../icons/scripts/svg.js').catch(error => {
     if (error.code === 'ERR_MODULE_NOT_FOUND' && error.message.includes('saxes')) {
       throw new Error('Для проверки SVG установите saxes рядом с core/ командой npm install --no-save saxes@6.0.0');
     }
@@ -29,12 +29,12 @@ async function check(topic, files) {
     await checkDrawings(files);
   } else {
     throw new Error('Укажите основу и файлы данных\n' +
-      'node core/check.js colors colors.json\n' +
-      'node core/check.js svg clock.svg mail.svg\n' +
-      'node core/check.js typography typography.json\n' +
-      'node core/check.js elevation elevation.json\n' +
-      'node core/check.js spacing spacing.json [--show]\n' +
-      'node core/check.js shape shape.json');
+      'node core/scripts/check.js colors colors.json\n' +
+      'node core/scripts/check.js svg clock.svg mail.svg\n' +
+      'node core/scripts/check.js typography typography.json\n' +
+      'node core/scripts/check.js elevation elevation.json\n' +
+      'node core/scripts/check.js spacing spacing.json [--show]\n' +
+      'node core/scripts/check.js shape shape.json');
   }
 }
 

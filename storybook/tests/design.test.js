@@ -8,13 +8,13 @@ import { primaryTextRoles } from '../color-palette.js';
 
 for (const topic of ['colors', 'typography', 'spacing', 'shape', 'elevation']) {
   test(`Ядро проверяет файл оформления ${topic}.json`, () => {
-    execFileSync(process.execPath, ['core/check.js', topic, `example-design/${topic}.json`]);
+    execFileSync(process.execPath, ['core/scripts/check.js', topic, `example-design/${topic}.json`]);
   });
 }
 
 test('Команда svg проверяет все рисунки набора', () => {
   const files = readdirSync('example-design/icons').filter(name => name.endsWith('.svg'));
-  execFileSync(process.execPath, ['core/check.js', 'svg', ...files.map(name => 'example-design/icons/' + name)]);
+  execFileSync(process.execPath, ['core/scripts/check.js', 'svg', ...files.map(name => 'example-design/icons/' + name)]);
 });
 
 test('Токены базового примера содержат цвета всех тем и оба варианта каждого стиля', () => {

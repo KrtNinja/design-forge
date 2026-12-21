@@ -79,6 +79,15 @@ test('Общее руководство ядра ведёт к README.md каж�
   }
 });
 
+test('Команды в руководствах указывают на существующие скрипты', () => {
+  const guides = readdirSync('core', { recursive: true })
+    .filter(file => file.endsWith('.md')).map(file => join('core', file));
+  for (const file of [...projectDocs, ...guides]) {
+    const commands = readFileSync(file, 'utf8').matchAll(/^[ \t]*node (\S+\.js)\b/gm);
+    for (const [, script] of commands) assert.ok(existsSync(script), `${file} → ${script}`);
+  }
+});
+
 test('Все локальные ссылки в документации ядра открываются внутри core/', () => {
   const root = resolve('core');
   checkLinks(root, readdirSync(root, { recursive: true }).filter(path => path.endsWith('.md')));
@@ -96,7 +105,7 @@ test('Для проверки JSON продукта достаточно одн�
 
   function check(topic, value, error) {
     writeFileSync(join(cwd, 'product.json'), JSON.stringify(value));
-    const args = ['core/check.js', topic, 'product.json'];
+    const args = ['core/scripts/check.js', topic, 'product.json'];
     const { status, stderr } = spawnSync(process.execPath, args, { cwd, encoding: 'utf8' });
     assert.equal(status, error ? 1 : 0, stderr);
     if (error) assert.match(stderr, error);

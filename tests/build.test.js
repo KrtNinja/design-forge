@@ -22,7 +22,7 @@ function product(t) {
   const write = topic => writeFileSync(path(topic), JSON.stringify(data[topic]));
   for (const topic of Object.keys(data)) write(topic);
 
-  const run = (...args) => spawnSync(process.execPath, ['core/build.js', ...args], { cwd, encoding: 'utf8' });
+  const run = (...args) => spawnSync(process.execPath, ['core/scripts/build.js', ...args], { cwd, encoding: 'utf8' });
   const result = () => readFileSync(join(cwd, 'tokens.json'), 'utf8');
   function build() {
     const { status, stderr } = run('design/', 'tokens.json');
@@ -32,7 +32,7 @@ function product(t) {
   return { cwd, data, path, write, run, result, build };
 }
 
-test('В отдельной папке ядро собирает все группы по образцу из tokens.md', t => {
+test('В отдельной папке ядро собирает все группы по примеру из справочника токенов', t => {
   const { data, write, build } = product(t);
   const { light, dark } = data.colors.palette.themes;
   Object.assign(light, { primary: '#3451B2', 'on-primary': '#FFFFFF' });
@@ -44,7 +44,7 @@ test('В отдельной папке ядро собирает все груп
   write('typography');
 
   const tokens = build();
-  const sample = readFileSync('core/tokens.md', 'utf8').split('```json')[1].split('```')[0];
+  const sample = readFileSync('core/tokens/format.md', 'utf8').split('```json')[1].split('```')[0];
   assert.partialDeepStrictEqual(tokens, JSON.parse(sample));
   const { sys } = tokens.ds;
   assert.deepEqual(Object.keys(tokens), ['ds']);
@@ -146,7 +146,7 @@ test('Команда объясняет ошибку пути, не затира
   const source = readFileSync(path('colors'), 'utf8');
   const files = readdirSync(cwd);
   for (const [args, reason] of [
-    [['design'], /node core\/build.js/],
+    [['design'], /node core\/scripts\/build\.js design\/ tokens\.json/],
     [['missing', 'tokens.json'], /missing.*папк/],
     [['design', path('colors')], /исходного файла/],
     [['design', 'design'], /Не удалось записать design/],

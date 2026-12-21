@@ -36,7 +36,7 @@ test('Высоты постоянны, оба слоя масштабируют�
 test('По исходным данным из руководства получаются опубликованные в описании токены', () => {
   const block = file => readFileSync(file, 'utf8').split('```json')[1].split('```')[0];
   const input = parseElevation(block('core/elevation/README.md'));
-  const { ds: { sys } } = JSON.parse(block('core/tokens.md'));
+  const { ds: { sys } } = JSON.parse(block('core/tokens/format.md'));
   const actual = elevationScale(input, rules);
   for (const group of ['elevation', 'shadow', 'opacity']) {
     for (const [id, value] of Object.entries(sys[group])) assert.deepEqual(actual[group][id], value);

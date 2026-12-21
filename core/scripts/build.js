@@ -1,6 +1,6 @@
 import { existsSync, mkdtempSync, realpathSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { checks, readData } from './scripts/design.js';
+import { checks, readData } from './design.js';
 
 function colorTokens({ roles, themes }) {
   const tokens = {};
@@ -72,7 +72,7 @@ function save(output, tokens) {
 try {
   const [directory, output, extra] = process.argv.slice(2);
   if (!directory || !output || extra !== undefined) {
-    throw new Error('Укажите папку с данными и путь к результату\nnode core/build.js design/ tokens.json');
+    throw new Error('Укажите папку с данными и путь к результату\nnode core/scripts/build.js design/ tokens.json');
   }
   save(output, build(directory, output));
   console.log(`${output} — сборка завершена`);

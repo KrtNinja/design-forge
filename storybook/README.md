@@ -19,7 +19,7 @@ npm run storybook
 
 ## Как проверить своё оформление
 
-Скопируйте [проверенный файл токенов](../core/tokens.md#как-собрать-и-проверить-файл) в [готовую сборку](#сборка-и-публикация) под именем `storybook-static/tokens.json` и соберите из него стили.
+Скопируйте [проверенный файл токенов](../core/tokens/README.md#как-собрать-и-проверить-файл) в [готовую сборку](#сборка-и-публикация) под именем `storybook-static/tokens.json` и соберите из него стили.
 
 ```sh
 node web/build.js storybook-static/tokens.json storybook-static/tokens.css

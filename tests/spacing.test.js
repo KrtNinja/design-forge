@@ -67,7 +67,7 @@ function input(t, step) {
 }
 
 function check(...args) {
-  return spawnSync(process.execPath, ['core/check.js', ...args], { encoding: 'utf8' });
+  return spawnSync(process.execPath, ['core/scripts/check.js', ...args], { encoding: 'utf8' });
 }
 
 test('С --show команда выводит всю шкалу по порядку без округления и изменения файла', t => {
@@ -90,7 +90,7 @@ test('С --show команда выводит всю шкалу по поряд�
 test('При переполнении или ошибке в аргументах команда не выводит даже часть шкалы', t => {
   const file = input(t, Number.MAX_VALUE);
   const original = readFileSync(file, 'utf8');
-  const usage = /spacing spacing\.json \[--show\]/;
+  const usage = /node core\/scripts\/check\.js spacing spacing\.json \[--show\]/;
   for (const [args, reason] of [
     [['spacing', file, '--show'], /space100.*не удалось вычислить/],
     [['spacing', file, '--all'], usage],
