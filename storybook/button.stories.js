@@ -108,10 +108,15 @@ function wireButton(button, count) {
     release(event);
   };
   button.onpointercancel = button.onlostpointercapture = release;
-  button.onclick = event => {
-    if (!releasedOutside || event.detail === 0) count();
+  button.addEventListener('click', event => {
+    const cancel = releasedOutside && event.detail !== 0;
     releasedOutside = false;
-  };
+    if (cancel) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    }
+  }, { capture: true });
+  button.onclick = count;
 }
 
 function details(size, { radii, spacing }) {
