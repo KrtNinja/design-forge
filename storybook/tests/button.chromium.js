@@ -646,3 +646,33 @@ test('Команда в форме, проверка ввода, отправк�
   assert.ok(await page.locator('dialog button').evaluate(el => document.activeElement === el));
   assert.equal(await output.innerText(), 'Нажатий: 7');
 });
+
+test('Иконка и слой следуют за локальной подписью, ролью и темой без пересборки', async t => {
+  const page = await openStory(t, story);
+  await page.selectOption('[name="variant"]', 'Outlined');
+  const button = page.getByRole('button', { name: 'Добавить', exact: true });
+  const ink = () => button.evaluate(el => [getComputedStyle(el).color, getComputedStyle(el.querySelector('.icon')).backgroundColor]);
+  for (const theme of ['light', 'dark']) {
+    await page.locator(`.scheme-picker [value="${theme}"]`).check();
+    for (const role of ['warning', 'default', 'info']) {
+      await page.selectOption('[name="tone"]', role);
+      const expected = rgb(color[role === 'default' ? 'on-surface' : 'on-' + role + '-container'][theme]);
+      assert.deepEqual(await ink(), [expected, expected]);
+    }
+  }
+  await button.evaluate(el => {
+    el.style.setProperty('--ds-comp-button-outlined-label-text-color', '#204080');
+    el.style.setProperty('--ds-sys-state-hover-state-layer-opacity', '25%');
+    el.style.setProperty('--ds-comp-button-small-container-min-height', '65px');
+  });
+  assert.deepEqual(await ink(), ['rgb(32, 64, 128)', 'rgb(32, 64, 128)']);
+  assert.equal((await button.boundingBox()).height, 65);
+  await button.hover();
+  const pixel = await button.evaluate(el => {
+    const ctx = document.createElement('canvas').getContext('2d');
+    ctx.fillStyle = getComputedStyle(el).backgroundColor;
+    ctx.fillRect(0, 0, 1, 1);
+    return [...ctx.getImageData(0, 0, 1, 1).data];
+  });
+  assert.deepEqual(pixel, [32, 64, 128, 64]);
+});
