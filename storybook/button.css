@@ -1,11 +1,17 @@
 .button-guide {
-  & .button-settings, & .action-info {
+  & .button-settings, & .button-options, & .action-info {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: .5rem 2rem;
   }
   & .button-settings { padding-inline: 1rem; background: var(--plane); color-scheme: only light; }
+  & .button-options {
+    flex-basis: 100%;
+    padding-block: .5rem;
+    border-block-start: var(--edge) solid var(--rule);
+    font-size: var(--data-size);
+  }
   & legend, & .action-info { color: var(--muted); }
   & .action-info {
     justify-content: space-between;
@@ -16,6 +22,31 @@
   & output { font-weight: var(--emphasis); color: var(--accent); }
   &:has([name="text"][value="1.25"]:checked) .action-stage { --text-scale: 1.25; }
   &:has([name="text"][value="2"]:checked) .action-stage { --text-scale: 2; }
+
+  &:has([name="press-shape"]:checked) {
+    & .action:is(:enabled:active, [data-state="pressed"]) {
+      border-radius: var(--ds-sys-shape-corner-small);
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      & button.action:enabled { transition: border-radius 100ms ease-out; }
+    }
+  }
+
+  /* Маска обрезала бы линию на самой иконке. Показываем её квадрат поверх ряда. */
+  &:has([name="icon-bounds"]:checked) .content:has(.icon) {
+    position: relative;
+    &::after {
+      content: "";
+      position: absolute;
+      inset-block-start: 0;
+      inset-inline-start: 0;
+      inline-size: 1lh;
+      block-size: 1lh;
+      outline: 1px dashed currentColor;
+      pointer-events: none;
+    }
+    &:has(.icon:last-child)::after { inset-inline: auto 0; }
+  }
 
   & .action-stage {
     display: flex;
