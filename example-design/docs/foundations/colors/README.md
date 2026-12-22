@@ -10,10 +10,10 @@
 
 Например, фон основной кнопки — `ds.sys.color.primary`, надпись — `ds.sys.color.on-primary`. Для фона откройте `ds` → `sys` → `color` → `primary`.
 
-| Пути к цветам кнопки в JSON |
-| --- |
-| **Светлая тема** (`light`)<br>Фон `ds.sys.color.primary.light`<br>Текст `ds.sys.color.on-primary.light` |
-| **Тёмная тема** (`dark`)<br>Фон `ds.sys.color.primary.dark`<br>Текст `ds.sys.color.on-primary.dark` |
+| Кнопка | Светлая тема (`light`) | Тёмная тема (`dark`) |
+| --- | --- | --- |
+| Фон | `ds.sys.color.primary.light` | `ds.sys.color.primary.dark` |
+| Текст | `ds.sys.color.on-primary.light` | `ds.sys.color.on-primary.dark` |
 
 ## Контраст
 
