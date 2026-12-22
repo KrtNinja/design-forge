@@ -2,8 +2,7 @@
 
 Правила и инструменты помогают подобрать и проверить оформление продукта в строгом минималистичном стиле. Компоненты команда реализует сама.
 
-[Посмотреть пример в Storybook](https://krtninja.github.io/design-forge/). В «Обзоре» можно сравнить темы и открыть любую из шести основ.\
-[Материалы примера](example-design/README.md) и [готовый CSS](web/tokens.css) доступны в репозитории без сборки.
+[<img src=".github/icons/folder.svg" alt="" align="absmiddle"> Пример дизайна](example-design/) &nbsp;/&nbsp; [<img src=".github/icons/preview.svg" alt="" align="absmiddle"> Storybook](https://krtninja.github.io/design-forge/)
 
 ## С чего начать
 
