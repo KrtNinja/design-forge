@@ -57,7 +57,12 @@ export const Button = {
     for (const button of canvasElement.querySelectorAll('button.action:enabled')) {
       // На сенсорном экране :active может появиться только после отпускания.
       // Меняем только оформление. Действие по-прежнему запускает сам браузер.
+      // На устройстве с мышью браузер может оставить :hover после касания.
+      button.onpointermove = event => {
+        if (event.pointerType !== 'touch') button.removeAttribute('data-touch');
+      };
       button.onpointerdown = event => {
+        button.toggleAttribute('data-touch', event.pointerType === 'touch');
         if (event.isPrimary && event.pointerType === 'touch') button.dataset.state = 'pressed';
       };
       const release = event => {

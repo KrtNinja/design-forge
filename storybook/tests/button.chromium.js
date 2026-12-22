@@ -180,10 +180,16 @@ test('Перенос подписи и иконка с обеих сторон �
   }
 });
 
-test('Касание меняет заливку до отпускания, отмена не запускает действие', async t => {
+test('Сенсорный экран · удержание, отмена и отпускание касания', t => checkTouch(t, true));
+test('Сенсорный экран и мышь · наведение только при движении мыши', t => checkTouch(t, false));
+
+async function checkTouch(t, mobile) {
   const page = await openStory(t, story, {
-    isMobile: true, hasTouch: true, colorScheme: 'light', viewport: { width: 820, height: 1100 },
+    isMobile: mobile, hasTouch: mobile, colorScheme: 'light', viewport: { width: 820, height: 1100 },
   });
+  // Во втором случае отправляем касание, сохраняя наведение основной мыши.
+  assert.equal(await page.evaluate(() => matchMedia('(hover: hover)').matches), !mobile);
+  await page.mouse.move(1, 1);
   const add = page.getByRole('button', { name: 'Добавить', exact: true });
   const output = page.locator('.action-info output');
   const box = await add.boundingBox();
@@ -197,16 +203,31 @@ test('Касание меняет заливку до отпускания, от
     await checkButton(page, add, 'light', 0.88, false);
     assert.equal(await output.innerText(), 'Нажатий: 0');
     await touch(event);
+    if (event === 'touchEnd') {
+      // После click Chromium ещё может имитировать наведение и показывать подсветку касания.
+      await page.waitForFunction(() => document.querySelector('.action-info output').value === 'Нажатий: 1', null, { timeout: 2000 });
+      await page.waitForTimeout(300);
+    }
     // Chromium может удерживать :active ещё несколько кадров после касания.
     await page.waitForFunction(() => !document.querySelector('.button-guide button:active'), null, { timeout: 2000 });
-    assert.equal(await settledRadius(add), shape.corner.medium + 'px');
-    assert.deepEqual(await add.evaluate(el => {
-      const s = getComputedStyle(el);
-      return [s.backgroundColor, s.boxShadow];
-    }), [rgb(color.primary.light), 'none']);
+    await checkButton(page, add, 'light', 1, false);
     assert.equal(await output.innerText(), event === 'touchCancel' ? 'Нажатий: 0' : 'Нажатий: 1');
   }
-});
+  if (!mobile) {
+    await add.hover();
+    await checkButton(page, add, 'light', 0.92, false);
+
+    // Движение мыши во время касания не должно возвращать тень наведения.
+    await page.getByRole('button', { name: 'Сохранить', exact: true }).focus();
+    await page.keyboard.press('Tab');
+    await checkButton(page, add, 'light', 0.92, true);
+    await touch('touchStart');
+    await page.mouse.move(point.x + 2, point.y);
+    await checkButton(page, add, 'light', 0.88, true);
+    await touch('touchCancel');
+    assert.equal(await output.innerText(), 'Нажатий: 1');
+  }
+}
 
 test('При уменьшении текста свободное место делится поровну, при увеличении растёт иконка', async t => {
   const page = await openStory(t, story);

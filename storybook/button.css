@@ -97,12 +97,12 @@
       outline: 2px solid var(--ds-sys-color-focus);
       outline-offset: 2px;
     }
-    &:is(:enabled:hover, [data-state="hover"]) {
+    &:is(:enabled:hover:where(:not([data-touch])), [data-state="hover"]) {
       background-color: color-mix(in srgb, var(--ds-sys-color-primary), black 8%);
       box-shadow: var(--ds-sys-shadow-level1);
     }
     @media (hover: hover) {
-      &:enabled:hover:focus-visible:not(:active) {
+      &:enabled:hover:focus-visible:not(:active, [data-state="pressed"], [data-touch]) {
         /* Тень остаётся за контуром. Зазор сохраняет цвет площадки. */
         box-shadow: 0 0 0 2px var(--ds-sys-color-surface), var(--ds-sys-shadow-level1);
       }
