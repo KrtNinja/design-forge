@@ -1,7 +1,8 @@
-import { existsSync, lstatSync, mkdtempSync, realpathSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, lstatSync, realpathSync } from 'node:fs';
 import { basename, dirname, join, sep } from 'node:path';
 import { componentTokens } from './components.js';
-import { configName, foundations, projectPrefix, readData } from './design.js';
+import { foundations } from './design.js';
+import { configName, projectPrefix, readData, save, serialize } from './project.js';
 
 // До перехода потребителей сохраняем прежний формат значений без типов и ссылок в слоях.
 function legacyValues(group) {
@@ -66,27 +67,12 @@ function build(directory, output) {
   return { [prefix]: { sys, ...(comp && { comp }) } };
 }
 
-function save(output, tokens) {
-  // Заменяем файл только после полной записи на том же диске.
-  let temp;
-  try {
-    temp = mkdtempSync(join(realpathSync.native(dirname(output)), '.tokens-'));
-    const file = join(temp, 'tokens.json');
-    writeFileSync(file, JSON.stringify(tokens, null, 2) + '\n');
-    renameSync(file, output);
-  } catch (error) {
-    throw new Error(`Не удалось записать ${output}. Проверьте путь и права на запись. ${error.code}`);
-  } finally {
-    if (temp) rmSync(temp, { recursive: true, force: true });
-  }
-}
-
 try {
   const [directory, output, extra] = process.argv.slice(2);
   if (!directory || !output || extra !== undefined) {
     throw new Error('Укажите папку с данными и путь к результату\nnode core/scripts/build.js foundations/ tokens.json');
   }
-  save(output, build(directory, output));
+  save(output, serialize(build(directory, output)));
   console.log(`${output} — сборка завершена`);
 } catch (error) {
   console.error(error.message);

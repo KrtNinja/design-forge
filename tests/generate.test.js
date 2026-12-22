@@ -99,6 +99,41 @@ test('В отдельной копии ядра любая основа рабо
   assert.equal(readFileSync(path('.designconfig.json'), 'utf8'), '{');
 });
 
+test('Сборка шести основ повторяется побайтно без параметров и генераторов', t => {
+  const { path, input, output, write, generate, run } = project(t);
+  for (const [name, values] of Object.entries(parameters())) write(name, values);
+  success(generate());
+  const before = contents(output);
+  const assemble = (...args) => run('core/scripts/assemble.js', '.', ...args);
+  success(assemble());
+  const original = readFileSync(path('tokens.json'), 'utf8');
+  const { ds: { sys } } = JSON.parse(original);
+  assert.equal(sys.measurement.space150, 9.75);
+  assert.equal(sys.shadow.level2.$value[1].color, '{ds.sys.color.shadow}');
+  assert.equal(sys.typescale.emphasized['body-large'].$value.tracking, 0);
+  assert.equal(sys.shape.corner.full, 'full');
+  assert.equal(sys.state.hover.$type, 'opacity');
+  assert.equal(sys.color.primary.$value.dark, '#EEEEEE');
+  rmSync(input, { recursive: true });
+  rmSync(path('core/foundations'), { recursive: true });
+  rmSync(path('core/scripts/generate.js'));
+  success(assemble('--output', 'repeat.json'));
+  assert.equal(readFileSync(path('repeat.json'), 'utf8'), original);
+  assert.deepEqual(contents(output), before);
+});
+
+test('Тени можно собрать без палитры, добавив недостающий цвет вручную', t => {
+  const { path, write, generate, run } = project(t);
+  write('elevation', parameters().elevation);
+  success(generate());
+  const assemble = () => run('core/scripts/assemble.js', '.');
+  failure(assemble(), /elevation.json.*sys.shadow.level1\[0\].color.*sys.color.shadow/);
+  writeFileSync(path('tokens/own.json'), '{"sys":{"color":{"$type":"color","shadow":"#000000"}}}');
+  success(assemble());
+  const { ds } = JSON.parse(readFileSync(path('tokens.json'), 'utf8'));
+  assert.equal(ds.sys.shadow.level1.$value[0].color, '{ds.sys.color.shadow}');
+});
+
 test('Все 63 непустых сочетания основ дают те же файлы, что и полный набор', t => {
   const { input, output, write, generate } = project(t);
   const data = parameters();
