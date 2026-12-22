@@ -59,6 +59,7 @@
   }
 
   & .action-stage {
+    --stage-bg: var(--ds-sys-color-surface);
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -66,7 +67,7 @@
     gap: 1.5rem;
     margin-block-start: .75rem;
     padding: 2rem 1rem;
-    background: var(--ds-sys-color-surface);
+    background: var(--stage-bg);
     color: var(--ds-sys-color-on-surface);
   }
   &[data-width="wide"] .action-stage .action { inline-size: 100%; }
@@ -87,9 +88,11 @@
     padding: .5rem 1rem;
     background: var(--ds-sys-color-surface);
     color: var(--ds-sys-color-on-surface);
-    font-size: var(--data-size);
+    /* Порог перестроения в em зависит от масштаба текста кнопок. */
+    font-size: calc(1rem * var(--text-scale, 1));
   }
   & .sample-row {
+    font-size: var(--data-size);
     display: grid;
     grid-template-columns: 7rem repeat(5, minmax(0, 1fr));
     align-items: center;
@@ -104,9 +107,9 @@
   & .cell-title { display: none; }
   & .headings, & .cell-title { color: var(--ds-sys-color-on-surface-variant); }
 
-  @container (width < 46rem) {
+  @container (width < 49em) {
     & .comparison .sample-row {
-      grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(6rem + 4rem * var(--text-scale, 1))), 1fr));
       & strong { grid-column: 1 / -1; }
     }
     & .comparison .headings { display: none; }
@@ -196,10 +199,11 @@
     &:is(:focus-visible, [data-state="focus"]) {
       outline: 2px solid var(--ds-sys-color-focus);
       outline-offset: 2px;
+      --focus-mask: 0 0 0 5px var(--stage-bg);
     }
-    /* Только тень требует непрозрачного зазора внутри контура. */
+    /* Тень не должна менять фон ни в зазоре, ни у внешнего края контура. */
     &[data-variant="Elevated"]:is(:focus-visible, [data-state="focus"]) {
-      box-shadow: 0 0 0 2px var(--ds-sys-color-surface), var(--rest);
+      box-shadow: var(--focus-mask), var(--rest);
     }
     &[data-state="hover"] {
       background-color: color-mix(in srgb, var(--base), var(--layer) 8%);
@@ -210,7 +214,7 @@
         background-color: color-mix(in srgb, var(--base), var(--layer) 8%);
         box-shadow: var(--hover);
         &:focus-visible:not(:active, [data-state="pressed"], [data-variant="Text"], [data-variant="Outlined"]) {
-          box-shadow: 0 0 0 2px var(--ds-sys-color-surface), var(--hover);
+          box-shadow: var(--focus-mask), var(--hover);
         }
       }
     }
@@ -219,7 +223,7 @@
       background-color: color-mix(in srgb, var(--base), var(--layer) 12%);
       box-shadow: var(--rest);
       &[data-variant="Elevated"]:focus-visible {
-        box-shadow: 0 0 0 2px var(--ds-sys-color-surface), var(--rest);
+        box-shadow: var(--focus-mask), var(--rest);
       }
     }
     &:is(:disabled, [data-state="disabled"]) {

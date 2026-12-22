@@ -88,18 +88,30 @@ function comparison(bySize) {
 
 function wireButton(button, count) {
   // При касании :active может запаздывать, а :hover оставаться после отпускания.
+  let releasedOutside = false;
   button.onpointermove = event => {
     if (event.pointerType !== 'touch') button.removeAttribute('data-touch');
   };
   button.onpointerdown = event => {
+    releasedOutside = false;
     button.toggleAttribute('data-touch', event.pointerType === 'touch');
     if (event.isPrimary && event.pointerType === 'touch') button.dataset.state = 'pressed';
   };
   const release = event => {
     if (event.isPrimary && event.pointerType === 'touch') delete button.dataset.state;
   };
-  button.onpointerup = button.onpointercancel = button.onlostpointercapture = release;
-  button.onclick = count;
+  button.onpointerup = event => {
+    // При коротком сдвиге браузер может отправить click в точку начала касания.
+    if (event.isPrimary && event.pointerType === 'touch') {
+      releasedOutside = !button.contains(document.elementFromPoint(event.clientX, event.clientY));
+    }
+    release(event);
+  };
+  button.onpointercancel = button.onlostpointercapture = release;
+  button.onclick = event => {
+    if (!releasedOutside || event.detail === 0) count();
+    releasedOutside = false;
+  };
 }
 
 function details(size, { radii, spacing }) {
