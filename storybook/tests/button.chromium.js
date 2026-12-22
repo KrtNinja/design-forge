@@ -500,27 +500,74 @@ test('Сравнение всех цветов и размеров сохран�
   }
 });
 
-test('Elevated · фокус остаётся контрастным на каждой поверхности при наведении', async t => {
-  const page = await openStory(t, story);
-  await page.selectOption('[name="variant"]', 'Elevated');
-  const button = page.getByRole('button', { name: 'Сохранить', exact: true });
-  await page.locator('[name="icon-bounds"]').focus();
+// Для сравнения с вычисленным box-shadow браузер приводит тени из токенов к тому же формату.
+async function shadowLevels(stage) {
+  return stage.evaluate(el => {
+    const probe = document.createElement('span');
+    el.append(probe);
+    const values = [1, 2].map(n => {
+      probe.style.boxShadow = `var(--ds-sys-shadow-level${n})`;
+      return getComputedStyle(probe).boxShadow;
+    });
+    probe.remove();
+    return ['none', ...values];
+  });
+}
+
+async function checkFocusedStates(page, button, { theme, bg, shadows, id }) {
+  await page.mouse.move(1, 1);
+  await page.locator('[name=icon-bounds]').focus();
   await page.keyboard.press('Tab');
-  await button.hover();
   const box = await button.boundingBox();
+  const clip = {
+    x: Math.floor(box.x), y: Math.floor(box.y),
+    width: Math.ceil(box.width), height: Math.ceil(box.height) + 7,
+  };
+  for (const [i, state] of ['покой', 'наведение', 'нажатие'].entries()) {
+    if (i === 1) await button.hover();
+    if (i === 2) await page.keyboard.down('Space');
+    const label = id + ' · ' + state;
+    const [ink, shadow] = await button.evaluate(el => {
+      const style = getComputedStyle(el);
+      return [style.color, style.boxShadow];
+    });
+    // Перед обоими слоями тени может стоять маска, защищающая зазор.
+    assert.ok(shadow.endsWith(shadows[i]), label + ' · тень ' + shadow);
+    const image = PNG.sync.read(await page.screenshot({ clip }));
+    const fill = pixel(image, 6, box.height / 2);
+    const hex = '#' + ink.match(/\d+/g).map(v => Number(v).toString(16).padStart(2, '0')).join('');
+    assert.ok(contrast(hex, fill) >= 4.5, label + ' · подпись');
+    const at = delta => pixel(image, box.width / 2, Math.round(box.y + box.height) - clip.y + delta);
+    assert.equal(at(1), bg, label + ' · зазор');
+    assert.equal(at(2), color.focus[theme], label + ' · контур');
+    for (const adjacent of [at(1), at(4)]) assert.ok(contrast(adjacent, at(2)) >= 3, label);
+  }
+  await page.keyboard.up('Space');
+}
+
+test('Контраст и тени при фокусе, наведении и удержании пробела', async t => {
+  const page = await openStory(t, story, { reducedMotion: 'reduce' });
+  const button = page.getByRole('button', { name: 'Сохранить', exact: true });
+  const stage = page.locator('.live');
+  const surfaces = Object.keys(color).filter(key => key.startsWith('surface'));
   for (const theme of ['light', 'dark']) {
-    for (const surface of Object.keys(color).filter(k => k.startsWith('surface'))) {
-      const bg = color[surface][theme];
-      await page.locator('.live').evaluate((el, { theme, bg }) => {
-        el.dataset.scheme = theme;
-        el.style.setProperty('--stage-bg', bg);
-        el.style.backgroundColor = bg;
-      }, { theme, bg });
-      const image = PNG.sync.read(await page.screenshot());
-      const at = delta => pixel(image, box.x + box.width / 2, Math.round(box.y + box.height) + delta);
-      assert.equal(at(1), bg, theme + surface);
-      assert.equal(at(2), color.focus[theme]);
-      for (const adjacent of [at(1), at(4)]) assert.ok(contrast(adjacent, at(2)) >= 3, theme + surface);
+    await page.locator(`.scheme-picker [value="${theme}"]`).check();
+    const [none, low, high] = await shadowLevels(stage);
+    for (const variant of variants) {
+      await page.selectOption('[name=variant]', variant);
+      const elevated = variant === 'Elevated';
+      const raised = variant === 'Filled' || variant === 'Tonal';
+      const shadows = elevated ? [low, high, low] : [none, raised ? low : none, none];
+      for (const surface of elevated ? surfaces : ['surface']) {
+        const bg = color[surface][theme];
+        await stage.evaluate((el, value) => el.style.setProperty('--stage-bg', value), bg);
+        const all = ['surface', 'surface-dim', 'surface-container-highest'].includes(surface);
+        for (const role of all ? roles : ['default']) {
+          await page.selectOption('[name=tone]', role);
+          const id = [theme, variant, surface, role].join(' ');
+          await checkFocusedStates(page, button, { theme, bg, shadows, id });
+        }
+      }
     }
   }
 });
