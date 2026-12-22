@@ -80,6 +80,8 @@ function checkExample(root) {
   assert.deepEqual([...new Set(listed)].sort(), themes);
 
   const links = markdownLinks(index);
+  const button = 'components/button/README.md';
+  assert.ok(links.has(button), button);
   const resources = [...drawings.map(name => `icons/${name}.svg`), `fonts/${web.fontFile}`, 'fonts/OFL.txt'];
   for (const path of resources) {
     assert.ok(links.has(`../resources/${path}`), path);
@@ -168,4 +170,22 @@ test('Проверка замечает выход за пределы пере�
     writeFileSync(path, changed);
     assert.throws(() => checkExample(root), error);
   }
+});
+
+test('Кнопка доступна из оглавления, имена в спецификации ведут к целым токенам', t => {
+  const root = handoff(t);
+  const index = join(root, 'docs/README.md');
+  const spec = 'components/button/README.md';
+  const original = readFileSync(index, 'utf8');
+  writeFileSync(index, original.replace('](' + spec + ')', ']'));
+  assert.throws(() => checkExample(root), /components\/button/);
+  writeFileSync(index, original);
+  const file = join(root, 'docs', spec);
+  const text = readFileSync(file, 'utf8');
+  for (const name of ['ds.sys.color.primary.light', 'ds.sys.shadow.level1.0', 'ds.sys.measurement.space999']) {
+    writeFileSync(file, text + '\n`' + name + '`');
+    assert.throws(() => checkExample(root), error => error.message.includes(name));
+  }
+  rmSync(file);
+  assert.throws(() => checkExample(root), /components\/button/);
 });

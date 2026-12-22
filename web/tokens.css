@@ -51,10 +51,16 @@
   --ds-sys-color-focus: light-dark(#737373, #10BF6A);
   --ds-sys-color-success: #00855C;
   --ds-sys-color-on-success: #FFFFFF;
+  --ds-sys-color-success-container: light-dark(#AAF3D3, #005237);
+  --ds-sys-color-on-success-container: light-dark(#005237, #AAF3D3);
   --ds-sys-color-info: #0274E8;
   --ds-sys-color-on-info: #FFFFFF;
+  --ds-sys-color-info-container: light-dark(#D6E3FF, #00458E);
+  --ds-sys-color-on-info-container: light-dark(#00458E, #D6E3FF);
   --ds-sys-color-warning: #C15800;
   --ds-sys-color-on-warning: #FFFFFF;
+  --ds-sys-color-warning-container: light-dark(#FFDBC7, #763300);
+  --ds-sys-color-on-warning-container: light-dark(#763300, #FFDBC7);
   --ds-sys-measurement-space0: 0px;
   --ds-sys-measurement-space25: 2px;
   --ds-sys-measurement-space50: 4px;
