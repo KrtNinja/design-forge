@@ -1,16 +1,16 @@
 .button-guide {
-  & .button-settings, & .button-options, & .action-info {
+  & .button-settings, & .action-info {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: .5rem 2rem;
   }
-  & .button-settings { padding-inline: 1rem; background: var(--plane); color-scheme: only light; }
-  & .button-options {
-    flex-basis: 100%;
-    padding-block: .5rem;
-    border-block-start: var(--edge) solid var(--rule);
-    font-size: var(--data-size);
+  & .button-settings {
+    align-items: flex-end;
+    padding-inline: 1rem;
+    background: var(--plane);
+    color-scheme: only light;
+    & > label { margin-block-end: .75rem; }
   }
   & legend, & .action-info { color: var(--muted); }
   & .action-info {
@@ -22,15 +22,6 @@
   & output { font-weight: var(--emphasis); color: var(--accent); }
   &:has([name="text"][value="1.25"]:checked) .action-stage { --text-scale: 1.25; }
   &:has([name="text"][value="2"]:checked) .action-stage { --text-scale: 2; }
-
-  &:has([name="press-shape"]:checked) {
-    & .action:is(:enabled:active, [data-state="pressed"]) {
-      border-radius: var(--ds-sys-shape-corner-small);
-    }
-    @media (prefers-reduced-motion: no-preference) {
-      & button.action:enabled { transition: border-radius 100ms ease-out; }
-    }
-  }
 
   /* Маска обрезала бы линию на самой иконке. Показываем её квадрат поверх ряда. */
   &:has([name="icon-bounds"]:checked) .content:has(.icon) {
@@ -99,6 +90,9 @@
       mask: center / contain no-repeat;
     }
     &:enabled { cursor: pointer; }
+    @media (prefers-reduced-motion: no-preference) {
+      &:enabled { transition: border-radius 100ms ease-out; }
+    }
     &:is(:focus-visible, [data-state="focus"]) {
       outline: 2px solid var(--ds-sys-color-focus);
       outline-offset: 2px;
@@ -120,6 +114,7 @@
       }
     }
     &:is(:enabled:active, [data-state="pressed"]) {
+      border-radius: var(--ds-sys-shape-corner-small);
       background-color: color-mix(in srgb, var(--ds-sys-color-primary), black 12%);
       box-shadow: none;
     }

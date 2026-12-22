@@ -42,14 +42,10 @@ export const Button = {
         <label><input type="radio" name="text" value="1.25">125 %</label>
         <label><input type="radio" name="text" value="2">200 %</label>
       </fieldset>
-      <div class="button-options">
-        <label><input type="checkbox" name="press-shape">
-          Предложение · Радиус при нажатии ${radii.medium}&nbsp;→&nbsp;${radii.small}</label>
-        <label><input type="checkbox" name="icon-bounds">Показать границы иконок</label>
-      </div>
+      <label><input type="checkbox" name="icon-bounds">Показать границы иконок</label>
     </div>
     <div class="action-info">
-      <span>Размер S · Радиус в покое ${radii.medium} · Отступ по бокам ${spacing.space200}</span>
+      <span>Размер S · Радиус при нажатии ${radii.medium}&nbsp;→&nbsp;${radii.small} · Отступ по бокам ${spacing.space200}</span>
       <output>Нажатий: 0</output>
     </div>
     ${examples()}`;

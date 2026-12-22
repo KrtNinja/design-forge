@@ -13,7 +13,16 @@ function darken(hex, factor) {
     Math.round(parseInt(channel, 16) * factor).toString(16).padStart(2, '0')).join('').toUpperCase();
 }
 
+async function settledRadius(button) {
+  return button.evaluate(async el => {
+    await Promise.all(el.getAnimations().map(animation => animation.finished));
+    return getComputedStyle(el).borderRadius;
+  });
+}
+
 async function checkButton(page, button, theme, factor, focus) {
+  const radius = factor === 0.88 ? shape.corner.small : shape.corner.medium;
+  assert.equal(await settledRadius(button), radius + 'px');
   const box = await button.boundingBox();
   const image = PNG.sync.read(await page.screenshot());
   const fill = pixel(image, box.x + 5, box.y + box.height / 2);
@@ -21,11 +30,10 @@ async function checkButton(page, button, theme, factor, focus) {
   const style = await button.evaluate(el => {
     const s = getComputedStyle(el);
     return {
-      ink: s.color, radius: s.borderRadius, shadow: s.boxShadow,
+      ink: s.color, shadow: s.boxShadow,
       outline: s.outlineStyle === 'none' ? null : [s.outlineStyle, s.outlineWidth, s.outlineOffset],
     };
   });
-  assert.equal(style.radius, shape.corner.medium + 'px');
   assert.equal(style.ink, rgb(color['on-primary'][theme]));
   assert.ok(contrast(color['on-primary'][theme], fill) >= 4.5);
   assert.equal(style.shadow !== 'none', factor === 0.92);
@@ -64,6 +72,7 @@ for (const theme of ['light', 'dark']) {
     await checkButton(page, button, theme, 0.88, false);
     await page.mouse.move(1, 1);
     await page.mouse.up();
+    assert.equal(await settledRadius(button), shape.corner.medium + 'px');
     assert.equal(await output.innerText(), 'Нажатий: 2');
     await button.click();
     assert.equal(await output.innerText(), 'Нажатий: 3');
@@ -97,28 +106,32 @@ for (const theme of ['light', 'dark']) {
   });
 }
 
-test('Проба скругления меняет только нажатую кнопку и её образец', async t => {
-  const page = await openStory(t, story, { reducedMotion: 'reduce' });
-  const option = page.locator('[name="press-shape"]');
+test('Радиус меняется в обе стороны без сдвига, при ограничении движения — сразу', async t => {
+  const page = await openStory(t, story, { reducedMotion: 'no-preference' });
   const add = page.getByRole('button', { name: 'Добавить' });
-  const pressed = page.locator('.snapshots [data-state="pressed"]');
-  const radius = element => element.evaluate(el => getComputedStyle(el).borderRadius);
   const original = await add.boundingBox();
   const normal = shape.corner.medium + 'px';
   const small = shape.corner.small + 'px';
-  assert.equal(await radius(pressed), normal);
-  await option.check();
-  assert.equal(await radius(pressed), small);
-  assert.equal(await radius(add), normal);
+  const samples = await page.locator('.snapshots .action').evaluateAll(elements =>
+    Object.fromEntries(elements.map(el => [el.dataset.state, getComputedStyle(el).borderRadius])));
+  assert.deepEqual(samples, { rest: normal, hover: normal, focus: normal, pressed: small, disabled: normal });
+  assert.deepEqual(await add.evaluate(el => {
+    const s = getComputedStyle(el);
+    return [s.transitionProperty, s.transitionDuration, s.transitionTimingFunction];
+  }), ['border-radius', '0.1s', 'ease-out']);
   await add.focus();
-  await page.keyboard.down('Space');
-  assert.equal(await radius(add), small);
-  assert.deepEqual(await add.boundingBox(), original);
-  assert.equal(await radius(page.locator('button.action:disabled')), normal);
-  await page.keyboard.up('Space');
-  assert.equal(await radius(add), normal);
-  await option.uncheck();
-  assert.equal(await radius(pressed), normal);
+  for (const reducedMotion of ['no-preference', 'reduce']) {
+    await page.emulateMedia({ reducedMotion });
+    await page.keyboard.down('Space');
+    if (reducedMotion === 'reduce') {
+      assert.equal(await add.evaluate(el => getComputedStyle(el).transitionDuration), '0s');
+    }
+    assert.equal(await settledRadius(add), small);
+    assert.deepEqual(await add.boundingBox(), original);
+    assert.equal(await settledRadius(page.locator('button.action:disabled')), normal);
+    await page.keyboard.up('Space');
+    assert.equal(await settledRadius(add), normal);
+  }
 });
 
 test('Перенос подписи и иконка с обеих сторон при изменении размера текста', async t => {
@@ -186,6 +199,7 @@ test('Касание меняет заливку до отпускания, от
     await touch(event);
     // Chromium может удерживать :active ещё несколько кадров после касания.
     await page.waitForFunction(() => !document.querySelector('.button-guide button:active'), null, { timeout: 2000 });
+    assert.equal(await settledRadius(add), shape.corner.medium + 'px');
     assert.deepEqual(await add.evaluate(el => {
       const s = getComputedStyle(el);
       return [s.backgroundColor, s.boxShadow];
@@ -246,13 +260,9 @@ test('Радиус образца берётся из CSS, подпись из J
   await page.route('**/tokens.json', route => route.fulfill({ json: { [prefix]: ds } }));
   async function check() {
     await page.reload();
-    const label = await page.locator('.action-info span').innerText();
-    assert.ok(label.includes(`Радиус в покое ${ds.sys.shape.corner.medium} ·`), label);
+    const label = (await page.locator('.action-info span').innerText()).replaceAll('\u00a0', ' ');
+    assert.ok(label.includes(`Радиус при нажатии ${ds.sys.shape.corner.medium} → ${ds.sys.shape.corner.small} ·`), label);
     assert.equal(await page.locator('button.action').first().evaluate(el => getComputedStyle(el).borderRadius), radius + 'px');
-    const option = page.locator('[name="press-shape"]');
-    const caption = await option.evaluate(el => el.labels[0].innerText.replaceAll('\u00a0', ' '));
-    assert.ok(caption.endsWith(`${ds.sys.shape.corner.medium} → ${ds.sys.shape.corner.small}`), caption);
-    await option.check();
     const pressed = page.locator('.snapshots [data-state="pressed"]');
     assert.equal(await pressed.evaluate(el => getComputedStyle(el).borderRadius), (radius - 1) + 'px');
   }
