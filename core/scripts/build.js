@@ -1,6 +1,7 @@
-import { existsSync, mkdtempSync, realpathSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, lstatSync, mkdtempSync, realpathSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
-import { checks, configName, projectPrefix, readData } from './design.js';
+import { buttonTokens } from '../components/button/button.js';
+import { checks, parseObject, rules, configName, projectPrefix, readData } from './design.js';
 
 function colorTokens({ roles, themes }) {
   const tokens = {};
@@ -41,12 +42,19 @@ function build(directory, output) {
   if (basename(output) === configName || (target && existsSync(config) && realpathSync.native(config) === target)) {
     throw new Error(`${output} — выберите для результата путь, отличный от файла настроек`);
   }
-  for (const [topic, check] of Object.entries(checks)) {
-    const file = join(folder, topic + '.json');
-    data[topic] = readData(file, source => check(source, prefix));
+  const button = join(root, 'components', 'button.json');
+  const hasButton = lstatSync(button, { throwIfNoEntry: false });
+  function input(file, parse) {
+    const value = readData(file, parse);
     if (target && realpathSync.native(file) === target) {
       throw new Error(`${output} — выберите для результата путь, отличный от исходного файла`);
     }
+    return value;
+  }
+  for (const [topic, check] of Object.entries(checks)) {
+    const file = join(folder, topic + '.json');
+    if (topic === 'state' && !hasButton && !lstatSync(file, { throwIfNoEntry: false })) continue;
+    data[topic] = input(file, source => check(source, prefix));
   }
 
   const [base, emphasized] = data.typography;
@@ -56,8 +64,14 @@ function build(directory, output) {
     measurement: shortNames(data.spacing),
     shape: { corner: shortNames(data.shape) },
     ...data.elevation,
+    ...(data.state && { state: data.state }),
   };
-  return { [prefix]: { sys } };
+  const tokens = { sys };
+  if (hasButton) {
+    const schema = rules('components/button/rules/button.rules.json');
+    tokens.comp = input(button, source => buttonTokens(parseObject(source), schema, prefix, sys));
+  }
+  return { [prefix]: tokens };
 }
 
 function save(output, tokens) {

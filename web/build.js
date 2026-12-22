@@ -47,6 +47,52 @@ function shadow(layers, path, variable) {
   }).join(',\n    ') || 'none';
 }
 
+function buttonStyles(tokens, prefix) {
+  const button = tokens[prefix].comp.button;
+  const lines = [];
+  const roles = [];
+  const name = path => '--' + path.replaceAll('.', '-');
+  function emit(path, value) {
+    lines.push(`  ${name(path)}: ${value};`);
+  }
+  function visit(path, data) {
+    if (typeof data === 'object') {
+      for (const [key, child] of entries(data, path)) visit(path + '.' + key, child);
+      return;
+    }
+    if (typeof data === 'number') {
+      const unit = path.endsWith('.opacity') ? '%' : path.endsWith('.duration-ms') ? 'ms' : 'px';
+      return emit(path, number(data, path) + unit);
+    }
+    if (typeof data !== 'string') throw new Error(`Проверьте ${path}`);
+    if (/^(transparent|#[\da-f]{6}|ease(-in|-out|-in-out)?|linear)$/i.test(data)) return emit(path, data);
+    const ref = data.match(/^\{([a-z0-9-]+(?:\.[a-z0-9-]+)+)\}$/)?.[1];
+    if (!ref?.startsWith(prefix + '.') || ref.split('.').reduce((obj, key) =>
+      obj && Object.hasOwn(obj, key) ? obj[key] : undefined, tokens) === undefined) {
+      throw new Error(`${path} — проверьте ссылку ${data}`);
+    }
+    if (path.endsWith('.label-text')) {
+      for (const field of ['size', 'line-height', 'weight', 'tracking']) {
+        emit(path + '.' + field, `var(${name(ref)}-${field})`);
+      }
+    } else {
+      const suffix = ref.endsWith('.line-height') ? '-length' : '';
+      emit(path, `var(${name(ref)}${suffix})`);
+    }
+  }
+  visit(prefix + '.comp.button', button);
+  for (const [variant, style] of Object.entries(button)) {
+    const id = name(`${prefix}.comp.button.${variant}`);
+    for (const [role, overrides] of Object.entries(style.role ?? {})) {
+      const values = Object.keys(overrides).map(part =>
+        `  ${id}-${part}-color: var(${id}-role-${role}-${part}-color);`);
+      roles.push(`[data-button="${variant}" i][data-tone="${role}"] {\n${values.join('\n')}\n}`);
+    }
+  }
+  // Вычисляем var() на самой кнопке, где роль заменяет цвет подписи.
+  return [`:root, [data-scheme], [data-button] {\n${lines.join('\n')}\n}`, ...roles];
+}
+
 function css(tokens) {
   const roots = Object.keys(tokens ?? {});
   const [prefix] = roots;
@@ -73,6 +119,15 @@ function css(tokens) {
   }
   add('opacity-scrim', number(sys.opacity?.scrim, 'opacity.scrim') + '%');
 
+  if (sys.state) {
+    for (const [state, group] of entries(sys.state, 'state')) {
+      for (const [key, value] of entries(group, 'state.' + state)) {
+        const unit = key.endsWith('opacity') ? '%' : 'px';
+        add(`state-${state}-${key}`, number(value, `state.${state}.${key}`) + unit);
+      }
+    }
+  }
+
   const { emphasized, ...base } = sys.typescale ?? {};
   for (const [section, group] of [['typescale', base], ['typescale.emphasized', emphasized]]) {
     for (const [name, style] of entries(group, section)) {
@@ -83,6 +138,7 @@ function css(tokens) {
       if (size <= 0) throw new Error(`В ${path}.size нужно число больше нуля`);
       add(id + '-size', rem(size));
       add(id + '-line-height', `calc(${get('line-height')} / ${size})`);
+      if (tokens[prefix].comp?.button) add(id + '-line-height-length', rem(get('line-height')));
       add(id + '-weight', get('weight'));
       add(id + '-tracking', `calc(${get('tracking')}em / ${size})`);
     }
@@ -96,6 +152,7 @@ function css(tokens) {
   const shadows = entries(sys.shadow, 'shadow').map(([name, layers]) =>
     `  ${variable}shadow-${name}: ${shadow(layers, 'shadow.' + name, variable)};`);
   blocks.push(`:root, [data-scheme] {\n${shadows.join('\n')}\n}`);
+  if (tokens[prefix].comp?.button) blocks.push(...buttonStyles(tokens, prefix));
   return `/* Файл создан из tokens.json. Для обновления запустите web/build.js. */\n${blocks.join('\n\n')}\n`;
 }
 

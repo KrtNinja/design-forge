@@ -5,6 +5,13 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { customPalette, customScale } from './values.js';
 
+// Проект без кнопки передаёт только выбранные статьи и их ссылки.
+export function omitButton(root) {
+  const index = join(root, 'docs/README.md');
+  writeFileSync(index, readFileSync(index, 'utf8').replace(/^## Компоненты[^]*?(?=^## Основы)/m, ''));
+  rmSync(join(root, 'docs/components/button'), { recursive: true });
+}
+
 export function product(t) {
   const cwd = mkdtempSync(join(tmpdir(), 'product-'));
   t.after(() => rmSync(cwd, { recursive: true, force: true }));

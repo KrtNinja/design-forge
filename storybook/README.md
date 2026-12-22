@@ -37,7 +37,7 @@ node web/build.js storybook-static/tokens.json storybook-static/tokens.css
 
 ### В исходниках примера
 
-Если подбираете значения, [запустите Storybook](#запуск-storybook) в отдельной рабочей копии и меняйте [исходные JSON](../example-design/foundations/) и [SVG](../example-design/resources/icons/). После замены SVG обновите страницу.
+Если подбираете значения, [запустите Storybook](#запуск-storybook) в отдельной рабочей копии и меняйте [основы](../example-design/foundations/), [кнопку](../example-design/components/button.json) и [SVG](../example-design/resources/icons/). После замены SVG обновите страницу.
 
 Проверки перед сборкой Storybook рассчитаны на префикс `ds` в базовом примере. Другой префикс можно проверить [в готовой сборке](#в-готовой-сборке).
 

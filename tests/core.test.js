@@ -6,7 +6,7 @@ import { join, resolve, sep } from 'node:path';
 import test from 'node:test';
 import spacing from '../core/foundations/spacing/rules/spacing.rules.json' with { type: 'json' };
 import { checkDocs, checkHandoff, checkLinks, foundations } from './docs.js';
-import { product } from './product.js';
+import { product, omitButton } from './product.js';
 import { customPalette, customScale } from './values.js';
 
 test('Код, данные и документация ядра не ссылаются на REQUIREMENTS.md, example-design/, web/ и Storybook', () => {
@@ -95,11 +95,12 @@ function handoff(t, cwd) {
   const root = mkdtempSync(join(tmpdir(), 'handoff-'));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   cpSync(join(cwd, 'core/docs'), join(root, 'docs'), { recursive: true });
+  omitButton(root);
   cpSync(join(cwd, 'tokens.json'), join(root, 'tokens.json'));
   return root;
 }
 
-test('Все шесть статей и справочник доступны без ядра после переноса шаблонов', t => {
+test('Все семь статей и справочник доступны без ядра после переноса шаблонов', t => {
   const { cwd, build } = product(t);
   build();
   checkHandoff(handoff(t, cwd));

@@ -16,6 +16,7 @@ function copyDocs(directory) {
     const source = readFileSync(join(templates, path), 'utf8');
     // В статьях есть и полные имена, и отдельные ключи пути, и фрагмент JSON.
     const text = source.replaceAll('`ds.', '`' + prefix + '.')
+      .replaceAll('{ds.', '{' + prefix + '.')
       .replaceAll('`ds`', '`' + prefix + '`').replaceAll('"ds":', `"${prefix}":`);
     const file = join(destination, path);
     mkdirSync(dirname(file), { recursive: true });

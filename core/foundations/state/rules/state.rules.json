@@ -1,0 +1,8 @@
+{
+  "state": {
+    "hover": { "state-layer-opacity": "percentage" },
+    "pressed": { "state-layer-opacity": "percentage" },
+    "disabled": { "state-layer-opacity": "percentage" },
+    "focus-indicator": { "thickness": "positive", "outer-offset": "nonnegative" }
+  }
+}

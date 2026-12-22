@@ -7,7 +7,12 @@ import { checkBorder } from './button-border.js';
 import { openStory, pixel, rgb } from './browser.js';
 
 const story = 'компоненты-кнопка--button';
-const { color, measurement, shape, typescale } = JSON.parse(readFileSync('storybook-static/tokens.json')).ds.sys;
+const tokens = JSON.parse(readFileSync('storybook-static/tokens.json'));
+const { color, measurement, shape, typescale, state } = tokens.ds.sys;
+const spec = tokens.ds.comp.button;
+const read = ref => ref.slice(1, -1).split('.').reduce((data, key) => data[key], tokens);
+const sizes = { XS: spec.xsmall, S: spec.small, M: spec.medium };
+const opacity = key => state[key]['state-layer-opacity'] / 100;
 
 function darken(hex, factor) {
   return '#' + hex.slice(1).match(/../g).map(channel =>
@@ -95,7 +100,7 @@ for (const theme of ['light', 'dark']) {
         return channels;
       });
     });
-    for (const [i, alpha] of [0.12, 0.38].entries()) {
+    for (const [i, alpha] of [spec.filled.disabled.container.opacity / 100, opacity('disabled')].entries()) {
       const channels = paints[i];
       assert.equal(channels[3], Math.round(255 * alpha));
       // При хранении полупрозрачного пикселя браузер округляет каналы.
@@ -119,7 +124,7 @@ test('Радиус меняется в обе стороны без сдвига
   assert.deepEqual(await add.evaluate(el => {
     const s = getComputedStyle(el);
     return [s.transitionProperty, s.transitionDuration, s.transitionTimingFunction];
-  }), ['border-radius', '0.1s', 'ease-out']);
+  }), ['border-radius', spec.motion.shape['duration-ms'] / 1000 + 's', spec.motion.shape.easing]);
   await add.focus();
   for (const reducedMotion of ['no-preference', 'reduce']) {
     await page.emulateMedia({ reducedMotion });
@@ -236,7 +241,7 @@ test('При уменьшении текста свободное место д�
   for (const scale of [0.75, 2]) {
     await page.evaluate(factor => { document.documentElement.style.fontSize = factor * 100 + '%'; }, scale);
     const line = typescale['label-large']['line-height'] * scale;
-    const height = Math.max(40, line + 2 * measurement.space125);
+    const height = Math.max(spec.small.container['min-height'], line + 2 * read(spec.small['vertical-space']));
     assert.deepEqual(await add.evaluate(el => {
       const box = el.getBoundingClientRect();
       const icon = el.querySelector('.icon').getBoundingClientRect();
@@ -313,7 +318,8 @@ test('Радиус образца берётся из CSS, подпись из J
     body: css.replaceAll('--ds-', '--' + prefix + '-') +
       `\n:root { --${prefix}-sys-shape-corner-medium: ${radius}px; --${prefix}-sys-shape-corner-small: ${radius - 1}px; }`,
   }));
-  await page.route('**/tokens.json', route => route.fulfill({ json: { [prefix]: ds } }));
+  await page.route('**/tokens.json', route => route.fulfill({ contentType: 'application/json',
+    body: JSON.stringify({ [prefix]: ds }).replaceAll('{ds.', '{' + prefix + '.') }));
   async function check() {
     await page.reload();
     const label = (await page.locator('.action-info span').innerText()).replaceAll('\u00a0', ' ');
@@ -346,9 +352,11 @@ test('Все оформления, размеры и ширины, включа�
   assert.equal(await control('width').inputValue(), 'content');
   for (const variant of variants) {
     await control('variant').selectOption(variant);
-    for (const [size, height, x, y, gap, radius, down] of [
-      ['XS', 32, 12, 6, 4, 8, 4], ['S', 40, 16, 10, 8, 8, 4], ['M', 56, 24, 16, 8, 16, 8],
-    ]) {
+    for (const [size, data] of Object.entries(sizes)) {
+      const type = read(data['label-text']);
+      const line = type['line-height'];
+      const height = Math.max(data.container['min-height'], line + 2 * read(data['vertical-space']));
+      const down = read(data.pressed.container.shape);
       await control('size').selectOption(size);
       const metrics = await button.evaluate(el => {
         const s = getComputedStyle(el);
@@ -358,8 +366,9 @@ test('Все оформления, размеры и ширины, включа�
         return [box.height, icon.left - box.left, icon.top - box.top, label.left - icon.right,
           icon.width, parseFloat(s.borderRadius), parseFloat(s.borderWidth), parseFloat(s.fontSize)];
       });
-      assert.deepEqual(metrics, [height, x, y, gap, size === 'M' ? 24 : 20, radius,
-        variant === 'Outlined' ? 1 : 0, size === 'M' ? 16 : 14], variant + size);
+      assert.deepEqual(metrics, [height, read(data['leading-space']), (height - line) / 2,
+        read(data['icon-label-space']), read(data.icon.size), read(data.container.shape),
+        variant === 'Outlined' ? data.outlined.outline.width : 0, type.size], variant + size);
       assert.equal(await settledRadius(page.locator('.snapshots [data-state="pressed"]')), down + 'px');
     }
     await control('width').selectOption('wide');
@@ -414,13 +423,14 @@ test('Цвета и тени всех вариантов в обеих тема�
         assert.deepEqual(states.map(s => s.state), ['rest', 'hover', 'focus', 'pressed', 'disabled']);
         for (const s of states) {
           const disabled = s.state === 'disabled';
-          const alpha = { hover: .08, pressed: .12 }[s.state] || 0;
+          const alpha = { hover: opacity('hover'), pressed: opacity('pressed') }[s.state] || 0;
           const channels = hex => hex.slice(1).match(/../g).map(part => parseInt(part, 16));
           const layer = channels(filled ? '#000000' : ink);
           const bg = disabled ? channels(c('surface')) : channels(base);
           const translucent = outlined || variant === 'Text';
+          const dim = (spec[variant.toLowerCase()].disabled.container.opacity ?? 0) / 100;
           const expected = bg.map((v, i) => disabled ?
-            translucent ? v : v * .88 + channels(c('on-surface'))[i] * .12 :
+            translucent ? v : v * (1 - dim) + channels(c('on-surface'))[i] * dim :
             v * (1 - alpha) + layer[i] * alpha);
           s.fill.forEach((v, i) => assert.ok(Math.abs(v - expected[i]) <= 1.5, id + ' ' + s.state));
           assert.equal(s.focus, s.state === 'focus' ? 'solid' : 'none');
@@ -530,7 +540,7 @@ test('Сравнение всех цветов и размеров сохран�
     }));
     assert.equal(data.length, roles.length * variants.length + variants.length * 3);
     for (const sample of data) assert.ok(sample.fits, JSON.stringify({ width, ...sample }));
-    const keys = new Set(data.map(s => [s.tone, s.variant, s.size].join('/')));
+    const keys = new Set(data.map(s => [s.tone, s.button, s.size].join('/')));
     for (const v of variants) {
       for (const role of roles) assert.ok(keys.has(`${role}/${v}/M`));
       for (const size of ['XS', 'S', 'M']) assert.ok(keys.has(`info/${v}/${size}`));

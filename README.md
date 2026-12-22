@@ -23,9 +23,9 @@
 
 Для реализации интерфейса достаточно `docs/`, `resources/` и `tokens.json` одной версии оформления. Они должны находиться рядом. Ядро, исходные данные и повторная сборка не нужны.
 
-Откройте `docs/README.md` своего продукта. В [базовом примере](example-design/docs/README.md) с этой страницы доступны [справочник токенов](example-design/docs/tokens/README.md), правила применения шести основ, [иконки SVG и шрифт](example-design/docs/README.md#темы-и-ресурсы). Для веба [соберите CSS из готового файла](web/README.md).
+Откройте `docs/README.md` своего продукта. В [базовом примере](example-design/docs/README.md) с этой страницы доступны [справочник токенов](example-design/docs/tokens/README.md), правила применения семи основ, [иконки SVG и шрифт](example-design/docs/README.md#темы-и-ресурсы). Для веба [соберите CSS из готового файла](web/README.md).
 
-В [`tokens.json`](example-design/tokens.json) собраны цвета, стили текста, отступы, скругления, уровни глубины, тени и непрозрачность затемнения. Иконки хранятся отдельно в SVG.
+В [`tokens.json`](example-design/tokens.json) собраны цвета, стили текста, отступы, скругления, уровни глубины, тени, непрозрачность затемнения, состояния и токены кнопки. Иконки хранятся отдельно в SVG.
 
 ### Как воспроизвести готовое оформление
 
@@ -36,7 +36,7 @@
 ### Новое оформление
 
 1. Скопируйте [`core/`](core/) в корень проекта. Для повторной сборки укажите точные версии правил и инструментов.
-2. [Выберите префикс](core/tokens/README.md#как-выбрать-префикс). Подберите значения по [руководствам](#как-проверить-значения-продукта) или начните с [данных примера](example-design/). Поместите пять исходных файлов JSON из таблицы в `foundations/`, иконки — в `resources/icons/`, шрифты — в `resources/fonts/`. Если в командах указываете свои пути, [проверьте расположение файла настроек](core/tokens/README.md#как-выбрать-префикс).
+2. [Выберите префикс](core/tokens/README.md#как-выбрать-префикс). Подберите значения по [руководствам](#как-проверить-значения-продукта) или начните с [данных примера](example-design/). Поместите файлы JSON из таблицы в `foundations/`, [данные кнопки](core/components/button/README.md) — в `components/`, иконки — в `resources/icons/`, шрифты — в `resources/fonts/`. Если в командах указываете свои пути, [проверьте расположение файла настроек](core/tokens/README.md#как-выбрать-префикс).
 3. Из корня проекта [соберите токены](core/tokens/README.md#как-собрать-и-проверить-файл). Используйте Node.js 24. Устанавливать пакеты для сборки токенов не нужно.
 
    ```sh
@@ -64,8 +64,9 @@
 | [Скругления](core/foundations/shape/README.md) | [Радиусы](core/foundations/shape/README.md#своя-шкала) | [shape.json](example-design/foundations/shape.json) |
 | [Типографика](core/foundations/typography/README.md) | [Базовые и усиленные стили](core/foundations/typography/README.md#своя-шкала) | [typography.json](example-design/foundations/typography.json) |
 | [Отступы](core/foundations/spacing/README.md) | [Базовый шаг](core/foundations/spacing/README.md#своя-шкала) | [spacing.json](example-design/foundations/spacing.json) |
+| [Состояния](core/foundations/state/README.md) | Непрозрачность и контур фокуса | [state.json](example-design/foundations/state.json) |
 
-Сборка проверяет все пять файлов JSON. Чтобы проверить один файл или набор SVG, понадобятся Node.js 24 и папка `core/`.
+Сборка проверяет исходные файлы основ и [кнопки](example-design/components/button.json). Без кнопки `state.json` можно пропустить. Чтобы проверить один файл или набор SVG, понадобятся Node.js 24 и папка `core/`.
 
 - Для JSON нужна [настройка префикса](core/tokens/README.md#как-выбрать-префикс), если вы её меняли.
 - Для проверки структуры SVG нужен пакет [`saxes`](core/foundations/icons/README.md#проверка-svg). В этом репозитории его устанавливает `npm ci`.
@@ -79,6 +80,7 @@ node core/scripts/check.js svg resources/icons/*.svg
 node core/scripts/check.js shape foundations/shape.json
 node core/scripts/check.js typography foundations/typography.json
 node core/scripts/check.js spacing foundations/spacing.json
+node core/scripts/check.js state foundations/state.json
 ```
 
 Чтобы увидеть [все доступные отступы](core/foundations/spacing/README.md#проверьте-шкалу), добавьте `--show` в конец команды для `spacing`.
@@ -90,10 +92,10 @@ node core/scripts/check.js spacing foundations/spacing.json
 
 ### Обновление базового примера
 
-После изменения [исходных данных примера](example-design/foundations/), правил расчёта или [генератора CSS](web/build.js) обновите токены из корня репозитория. Понадобится Node.js 24 с npm.
+После изменения [основ](example-design/foundations/), [кнопки](example-design/components/button.json), правил расчёта или [генератора CSS](web/build.js) обновите токены из корня репозитория. Понадобится Node.js 24 с npm.
 
 ```sh
 npm run build-tokens
 ```
 
-Команда проверит пять исходных файлов JSON, обновит `example-design/tokens.json` и соберёт из него `web/tokens.css`. Включите изменения обоих файлов в тот же PR. [GitHub Actions](.github/workflows/tokens.yml) сравнит каждый файл с результатом сборки побайтно.
+Команда проверит исходные файлы JSON, обновит `example-design/tokens.json` и соберёт из него `web/tokens.css`. Включите изменения обоих файлов в тот же PR. [GitHub Actions](.github/workflows/tokens.yml) сравнит каждый файл с результатом сборки побайтно.

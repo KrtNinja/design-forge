@@ -1,0 +1,17 @@
+{
+  "variants": ["filled", "tonal", "elevated", "outlined", "text"],
+  "roles": ["primary", "secondary", "tertiary", "success", "warning", "error", "info"],
+  "sizes": ["xsmall", "small", "medium"],
+  "size": {
+    "container": { "min-height": "positive", "shape": "shape.corner" },
+    "label-text": "typescale",
+    "icon": { "size": "line-height" },
+    "leading-space": "measurement",
+    "trailing-space": "measurement",
+    "vertical-space": "measurement",
+    "icon-label-space": "measurement",
+    "outlined": { "outline": { "width": "positive" } },
+    "pressed": { "container": { "shape": "shape.corner" } }
+  },
+  "easing": ["ease-out", "ease-in-out", "linear", "ease-in", "ease"]
+}

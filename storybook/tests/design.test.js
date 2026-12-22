@@ -6,7 +6,7 @@ import type from '../../example-design/foundations/typography.json' with { type:
 import web from '../config/web.json' with { type: 'json' };
 import { primaryTextRoles } from '../color-palette.js';
 
-for (const topic of ['colors', 'typography', 'spacing', 'shape', 'elevation']) {
+for (const topic of ['colors', 'typography', 'spacing', 'shape', 'elevation', 'state']) {
   test(`Ядро проверяет файл оформления ${topic}.json`, () => {
     execFileSync(process.execPath, ['core/scripts/check.js', topic, `example-design/foundations/${topic}.json`]);
   });

@@ -1,17 +1,13 @@
 import { preview } from './preview.js';
 import { themePicker } from './color-palette.js';
-import { sign, textStyle } from './web.js';
+import { sign } from './web.js';
 import css from './button.css?raw';
 
 export default { title: 'Компоненты/Кнопка' };
 
 const variants = ['Filled', 'Tonal', 'Elevated', 'Outlined', 'Text'];
 const tones = ['primary', 'secondary', 'tertiary', 'success', 'warning', 'error', 'info'];
-const sizes = {
-  XS: ['medium', 'small', 'space150'],
-  S: ['medium', 'small', 'space200'],
-  M: ['large', 'medium', 'space300'],
-};
+const sizes = { XS: 'xsmall', S: 'small', M: 'medium' };
 const palette = { default: 'По умолчанию', ...Object.fromEntries(tones.map(role => [role, role])) };
 const options = choices => Object.fromEntries(choices.map(name => [name, name]));
 
@@ -42,19 +38,19 @@ function settings(themes) {
 function states() {
   const names = { rest: 'Покой', hover: 'Наведение', focus: 'Фокус', pressed: 'Нажатие', disabled: 'Недоступна' };
   return Object.entries(names).map(([state, name]) => `<li>
-    <span class="action" data-state="${state}" aria-hidden="true">Сохранить</span>
+    <span class="action" data-button="Filled" data-size="S" data-state="${state}" aria-hidden="true">Сохранить</span>
     <span>${name}</span>
   </li>`).join('');
 }
 
 function examples() {
-  const action = content => `<button class="action" type="button"><span class="content">${content}</span></button>`;
+  const action = content => `<button class="action" data-button="Filled" data-size="S" type="button"><span class="content">${content}</span></button>`;
   const label = '<span>Внести в список для чтения</span>';
   return `<div class="action-stage live">
     ${action('Сохранить')}
     ${action(sign('add') + '<span>Добавить</span>')}
     ${action('<span>Отправить</span>' + sign('mail'))}
-    <button class="action" type="button" disabled>Недоступно</button>
+    <button class="action" data-button="Filled" data-size="S" type="button" disabled>Недоступно</button>
   </div>
   <h2>Состояния</h2>
   <ul class="action-stage snapshots">${states()}</ul>
@@ -77,7 +73,7 @@ function comparison(bySize) {
     ${Object.entries(rows).map(([key, title]) => `<div class="sample-row">
       <strong>${title}</strong>
       ${columns.map(column => {
-        const attrs = bySize ? `data-variant="${key}" data-size="${column}"` : `data-variant="${column}" data-tone="${key}"`;
+        const attrs = bySize ? `data-button="${key}" data-size="${column}"` : `data-button="${column}" data-tone="${key}"`;
         return `<div class="sample-cell"><span class="cell-title">${column}</span>
           <span class="action" ${attrs}><span class="content">${sign('add')}<span>Ещё</span></span></span>
         </div>`;
@@ -123,18 +119,38 @@ function wireButton(button, count) {
   button.onclick = count;
 }
 
-function details(size, { radii, spacing }) {
-  const [normal, pressed, side] = sizes[size];
-  return `Размер ${size} · Радиус при нажатии ${radii[normal]} → ${radii[pressed]} · Отступ по бокам ${spacing[side]}`;
+function details(size, { tokens, prefix }) {
+  const data = tokens[prefix].comp.button[sizes[size]];
+  const read = ref => ref.slice(1, -1).split('.').reduce((node, key) => node[key], tokens);
+  const normal = read(data.container.shape);
+  const pressed = read(data.pressed.container.shape);
+  const start = read(data['leading-space']);
+  const end = read(data['trailing-space']);
+  return `Размер ${size} · Радиус при нажатии ${normal} → ${pressed} · Отступ по бокам ${start === end ? start : start + ' / ' + end}`;
 }
 
-// Имена токенов задаёт роль, сами значения и темы берёт браузер из CSS.
-const toneStyles = tones.map(role => `.button-guide .action[data-tone="${role}"] {
-  --fill: var(--ds-sys-color-${role});
-  --on-fill: var(--ds-sys-color-on-${role});
-  --container: var(--ds-sys-color-${role}-container);
-  --emphasis-ink: var(--ds-sys-color-on-${role}-container);
-}`).join('\n');
+// Одинаковые свойства оформления и размера связываем с переменными выбранной ветви CSS.
+function bind(selector, group, keys) {
+  const values = keys.map(key => `  --${key}: var(--ds-comp-button-${group}-${key});`);
+  return `.button-guide .action[${selector}] {\n${values.join('\n')}\n}`;
+}
+
+const variantStyles = variants.map(variant => bind(`data-button="${variant}"`, variant.toLowerCase(), [
+  'container-color', 'container-shadow', 'label-text-color', 'icon-color',
+  'focused-focus-indicator-color', 'focused-focus-indicator-thickness', 'focused-focus-indicator-outer-offset',
+  'hovered-state-layer-color', 'hovered-state-layer-opacity', 'hovered-container-shadow',
+  'pressed-state-layer-color', 'pressed-state-layer-opacity', 'pressed-container-shadow',
+  'disabled-container-shadow', 'disabled-container-color', 'disabled-label-text-color', 'disabled-label-text-opacity',
+  'disabled-icon-color', 'disabled-icon-opacity',
+  ...(['Filled', 'Elevated', 'Tonal'].includes(variant) ? ['disabled-container-opacity'] : []),
+  ...(variant === 'Outlined' ? ['outline-color', 'disabled-outline-color', 'disabled-outline-opacity'] : []),
+])).join('\n');
+
+const sizeStyles = Object.entries(sizes).map(([size, group]) => bind(`data-size="${size}"`, group, [
+  'container-min-height', 'container-shape', 'pressed-container-shape', 'icon-size',
+  'leading-space', 'trailing-space', 'vertical-space', 'icon-label-space', 'outlined-outline-width',
+  'label-text-size', 'label-text-line-height', 'label-text-weight', 'label-text-tracking',
+])).join('\n');
 
 export const Button = {
   name: 'Кнопка',
@@ -147,10 +163,7 @@ export const Button = {
     ${examples()}
     <h2>Все цвета</h2>${comparison(false)}
     <h2>Все размеры</h2>${comparison(true)}`;
-    const styles = `${css}
-      .button-guide .action { ${textStyle('label-large')} }
-      .button-guide .action[data-size="M"] { ${textStyle('title-medium')} }
-      ${toneStyles}`;
+    const styles = `${css}\n${variantStyles}\n${sizeStyles}`;
     return { html, css: styles };
   }),
   play({ canvasElement, loaded: { design } }) {
@@ -164,7 +177,7 @@ export const Button = {
       guide.dataset.width = value('width');
       guide.querySelector('.action-info span').textContent = details(size, design);
       for (const sample of guide.querySelectorAll('.action-stage .action')) {
-        Object.assign(sample.dataset, { variant, size, tone });
+        Object.assign(sample.dataset, { button: variant, size, tone });
       }
       for (const sample of guide.querySelectorAll('.colors .action')) sample.dataset.size = size;
       for (const sample of guide.querySelectorAll('.sizes .action')) sample.dataset.tone = tone;

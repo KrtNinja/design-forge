@@ -38,6 +38,7 @@ async function check(topic, files) {
       'node core/scripts/check.js typography typography.json\n' +
       'node core/scripts/check.js elevation elevation.json\n' +
       'node core/scripts/check.js spacing spacing.json [--show]\n' +
+      'node core/scripts/check.js state state.json\n' +
       'node core/scripts/check.js shape shape.json');
   }
 }

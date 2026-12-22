@@ -5,13 +5,14 @@ import { elevationScale, parseElevation } from '../foundations/elevation/scripts
 import { parseSpacing, spacingScale } from '../foundations/spacing/scripts/spacing.js';
 import { parseShape, shapeScale } from '../foundations/shape/scripts/shape.js';
 import { typeScale } from '../foundations/typography/scripts/typography.js';
+import { fields } from './fields.js';
 import { findDuplicateKey, isPrefix } from './parse-tokens.js';
 
 function isObject(value) {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
 }
 
-function parseObject(source) {
+export function parseObject(source) {
   const data = JSON.parse(source);
   if (!isObject(data)) throw new Error('Нужен объект JSON');
   const duplicate = findDuplicateKey(source);
@@ -84,6 +85,7 @@ function checkColors(source) {
 // Обе команды читают данные одинаково. Для сборки сохраняем результаты проверок и расчётов.
 export const checks = {
   colors: checkColors,
+  state: source => fields(parseObject(source), rules('foundations/state/rules/state.rules.json')).state,
   typography: (source, prefix) => typeScale(parseObject(source),
     rules('foundations/typography/rules/typography-roles.json'), scaleRules('typography', prefix)),
   spacing: (source, prefix) => spacingScale(parseSpacing(source), scaleRules('spacing', prefix)),

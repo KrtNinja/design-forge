@@ -24,7 +24,7 @@ ${Object.entries(web.guide).map(([key, value]) => `  --${key}: ${value};`).join(
 
 // Имена в шаблонах начинаются с ds. Значения переменных берёт браузер из tokens.css.
 export function tokenStyles(template, prefix) {
-  return template.replaceAll('var(--ds-sys-', `var(--${prefix}-sys-`);
+  return template.replaceAll('var(--ds-', `var(--${prefix}-`);
 }
 
 export function preview(className, createPage) {

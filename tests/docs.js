@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync, realpathSync } from 'node:fs';
 import { dirname, join, resolve, sep } from 'node:path';
 
-export const foundations = ['colors', 'typography', 'spacing', 'shape', 'elevation', 'icons'];
+export const foundations = ['colors', 'typography', 'spacing', 'shape', 'elevation', 'icons', 'state'];
 
 export function checkDocs(files) {
   for (const path of files) {
@@ -75,15 +75,17 @@ function checkNames(root, articles, tokens) {
     const section = file.split(sep)[1];
     const spec = section === 'components';
     const text = readFileSync(join(root, file), 'utf8');
-    for (const [, name] of text.matchAll(/`([^`\r\n]+)`/g)) {
+    for (const [, raw] of text.matchAll(/`([^`\r\n]+)`/g)) {
+      const name = raw.replace(/^\{(.+)\}$/, '$1');
       const keys = name.split('.');
       // Учитываем опечатки в префиксе или уровне, но пропускаем имена файлов вроде tokens.json.
       if (!spec && name === prefix + '.sys') continue;
-      const candidate = keys.length >= 3 && (keys[0] === prefix || keys.includes('sys'));
-      if (!candidate && keys[1] !== 'sys') continue;
+      const candidate = keys.length >= 3 && (keys[0] === prefix || keys.includes('sys') || keys.includes('comp'));
+      if (!candidate && !['sys', 'comp'].includes(keys[1])) continue;
       const message = `${file} → ${name}`;
       assert.equal(keys[0], prefix, message);
-      assert.match(name, /^[a-z0-9-]+\.sys\.[a-z0-9-]+(?:\.[a-z0-9-]+)+$/, message);
+      const component = spec && keys[1] === 'comp' && keys.length === 3 && keys[2] === file.split(sep)[2];
+      if (!component) assert.match(name, /^[a-z0-9-]+\.(sys|comp)\.[a-z0-9-]+(?:\.[a-z0-9-]+)+$/, message);
       // Общие статьи показывают пути для обеих тем даже в продукте с одной темой.
       if ((section === 'tokens' || section === 'foundations') && keys[2] === 'color' && keys.length === 5) {
         assert.ok(['light', 'dark'].includes(keys.pop()), message);
@@ -95,7 +97,7 @@ function checkNames(root, articles, tokens) {
         assert.ok(value !== null && typeof value === 'object' && Object.hasOwn(value, key), message);
         value = value[key];
       }
-      assert.ok(isToken(value), message);
+      assert.ok(component ? value && typeof value === 'object' : isToken(value), message);
     }
   }
 }

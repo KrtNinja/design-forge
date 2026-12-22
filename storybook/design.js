@@ -58,7 +58,7 @@ export async function loadDesign() {
   const scheme = readScheme(prefix);
   const { emphasized, ...base } = sys.typescale;
   return {
-    prefix, web, scheme, themes: colorThemes(scheme), sourceColors: sys.color,
+    tokens, prefix, web, scheme, themes: colorThemes(scheme), sourceColors: sys.color,
     type: { ...named(base, `${prefix}.sys.typescale.`), ...named(emphasized, `${prefix}.sys.typescale.emphasized.`) },
     spacing: sys.measurement,
     radii: sys.shape.corner,

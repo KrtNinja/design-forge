@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import test from 'node:test';
 import { projectPrefix } from '../core/scripts/design.js';
 import { checkHandoff } from './docs.js';
-import { product } from './product.js';
+import { product, omitButton } from './product.js';
 
 function setPrefix({ cwd, data, write }, prefix) {
   writeFileSync(join(cwd, '.designconfig.json'), JSON.stringify({ prefix }));
@@ -124,6 +124,7 @@ for (const prefix of ['ds', 'alpha', 'tokens']) {
     const root = mkdtempSync(join(tmpdir(), 'handoff-'));
     t.after(() => rmSync(root, { recursive: true, force: true }));
     cpSync(join(cwd, 'docs'), join(root, 'docs'), { recursive: true });
+    omitButton(root);
     const spec = join(root, 'docs/components/entry');
     mkdirSync(spec, { recursive: true });
     const file = join(spec, 'README.md');

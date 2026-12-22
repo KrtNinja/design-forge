@@ -85,6 +85,20 @@ test('При изменении исходных данных Storybook обно
   assert.equal(readFileSync(output, 'utf8'), tokens);
   assert.equal(readFileSync(styles, 'utf8'), generated);
 
+  writeFileSync(source, '{"ds.sys.measurement.space100":6}');
+  const component = join(root, 'example-design/components/button.json');
+  const definition = JSON.parse(readFileSync(component));
+  const originalHeight = definition.button.small.container['min-height'];
+  definition.button.small.container['min-height'] = 53;
+  writeFileSync(component, JSON.stringify(definition));
+  change(component);
+  assert.equal(messages.pop().type, 'full-reload');
+  assert.match(readFileSync(styles, 'utf8'), /-small-container-min-height: 53px;/);
+  definition.button.small.container['min-height'] = originalHeight;
+  writeFileSync(component, JSON.stringify(definition));
+  change(component);
+  assert.equal(messages.pop().type, 'full-reload');
+
   const config = join(root, 'example-design/.designconfig.json');
   writeFileSync(config, '{"prefix":"alpha"}');
   change(config);
@@ -215,9 +229,9 @@ test('Storybook читает готовый tokens.json при каждом от
       const original = await render(story);
       const system = data.ds;
       for (const prefix of ['alpha', 'a-2']) {
-        data = { [prefix]: system };
+        data = JSON.parse(JSON.stringify({ [prefix]: system }).replaceAll('{ds.', '{' + prefix + '.'));
         const expected = original.replaceAll('ds.sys.', prefix + '.sys.')
-          .replaceAll('--ds-sys-', `--${prefix}-sys-`).replace('data-prefix="ds"', `data-prefix="${prefix}"`);
+          .replaceAll('--ds-', `--${prefix}-`).replace('data-prefix="ds"', `data-prefix="${prefix}"`);
         assert.equal(await render(story), expected, story.name);
       }
     }
