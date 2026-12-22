@@ -258,6 +258,15 @@ test('В режиме принудительных цветов граница �
   }), ['1px', '2px', '2px', 'none']);
   // Дополнительный слой может закрыть границу, даже если она есть в стилях.
   const image = PNG.sync.read(await page.screenshot());
+  const icon = await add.locator('.icon').boundingBox();
+  const background = pixel(image, icon.x - 3, icon.y + icon.height / 2);
+  let visible = 0;
+  for (let x = 1; x < icon.width - 1; x++) {
+    for (let y = 1; y < icon.height - 1; y++) {
+      if (pixel(image, icon.x + x, icon.y + y) !== background) visible++;
+    }
+  }
+  assert.ok(visible > 0 && visible < (icon.width - 2) * (icon.height - 2), 'Должен быть виден рисунок SVG');
   const bottom = Math.round(original.y + original.height);
   const at = delta => pixel(image, original.x + original.width / 2, bottom + delta);
   assert.notEqual(at(-1), at(-2), 'Граница слилась с заливкой');
@@ -400,4 +409,50 @@ test('Цвета и тени всех вариантов в обеих тема�
       }
     }
   }
+});
+
+test('Отпускание касания за краем кнопки отменяет только это действие', async t => {
+  for (const isMobile of [true, false]) {
+    const page = await openStory(t, story, { hasTouch: true, isMobile, viewport: { width: 820, height: 1100 } });
+    const button = page.getByRole('button', { name: 'Сохранить', exact: true });
+    const output = page.locator('.action-info output');
+    const box = await button.boundingBox();
+    const session = await page.context().newCDPSession(page);
+    const y = box.y + box.height / 2;
+    const touch = (type, x) => session.send('Input.dispatchTouchEvent', {
+      type, touchPoints: x === undefined ? [] : [{ x, y }],
+    });
+    await touch('touchStart', box.x + 2);
+    await touch('touchMove', box.x - 4);
+    await touch('touchEnd');
+    // Chromium может синтезировать click в начальной точке короткого перемещения.
+    await page.waitForTimeout(350);
+    assert.equal(await output.innerText(), 'Нажатий: 0');
+    await button.focus();
+    await page.keyboard.press('Enter');
+    await button.tap();
+    await page.waitForFunction(() => document.querySelector('.action-info output').value === 'Нажатий: 2',
+      null, { timeout: 2000 });
+  }
+});
+
+test('Elevated · при нажатии и смене темы тень не попадает в зазор фокуса', async t => {
+  const page = await openStory(t, story, { reducedMotion: 'reduce' });
+  await page.selectOption('[name="variant"]', 'Elevated');
+  const button = page.getByRole('button', { name: 'Сохранить', exact: true });
+  await page.locator('[name="icon-bounds"]').focus();
+  await page.keyboard.press('Tab');
+  await button.hover();
+  await page.keyboard.down('Space');
+  for (const theme of ['light', 'dark']) {
+    await page.locator('.button-guide > section').evaluate((el, name) => { el.dataset.scheme = name; }, theme);
+    const box = await button.boundingBox();
+    const image = PNG.sync.read(await page.screenshot());
+    const at = delta => pixel(image, box.x + box.width / 2, Math.round(box.y + box.height) + delta);
+    assert.equal(at(0), color.surface[theme]);
+    assert.equal(at(1), color.surface[theme]);
+    assert.equal(at(2), color.focus[theme]);
+    for (const bg of [at(1), at(4)]) assert.ok(contrast(bg, at(2)) >= 3);
+  }
+  await page.keyboard.up('Space');
 });
