@@ -14,7 +14,7 @@
 
 Начните со строчной латинской буквы. Дальше допустимы строчные латинские буквы и цифры. Слова можно разделить одним дефисом, например `alpha-2`.
 
-В `spacing.json`, `shape.json` и `typography.json` замените первый сегмент каждого полного имени. Например, для `alpha` ключ базового шага — `alpha.sys.measurement.space100`. В `components/button.json` замените префикс в значениях ссылок. В `colors.json`, `state.json` и `elevation.json` полных имён нет.
+В `spacing.json`, `shape.json` и `typography.json` замените первый сегмент каждого полного имени. Например, для `alpha` ключ базового шага — `alpha.sys.measurement.space100`. Во всех [ссылках на токены](../docs/tokens/README.md#ссылки) замените префикс внутри скобок, например `{ds.sys.color.primary}` на `{alpha.sys.color.primary}`. В `colors.json`, `state.json` и `elevation.json` полных имён нет.
 
 Проверка JSON и сборка ищут `.designconfig.json` рядом с папкой исходных данных. При [копировании шаблонов](../README.md#как-скопировать-шаблоны) команда ищет тот же файл рядом с целевой папкой и подставляет префикс автоматически. Чтобы все команды читали одну настройку, разместите `foundations/`, `components/` и `docs/` рядом с `.designconfig.json`.
 
