@@ -302,7 +302,7 @@ const variants = ['Filled', 'Tonal', 'Elevated', 'Outlined', 'Text'];
 const roles = ['default', 'primary', 'secondary', 'tertiary', 'success', 'warning', 'error', 'info'];
 
 test('Все оформления, размеры и ширины, включая очень короткую подпись', async t => {
-  const page = await openStory(t, story);
+  const page = await openStory(t, story, { reducedMotion: 'reduce' });
   const control = name => page.locator(`[name="${name}"]`);
   const button = page.getByRole('button', { name: 'Добавить', exact: true });
   assert.equal(await control('variant').count(), 1);

@@ -5,6 +5,25 @@
     align-items: center;
     gap: .5rem 2rem;
   }
+  & .button-selects {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+    gap: .75rem;
+    inline-size: 100%;
+    padding-block-start: 1rem;
+
+    & label { display: grid; gap: .25rem; min-inline-size: 0; color: var(--muted); font-size: var(--data-size); }
+    & select {
+      font: inherit;
+      color: var(--guide-text);
+      background: var(--guide-background);
+      border: 1px solid var(--rule);
+      border-radius: .375rem;
+      padding: .5rem;
+      inline-size: 100%;
+      min-inline-size: 0;
+    }
+  }
   & .button-settings {
     align-items: flex-end;
     padding-inline: 1rem;
@@ -20,8 +39,8 @@
     font-variant-numeric: tabular-nums;
   }
   & output { font-weight: var(--emphasis); color: var(--accent); }
-  &:has([name="text"][value="1.25"]:checked) .action-stage { --text-scale: 1.25; }
-  &:has([name="text"][value="2"]:checked) .action-stage { --text-scale: 2; }
+  &:has([name="text"][value="1.25"]:checked) :is(.action-stage, .comparison) { --text-scale: 1.25; }
+  &:has([name="text"][value="2"]:checked) :is(.action-stage, .comparison) { --text-scale: 2; }
 
   /* Маска обрезала бы линию на самой иконке. Показываем её квадрат поверх ряда. */
   &:has([name="icon-bounds"]:checked) .content:has(.icon) {
@@ -50,7 +69,9 @@
     background: var(--ds-sys-color-surface);
     color: var(--ds-sys-color-on-surface);
   }
-  & .narrow { align-items: start; }
+  &[data-width="wide"] .action-stage .action { inline-size: 100%; }
+  &[data-width="wide"] .snapshots li { inline-size: 100%; }
+  & .narrow { align-items: flex-start; }
   & .narrow .action { max-inline-size: min(100%, 200px); }
   & .snapshots li {
     display: grid;
@@ -60,28 +81,107 @@
     font-size: var(--data-size);
   }
 
+  & .comparison {
+    container-type: inline-size;
+    margin-block-start: .75rem;
+    padding: .5rem 1rem;
+    background: var(--ds-sys-color-surface);
+    color: var(--ds-sys-color-on-surface);
+    font-size: var(--data-size);
+  }
+  & .sample-row {
+    display: grid;
+    grid-template-columns: 7rem repeat(5, minmax(0, 1fr));
+    align-items: center;
+    gap: 1rem;
+    text-align: center;
+    padding-block: 1rem;
+    & > :first-child { text-align: start; }
+    & + .sample-row { border-top: 1px solid color-mix(in srgb, currentColor 14%, transparent); }
+  }
+  & .sizes .sample-row { grid-template-columns: 7rem repeat(3, minmax(0, 1fr)); }
+  & .sample-cell { display: grid; justify-items: center; gap: .5rem; min-inline-size: 0; }
+  & .cell-title { display: none; }
+  & .headings, & .cell-title { color: var(--ds-sys-color-on-surface-variant); }
+
+  @container (width < 46rem) {
+    & .comparison .sample-row {
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+      & strong { grid-column: 1 / -1; }
+    }
+    & .comparison .headings { display: none; }
+    & .cell-title { display: block; }
+  }
+
   & .action {
+    --x: var(--ds-sys-measurement-space200);
+    --y: var(--ds-sys-measurement-space125);
+    --gap: var(--ds-sys-measurement-space100);
+    --pressed: var(--ds-sys-shape-corner-small);
+    --stroke: 0px;
+    --base: var(--fill, var(--ds-sys-color-primary));
+    --layer: black;
+    --rest: none;
+    --hover: var(--ds-sys-shadow-level1);
+
     box-sizing: border-box;
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    inline-size: fit-content;
+    min-inline-size: 0;
     max-inline-size: 100%;
     min-block-size: 40px;
-    padding: var(--ds-sys-measurement-space125) var(--ds-sys-measurement-space200);
-    border: 0;
+    padding: calc(var(--y) - var(--stroke)) calc(var(--x) - var(--stroke));
+    border: var(--stroke) solid var(--ds-sys-color-outline);
     border-radius: var(--ds-sys-shape-corner-medium);
     font-family: var(--font);
     text-align: center;
     overflow-wrap: anywhere;
-    color: var(--ds-sys-color-on-primary);
-    background-color: var(--ds-sys-color-primary);
+    color: var(--on-fill, var(--ds-sys-color-on-primary));
+    background-color: var(--base);
+    box-shadow: var(--rest);
 
+    &[data-size="XS"] {
+      min-block-size: 32px;
+      --x: var(--ds-sys-measurement-space150);
+      --y: var(--ds-sys-measurement-space75);
+      --gap: var(--ds-sys-measurement-space50);
+    }
+    &[data-size="M"] {
+      min-block-size: 56px;
+      --x: var(--ds-sys-measurement-space300);
+      --y: var(--ds-sys-measurement-space200);
+      --pressed: var(--ds-sys-shape-corner-medium);
+      border-radius: var(--ds-sys-shape-corner-large);
+    }
+    &[data-variant="Tonal"] {
+      --base: var(--container, var(--ds-sys-color-secondary-container));
+      --layer: currentColor;
+      color: var(--emphasis-ink, var(--ds-sys-color-on-secondary-container));
+    }
+    &:is([data-variant="Elevated"], [data-variant="Outlined"], [data-variant="Text"]) {
+      --layer: currentColor;
+      color: var(--emphasis-ink, var(--ds-sys-color-on-surface));
+    }
+    &[data-variant="Elevated"] {
+      --base: var(--ds-sys-color-surface-container-low);
+      --rest: var(--ds-sys-shadow-level1);
+      --hover: var(--ds-sys-shadow-level2);
+    }
+    &:is([data-variant="Outlined"], [data-variant="Text"]) {
+      --base: transparent;
+      --hover: none;
+    }
+    &[data-variant="Outlined"] { --stroke: 1px; }
     & .content {
       display: inline-flex;
       align-items: flex-start;
-      gap: var(--ds-sys-measurement-space100);
+      gap: var(--gap);
       min-inline-size: 0;
+      max-inline-size: 100%;
     }
+    & .content span { min-inline-size: 0; }
     & .icon {
       flex: none;
       inline-size: 1lh;
@@ -97,38 +197,47 @@
       outline: 2px solid var(--ds-sys-color-focus);
       outline-offset: 2px;
     }
-    &:is(:enabled:hover:where(:not([data-touch])), [data-state="hover"]) {
-      background-color: color-mix(in srgb, var(--ds-sys-color-primary), black 8%);
-      box-shadow: var(--ds-sys-shadow-level1);
+    /* Только тень требует непрозрачного зазора внутри контура. */
+    &[data-variant="Elevated"]:is(:focus-visible, [data-state="focus"]) {
+      box-shadow: 0 0 0 2px var(--ds-sys-color-surface), var(--rest);
+    }
+    &[data-state="hover"] {
+      background-color: color-mix(in srgb, var(--base), var(--layer) 8%);
+      box-shadow: var(--hover);
     }
     @media (hover: hover) {
-      &:enabled:hover:focus-visible:not(:active, [data-state="pressed"], [data-touch]) {
-        /* Тень остаётся за контуром. Зазор сохраняет цвет площадки. */
-        box-shadow: 0 0 0 2px var(--ds-sys-color-surface), var(--ds-sys-shadow-level1);
-      }
-    }
-    @media (hover: none) {
-      &:enabled:hover {
-        background-color: var(--ds-sys-color-primary);
-        box-shadow: none;
+      &:enabled:hover:where(:not([data-touch])) {
+        background-color: color-mix(in srgb, var(--base), var(--layer) 8%);
+        box-shadow: var(--hover);
+        &:focus-visible:not(:active, [data-state="pressed"], [data-variant="Text"], [data-variant="Outlined"]) {
+          box-shadow: 0 0 0 2px var(--ds-sys-color-surface), var(--hover);
+        }
       }
     }
     &:is(:enabled:active, [data-state="pressed"]) {
-      border-radius: var(--ds-sys-shape-corner-small);
-      background-color: color-mix(in srgb, var(--ds-sys-color-primary), black 12%);
-      box-shadow: none;
+      border-radius: var(--pressed);
+      background-color: color-mix(in srgb, var(--base), var(--layer) 12%);
+      box-shadow: var(--rest);
+      &[data-variant="Elevated"]:focus-visible {
+        box-shadow: 0 0 0 2px var(--ds-sys-color-surface), var(--rest);
+      }
     }
     &:is(:disabled, [data-state="disabled"]) {
-      background-color: color-mix(in srgb, var(--ds-sys-color-on-surface) 12%, transparent);
+      --dim: color-mix(in srgb, var(--ds-sys-color-on-surface) 12%, transparent);
+      background-color: var(--dim);
+      border-color: var(--dim);
       color: color-mix(in srgb, var(--ds-sys-color-on-surface) 38%, transparent);
       opacity: 1;
+      box-shadow: none;
+      &:is([data-variant="Outlined"], [data-variant="Text"]) { background-color: transparent; }
     }
     @media (forced-colors: active) {
-      border: 1px solid ButtonText;
-      padding: calc(var(--ds-sys-measurement-space125) - 1px) calc(var(--ds-sys-measurement-space200) - 1px);
+      --stroke: 1px;
+      border-color: ButtonText;
       &:is(:disabled, [data-state="disabled"]) { border-color: GrayText; }
       &:is(:focus-visible, [data-state="focus"]) { outline: 2px solid Highlight; }
       & .icon { forced-color-adjust: none; background-color: ButtonText; }
+      &:is(:disabled, [data-state="disabled"]) .icon { background-color: GrayText; }
     }
   }
 }
