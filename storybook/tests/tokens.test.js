@@ -105,6 +105,16 @@ test('Ошибка сборки CSS сохраняет исходные токе
   for (const bad of ['', 'Alpha', '1a', 'a.b', 'a--b', 'a-', 'a b', 'а']) {
     reject(JSON.stringify({ [bad]: tokens.ds }), /префикс/);
   }
+  for (const [ref, reason] of [
+    ['{ds.sys.color.missing}', /missing/],
+    ['{ds.comp.button.outlined.icon.color}', /цикл/],
+    ['{ds.comp.button.outlined}', /ссылку/],
+    ['{other.sys.color.primary}', /ссылку/],
+  ]) {
+    const broken = structuredClone(tokens);
+    broken.ds.comp.button.outlined['label-text'].color = ref;
+    reject(JSON.stringify(broken), reason);
+  }
   tokens.ds.sys.shadow.level2[0].blur = null;
   reject(JSON.stringify(tokens), /shadow\.level2\[0\]\.blur/);
   tokens.ds.sys.color.primary = { light: 'не цвет' };

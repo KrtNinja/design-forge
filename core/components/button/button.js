@@ -51,7 +51,7 @@ export function buttonTokens(source, rules, prefix, sys) {
     if (type === 'layer-color' && /^#[0-9a-f]{6}$/i.test(value)) return value;
     if (type === 'easing' && rules.easing.includes(value)) return value;
     const ref = `{${value}}`;
-    if (type.startsWith(prefix + '.') && value === type) return ref;
+    if ((type.startsWith(prefix + '.sys.') || type.startsWith(prefix + '.comp.')) && value === type) return ref;
     if (type === 'line-height') {
       const size = path.split('.')[1];
       if (value === source.button[size]['label-text'] + '.line-height') return ref;

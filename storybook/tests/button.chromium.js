@@ -1,14 +1,17 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { mkdtempSync, rmSync, writeFileSync, readFileSync } from 'node:fs';
 import test from 'node:test';
 import { PNG } from 'pngjs';
 import { contrast } from '../../core/foundations/colors/scripts/color-contrast.js';
-import { checkBorder } from './button-border.js';
+import { checkBorder, focusStart, focusEnd, focusDimensions } from './button-border.js';
 import { openStory, pixel, rgb } from './browser.js';
 
 const story = 'компоненты-кнопка--button';
 const tokens = JSON.parse(readFileSync('storybook-static/tokens.json'));
-const { color, measurement, shape, typescale, state } = tokens.ds.sys;
+const { color, state } = tokens.ds.sys;
 const spec = tokens.ds.comp.button;
 const read = ref => ref.slice(1, -1).split('.').reduce((data, key) => data[key], tokens);
 const sizes = { XS: spec.xsmall, S: spec.small, M: spec.medium };
@@ -26,8 +29,9 @@ async function settledRadius(button) {
   });
 }
 
-async function checkButton(page, button, theme, factor, focus) {
-  const radius = factor === 0.88 ? shape.corner.small : shape.corner.medium;
+async function checkButton(page, button, theme, mode, focus) {
+  const factor = mode === 'rest' ? 1 : 1 - opacity(mode);
+  const radius = read((mode === 'pressed' ? spec.small.pressed : spec.small).container.shape);
   assert.equal(await settledRadius(button), radius + 'px');
   const box = await button.boundingBox();
   const image = PNG.sync.read(await page.screenshot());
@@ -42,14 +46,14 @@ async function checkButton(page, button, theme, factor, focus) {
   });
   assert.equal(style.ink, rgb(color['on-primary'][theme]));
   assert.ok(contrast(color['on-primary'][theme], fill) >= 4.5);
-  assert.equal(style.shadow !== 'none', factor === 0.92);
-  assert.deepEqual(style.outline, focus ? ['solid', '2px', '2px'] : null);
+  assert.equal(style.shadow !== 'none', mode === 'hover');
+  assert.deepEqual(style.outline, focus ? ['solid', ...focusDimensions] : null);
   if (focus) {
     // Внизу тень ближе всего к внутренней стороне контура.
     const at = delta => pixel(image, box.x + box.width / 2, Math.round(box.y + box.height) + delta);
-    assert.equal(at(1), color.surface[theme]);
-    assert.equal(at(3), color.focus[theme]);
-    for (const background of [at(1), at(4)]) assert.ok(contrast(at(3), background) >= 3);
+    assert.equal(at(focusStart - 1), color.surface[theme]);
+    assert.equal(at(focusStart), color.focus[theme]);
+    for (const background of [at(focusStart - 1), at(focusEnd)]) assert.ok(contrast(at(focusStart), background) >= 3);
   }
 }
 
@@ -59,26 +63,26 @@ for (const theme of ['light', 'dark']) {
     await page.locator(`.scheme-picker [value="${theme}"]`).check();
     const button = page.getByRole('button', { name: 'Сохранить', exact: true });
     const output = page.locator('.action-info output');
-    await checkButton(page, button, theme, 1, false);
+    await checkButton(page, button, theme, 'rest', false);
     await page.locator('[name="icon-bounds"]').focus();
     await page.keyboard.press('Tab');
-    await checkButton(page, button, theme, 1, true);
+    await checkButton(page, button, theme, 'rest', true);
     await button.hover();
-    await checkButton(page, button, theme, 0.92, true);
+    await checkButton(page, button, theme, 'hover', true);
     await page.keyboard.down('Space');
-    await checkButton(page, button, theme, 0.88, true);
+    await checkButton(page, button, theme, 'pressed', true);
     await page.keyboard.up('Space');
     assert.equal(await output.innerText(), 'Нажатий: 1');
     await page.keyboard.press('Enter');
     assert.equal(await output.innerText(), 'Нажатий: 2');
     await page.mouse.click(1, 1);
     await button.hover();
-    await checkButton(page, button, theme, 0.92, false);
+    await checkButton(page, button, theme, 'hover', false);
     await page.mouse.down();
-    await checkButton(page, button, theme, 0.88, false);
+    await checkButton(page, button, theme, 'pressed', false);
     await page.mouse.move(1, 1);
     await page.mouse.up();
-    assert.equal(await settledRadius(button), shape.corner.medium + 'px');
+    assert.equal(await settledRadius(button), read(spec.small.container.shape) + 'px');
     assert.equal(await output.innerText(), 'Нажатий: 2');
     await button.click();
     assert.equal(await output.innerText(), 'Нажатий: 3');
@@ -116,8 +120,8 @@ test('Радиус меняется в обе стороны без сдвига
   const page = await openStory(t, story, { reducedMotion: 'no-preference' });
   const add = page.getByRole('button', { name: 'Добавить' });
   const original = await add.boundingBox();
-  const normal = shape.corner.medium + 'px';
-  const small = shape.corner.small + 'px';
+  const normal = read(spec.small.container.shape) + 'px';
+  const small = read(spec.small.pressed.container.shape) + 'px';
   const samples = await page.locator('.snapshots .action').evaluateAll(elements =>
     Object.fromEntries(elements.map(el => [el.dataset.state, getComputedStyle(el).borderRadius])));
   assert.deepEqual(samples, { rest: normal, hover: normal, focus: normal, pressed: small, disabled: normal });
@@ -142,7 +146,7 @@ test('Радиус меняется в обе стороны без сдвига
 
 test('Перенос подписи и иконка с обеих сторон при изменении размера текста', async t => {
   const page = await openStory(t, story, { viewport: { width: 320, height: 900 } });
-  const label = typescale['label-large'];
+  const label = read(spec.small['label-text']);
   await page.locator('[name="icon-bounds"]').check();
   for (const scale of [1, 1.25, 2]) {
     await page.locator(`[name="text"][value="${scale}"]`).check();
@@ -175,10 +179,10 @@ test('Перенос подписи и иконка с обеих сторон �
       assert.equal(b.weight, label.weight);
       assert.equal(b.tracking, label.tracking * scale);
       assert.ok(b.textHeight > line && b.textHeight % line === 0);
-      assert.equal(b.top, measurement.space125);
-      assert.equal(b.padding, measurement.space200);
-      assert.equal(b.height, b.textHeight + 2 * measurement.space125);
-      const gap = measurement.space100;
+      assert.equal(b.top, read(spec.small['vertical-space']));
+      assert.equal(b.padding, read(spec.small['leading-space']));
+      assert.equal(b.height, b.textHeight + 2 * read(spec.small['vertical-space']));
+      const gap = read(spec.small['icon-label-space']);
       assert.deepEqual(b.icon, i === 0 ? null : [line, line, 0, 'true', i === 1 ? gap : -gap]);
       assert.deepEqual(b.bounds, i === 0 ? null : [line + 'px', line + 'px', '0px', '0px', 'dashed', '1px']);
     }
@@ -206,7 +210,7 @@ async function checkTouch(t, mobile) {
   });
   for (const event of ['touchCancel', 'touchEnd']) {
     await touch('touchStart');
-    await checkButton(page, add, 'light', 0.88, false);
+    await checkButton(page, add, 'light', 'pressed', false);
     assert.equal(await output.innerText(), 'Нажатий: 0');
     await touch(event);
     if (event === 'touchEnd') {
@@ -216,20 +220,20 @@ async function checkTouch(t, mobile) {
     }
     // Chromium может удерживать :active ещё несколько кадров после касания.
     await page.waitForFunction(() => !document.querySelector('.button-guide button:active'), null, { timeout: 2000 });
-    await checkButton(page, add, 'light', 1, false);
+    await checkButton(page, add, 'light', 'rest', false);
     assert.equal(await output.innerText(), event === 'touchCancel' ? 'Нажатий: 0' : 'Нажатий: 1');
   }
   if (!mobile) {
     await add.hover();
-    await checkButton(page, add, 'light', 0.92, false);
+    await checkButton(page, add, 'light', 'hover', false);
 
     // Движение мыши во время касания не должно возвращать тень наведения.
     await page.getByRole('button', { name: 'Сохранить', exact: true }).focus();
     await page.keyboard.press('Tab');
-    await checkButton(page, add, 'light', 0.92, true);
+    await checkButton(page, add, 'light', 'hover', true);
     await touch('touchStart');
     await page.mouse.move(point.x + 2, point.y);
-    await checkButton(page, add, 'light', 0.88, true);
+    await checkButton(page, add, 'light', 'pressed', true);
     await touch('touchCancel');
     assert.equal(await output.innerText(), 'Нажатий: 1');
   }
@@ -240,7 +244,7 @@ test('При уменьшении текста свободное место д�
   const add = page.getByRole('button', { name: 'Добавить', exact: true });
   for (const scale of [0.75, 2]) {
     await page.evaluate(factor => { document.documentElement.style.fontSize = factor * 100 + '%'; }, scale);
-    const line = typescale['label-large']['line-height'] * scale;
+    const line = read(spec.small['label-text'])['line-height'] * scale;
     const height = Math.max(spec.small.container['min-height'], line + 2 * read(spec.small['vertical-space']));
     assert.deepEqual(await add.evaluate(el => {
       const box = el.getBoundingClientRect();
@@ -271,7 +275,7 @@ async function checkButtonFrame(page, button, original, { focused, forced, outli
     assert.deepEqual(await button.evaluate(el => {
       const s = getComputedStyle(el);
       return [s.borderWidth, s.outlineWidth, s.outlineOffset, getComputedStyle(el.querySelector('.icon')).forcedColorAdjust];
-    }), ['1px', '2px', '2px', 'none']);
+    }), [spec.small.outlined.outline.width + 'px', ...focusDimensions, 'none']);
   }
 }
 
@@ -514,10 +518,9 @@ test('Elevated · при нажатии и смене темы тень не п�
     const box = await button.boundingBox();
     const image = PNG.sync.read(await page.screenshot());
     const at = delta => pixel(image, box.x + box.width / 2, Math.round(box.y + box.height) + delta);
-    assert.equal(at(0), color.surface[theme]);
-    assert.equal(at(1), color.surface[theme]);
-    assert.equal(at(2), color.focus[theme]);
-    for (const bg of [at(1), at(4)]) assert.ok(contrast(bg, at(2)) >= 3);
+    for (let i = 0; i < focusStart; i++) assert.equal(at(i), color.surface[theme]);
+    assert.equal(at(focusStart), color.focus[theme]);
+    for (const bg of [at(focusStart - 1), at(focusEnd)]) assert.ok(contrast(bg, at(focusStart)) >= 3);
   }
   await page.keyboard.up('Space');
 });
@@ -570,7 +573,7 @@ async function checkFocusedStates(page, button, { theme, bg, shadows, id }) {
   const box = await button.boundingBox();
   const clip = {
     x: Math.floor(box.x), y: Math.floor(box.y),
-    width: Math.ceil(box.width), height: Math.ceil(box.height) + 7,
+    width: Math.ceil(box.width), height: Math.ceil(box.height) + focusEnd + 3,
   };
   for (const [i, state] of ['покой', 'наведение', 'нажатие'].entries()) {
     if (i === 1) await button.hover();
@@ -587,9 +590,9 @@ async function checkFocusedStates(page, button, { theme, bg, shadows, id }) {
     const hex = '#' + ink.match(/\d+/g).map(v => Number(v).toString(16).padStart(2, '0')).join('');
     assert.ok(contrast(hex, fill) >= 4.5, label + ' · подпись');
     const at = delta => pixel(image, box.width / 2, Math.round(box.y + box.height) - clip.y + delta);
-    assert.equal(at(1), bg, label + ' · зазор');
-    assert.equal(at(2), color.focus[theme], label + ' · контур');
-    for (const adjacent of [at(1), at(4)]) assert.ok(contrast(adjacent, at(2)) >= 3, label);
+    assert.equal(at(focusStart - 1), bg, label + ' · зазор');
+    assert.equal(at(focusStart), color.focus[theme], label + ' · контур');
+    for (const adjacent of [at(focusStart - 1), at(focusEnd)]) assert.ok(contrast(adjacent, at(focusStart)) >= 3, label);
   }
   await page.keyboard.up('Space');
 }
@@ -685,4 +688,47 @@ test('Иконка и слой следуют за локальной подпи
     return [...ctx.getImageData(0, 0, 1, 1).data];
   });
   assert.deepEqual(pixel, [32, 64, 128, 64]);
+});
+
+test('Замена одной ссылки в копии tokens.json меняет только нужную роль Outlined', async t => {
+  const folder = mkdtempSync(join(tmpdir(), 'button-role-'));
+  t.after(() => rmSync(folder, { recursive: true, force: true }));
+  const input = join(folder, 'tokens.json');
+  const output = join(folder, 'tokens.css');
+  const data = structuredClone(tokens);
+  data.ds.comp.button.outlined.role.warning['label-text'].color = '{ds.sys.color.on-info-container}';
+  writeFileSync(input, JSON.stringify(data));
+  execFileSync(process.execPath, ['web/build.js', input, output]);
+  const page = await openStory(t, story, { colorScheme: 'light', reducedMotion: 'reduce' }, async page => {
+    await page.route('**/tokens.css', route => route.fulfill({ path: output, contentType: 'text/css' }));
+    await page.route('**/tokens.json', route => route.fulfill({ json: data }));
+  });
+  const button = page.getByRole('button', { name: 'Добавить', exact: true });
+  for (const [variant, role, ink] of [
+    ['Outlined', 'warning', 'on-info-container'], ['Outlined', 'primary', 'on-primary-container'],
+    ['Text', 'warning', 'on-warning-container'], ['Outlined', 'default', 'on-surface'],
+  ]) {
+    await page.selectOption('[name=variant]', variant);
+    await page.selectOption('[name=tone]', role);
+    await page.mouse.move(1, 1);
+    const expected = rgb(color[ink].light);
+    const colors = () => button.evaluate(el => [getComputedStyle(el).color, getComputedStyle(el.querySelector('.icon')).backgroundColor]);
+    assert.deepEqual(await colors(), [expected, expected]);
+    await button.hover();
+    for (const mode of ['hover', 'pressed']) {
+      if (mode === 'pressed') await page.mouse.down();
+      assert.deepEqual(await colors(), [expected, expected]);
+      const paints = await button.evaluate((el, [ink, alpha]) => {
+        const ctx = document.createElement('canvas').getContext('2d');
+        return [getComputedStyle(el).backgroundColor, `color-mix(in srgb, transparent, ${ink} ${alpha}%)`].map(value => {
+          ctx.clearRect(0, 0, 1, 1);
+          ctx.fillStyle = value;
+          ctx.fillRect(0, 0, 1, 1);
+          return [...ctx.getImageData(0, 0, 1, 1).data];
+        });
+      }, [expected, state[mode]['state-layer-opacity']]);
+      assert.deepEqual(paints[0], paints[1], [variant, role, mode].join(' '));
+    }
+    await page.mouse.up();
+  }
 });

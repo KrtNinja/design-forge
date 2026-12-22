@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { PNG } from 'pngjs';
 import { contrast } from '../../core/foundations/colors/scripts/color-contrast.js';
-import { checkBorder } from './button-border.js';
+import { checkBorder, focusStart, focusEnd } from './button-border.js';
 import { openStory, pixel } from './browser.js';
 
 const story = 'компоненты-кнопка--button';
@@ -152,7 +152,7 @@ sensitivity('10 · недоступная Text теряет цвет warning', e
   const [ink, icon, expected] = await button.evaluate(el => {
     el.disabled = true;
     const reference = document.createElement('span');
-    reference.style.color = 'color-mix(in srgb, var(--ds-sys-color-on-surface) 38%, transparent)';
+    reference.style.color = 'color-mix(in srgb, var(--ds-sys-color-on-surface) var(--ds-sys-state-disabled-state-layer-opacity), transparent)';
     el.after(reference);
     const color = getComputedStyle(reference).color;
     reference.remove();
@@ -171,7 +171,7 @@ sensitivity('14 · контур фокуса виден с обеих сторо
   const box = await button.boundingBox();
   const image = PNG.sync.read(await page.screenshot());
   const at = delta => pixel(image, box.x + box.width / 2, Math.round(box.y + box.height) + delta);
-  for (const bg of [at(1), at(4)]) assert.ok(contrast(at(2), bg) >= 3, reason);
+  for (const bg of [at(focusStart - 1), at(focusEnd)]) assert.ok(contrast(at(focusStart), bg) >= 3, reason);
 });
 
 sensitivity('15 · в принудительных цветах виден рисунок иконки', el => {

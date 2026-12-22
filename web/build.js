@@ -55,6 +55,26 @@ function buttonStyles(tokens, prefix) {
   function emit(path, value) {
     lines.push(`  ${name(path)}: ${value};`);
   }
+  // Принимаем и отдельно переданный файл. Проверяем всю цепочку, в CSS сохраняем первый переход.
+  function reference(path, data) {
+    const seen = new Set([path]);
+    let first;
+    while (typeof data === 'string') {
+      const ref = data.match(/^\{([a-z0-9-]+(?:\.[a-z0-9-]+)+)\}$/)?.[1];
+      if (!ref?.startsWith(prefix + '.')) throw new Error(`${path} — проверьте ссылку ${data}`);
+      if (seen.has(ref)) throw new Error(`${path} — цикл ссылок через ${ref}`);
+      seen.add(ref);
+      first ??= ref;
+      data = ref.split('.').reduce((obj, key) =>
+        obj && Object.hasOwn(obj, key) ? obj[key] : undefined, tokens);
+      if (data === undefined) throw new Error(`${path} — проверьте ссылку ${ref}`);
+    }
+    const group = data && typeof data === 'object' && !Array.isArray(data);
+    if (group && !(typeof data.size === 'number' || typeof data.light === 'string' || typeof data.dark === 'string')) {
+      throw new Error(`${path} — проверьте ссылку ${first}, она ведёт к группе`);
+    }
+    return first;
+  }
   function visit(path, data) {
     if (typeof data === 'object') {
       for (const [key, child] of entries(data, path)) visit(path + '.' + key, child);
@@ -66,10 +86,9 @@ function buttonStyles(tokens, prefix) {
     }
     if (typeof data !== 'string') throw new Error(`Проверьте ${path}`);
     if (/^(transparent|#[\da-f]{6}|ease(-in|-out|-in-out)?|linear)$/i.test(data)) return emit(path, data);
-    const ref = data.match(/^\{([a-z0-9-]+(?:\.[a-z0-9-]+)+)\}$/)?.[1];
-    if (!ref?.startsWith(prefix + '.') || ref.split('.').reduce((obj, key) =>
-      obj && Object.hasOwn(obj, key) ? obj[key] : undefined, tokens) === undefined) {
-      throw new Error(`${path} — проверьте ссылку ${data}`);
+    const ref = reference(path, data);
+    if (path.includes('.role.') && !ref.startsWith(prefix + '.sys.color.')) {
+      throw new Error(`${path} — укажите ссылку на системный цвет`);
     }
     if (path.endsWith('.label-text')) {
       for (const field of ['size', 'line-height', 'weight', 'tracking']) {
