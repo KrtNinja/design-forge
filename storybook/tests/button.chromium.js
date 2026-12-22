@@ -732,3 +732,31 @@ test('Замена одной ссылки в копии tokens.json меняе�
     await page.mouse.up();
   }
 });
+
+test('07 · у нажатой кнопки сохраняется чистый зазор вдоль скруглений', async t => {
+  const page = await openStory(t, story, { reducedMotion: 'reduce', colorScheme: 'light' });
+  const button = page.getByRole('button', { name: 'Сохранить', exact: true });
+  for (const variant of ['Outlined', 'Elevated']) {
+    await page.selectOption('[name=variant]', variant);
+    for (const [size, data] of Object.entries(sizes)) {
+      await page.selectOption('[name=size]', size);
+      await page.locator('[name=icon-bounds]').focus();
+      await page.keyboard.press('Tab');
+      await button.hover();
+      await page.keyboard.down('Space');
+      const box = await button.boundingBox();
+      const image = PNG.sync.read(await page.screenshot());
+      const radius = read(data.pressed.container.shape);
+      assert.equal(await settledRadius(button), radius + 'px');
+      // Первая строка снаружи прямого края, на полпути до центра скругления.
+      // Округляем край до сетки снимка, чтобы не попасть в сглаженный край контура.
+      const offset = Math.floor(radius / 2);
+      for (const x of [Math.round(box.x) + offset, Math.round(box.x + box.width) - offset - 1]) {
+        for (const y of [Math.round(box.y) - 1, Math.round(box.y + box.height)]) {
+          assert.equal(pixel(image, x, y), color.surface.light, variant + ' ' + size);
+        }
+      }
+      await page.keyboard.up('Space');
+    }
+  }
+});
