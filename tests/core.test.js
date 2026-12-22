@@ -145,10 +145,19 @@ for (const names of [['light', 'dark'], ['dark'], ['light']]) {
     assert.ok(colors.includes('](color-roles.md)'));
     assert.ok(colors.includes('`ds.sys.color.primary`'));
     assert.deepEqual(Object.keys(tokens.ds.sys.color.primary).sort(), names.toSorted());
+
+    const table = colors.split(/\r?\n\r?\n/).find(block => /^\| *Кнопка *\|/.test(block));
+    assert.ok(table, 'Таблица цветов кнопки');
+    const [header, separator, background, text] = table.split(/\r?\n/)
+      .map(row => row.split('|').slice(1, -1).map(cell => cell.trim()));
+    assert.deepEqual(header, ['Кнопка', 'Светлая тема (`light`)', 'Тёмная тема (`dark`)']);
+    assert.equal(separator.length, header.length);
+    for (const cell of separator) assert.match(cell, /^:?-+:?$/);
+    assert.equal(background[0], 'Фон');
+    assert.equal(text[0], 'Текст');
     for (const name of names) {
-      const row = colors.split('\n').find(line => line.startsWith('|') && line.includes('`' + name + '`'));
-      assert.ok(row, name);
-      const paths = [...row.matchAll(/`(ds\.sys\.color\.[^`]+)`/g)].map(match => match[1]);
+      const column = name === 'light' ? 1 : 2;
+      const paths = [background[column], text[column]].map(cell => cell.match(/^`([^`]+)`$/)?.[1]);
       assert.deepEqual(paths, [`ds.sys.color.primary.${name}`, `ds.sys.color.on-primary.${name}`]);
       const expected = palette.themes[name];
       assert.deepEqual(paths.map(lookup), [expected.primary, expected['on-primary']], name);
