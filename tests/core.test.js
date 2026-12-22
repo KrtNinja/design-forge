@@ -4,10 +4,12 @@ import { cpSync, mkdtempSync, readdirSync, readFileSync, readlinkSync, rmSync, w
 import { tmpdir } from 'node:os';
 import { join, resolve, sep } from 'node:path';
 import test from 'node:test';
-import spacing from '../core/foundations/spacing/rules/spacing.rules.json' with { type: 'json' };
+import { scaleRules } from '../core/scripts/design.js';
 import { checkDocs, checkHandoff, checkLinks, foundations } from './docs.js';
 import { product, omitButton } from './product.js';
 import { customPalette, customScale } from './values.js';
+
+const spacing = scaleRules('spacing', 'ds');
 
 test('Код, данные и документация ядра не ссылаются на REQUIREMENTS.md, example-design/, web/ и Storybook', () => {
   const violations = [];

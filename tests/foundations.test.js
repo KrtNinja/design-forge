@@ -2,9 +2,11 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import typeRoles from '../core/foundations/typography/rules/typography-roles.json' with { type: 'json' };
-import typeRules from '../core/foundations/typography/rules/typography.rules.json' with { type: 'json' };
+import { scaleRules } from '../core/scripts/design.js';
 import { typeScale } from '../core/foundations/typography/scripts/typography.js';
 import { customScale } from './values.js';
+
+const typeRules = scaleRules('typography', 'ds');
 
 test('Для пяти ролей Material есть по три размера в обоих вариантах', () => {
   const type = customScale();

@@ -1,9 +1,9 @@
 {
   "sizesDescending": ["large", "medium", "small"],
   "variants": {
-    "base": { "prefix": "ds.sys.typescale", "label": "Базовый" },
+    "base": { "prefix": "sys.typescale", "label": "Базовый" },
     "emphasized": {
-      "prefix": "ds.sys.typescale.emphasized",
+      "prefix": "sys.typescale.emphasized",
       "label": "Усиленный",
       "sameAsBase": ["size", "line-height"],
       "greaterThanBase": ["weight"]

@@ -1,6 +1,5 @@
 {
-  "prefix": "ds.sys.shape.corner.",
   "none": 0,
   "increasing": ["small", "medium", "large"],
-  "full": null
+  "full": "full"
 }

@@ -4,7 +4,7 @@ import { cpSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync }
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
-import { checks } from '../core/scripts/design.js';
+import { checkColors } from '../core/scripts/design.js';
 import { customPalette } from './values.js';
 
 function project(t) {
@@ -60,7 +60,7 @@ test('Проверка палитры указывает, какое поле з
     [{ palette, version: 1 }, /Уберите лишнее поле version из корня/],
     [{ palette: { ...palette, version: 1 } }, /Уберите лишнее поле palette\.version/],
   ]) {
-    assert.throws(() => checks.colors(JSON.stringify(data)), reason);
+    assert.throws(() => checkColors(JSON.stringify(data)), reason);
   }
 });
 
@@ -77,14 +77,14 @@ test('Проверка указывает путь к повторному кл�
     ['primary', String.raw`"pr\u0069mary" : "#101010",`, 'palette.themes.light.primary'],
   ]) {
     const invalid = source.replace(`"${key}":`, `${extra}"${key}":`);
-    assert.throws(() => checks.colors(invalid), { message: `Ключ ${path} повторяется` });
+    assert.throws(() => checkColors(invalid), { message: `Ключ ${path} повторяется` });
   }
 });
 
 test('Одинаковые роли в разных темах и похожий на JSON текст описания допустимы', () => {
   const palette = customPalette();
   palette.description = 'Пример {"primary": "цвет"} и "themes": { }';
-  const { themes } = checks.colors(JSON.stringify({ palette }, null, 2));
+  const { themes } = checkColors(JSON.stringify({ palette }, null, 2));
   assert.deepEqual(themes.map(theme => theme.colors), [palette.themes.light, palette.themes.dark]);
 });
 
