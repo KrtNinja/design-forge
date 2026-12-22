@@ -416,6 +416,20 @@ test('Отпускание касания за краем кнопки отме�
     const page = await openStory(t, story, { hasTouch: true, isMobile, viewport: { width: 820, height: 1100 } });
     const button = page.getByRole('button', { name: 'Сохранить', exact: true });
     const output = page.locator('.action-info output');
+    await button.evaluate(el => {
+      const form = document.createElement('form');
+      form.style.display = 'contents';
+      form.dataset.clicks = form.dataset.submits = '0';
+      form.addEventListener('click', () => { form.dataset.clicks++; });
+      form.addEventListener('submit', event => {
+        event.preventDefault();
+        form.dataset.submits++;
+      });
+      el.before(form);
+      form.append(el);
+      el.type = 'submit';
+    });
+    const totals = () => button.evaluate(el => [+el.form.dataset.clicks, +el.form.dataset.submits]);
     const box = await button.boundingBox();
     const session = await page.context().newCDPSession(page);
     const y = box.y + box.height / 2;
@@ -428,11 +442,13 @@ test('Отпускание касания за краем кнопки отме�
     // Chromium может синтезировать click в начальной точке короткого перемещения.
     await page.waitForTimeout(350);
     assert.equal(await output.innerText(), 'Нажатий: 0');
+    assert.deepEqual(await totals(), [0, 0]);
     await button.focus();
     await page.keyboard.press('Enter');
     await button.tap();
     await page.waitForFunction(() => document.querySelector('.action-info output').value === 'Нажатий: 2',
       null, { timeout: 2000 });
+    assert.deepEqual(await totals(), [2, 2]);
   }
 });
 
