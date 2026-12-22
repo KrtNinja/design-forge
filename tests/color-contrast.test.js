@@ -170,7 +170,7 @@ function expectedPairs() {
   return pairs;
 }
 
-test('В каждой теме ровно 76 обязательные пары с заданными порогами', () => {
+test('В каждой теме ровно 76 обязательных пар с заданными порогами', () => {
   const expected = expectedPairs();
   assert.equal(expected.length, 76);
   const pairs = Object.values(rules.pairs).flatMap(({ foreground, backgrounds, contrast }) =>
