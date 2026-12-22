@@ -124,8 +124,7 @@ test('Ошибка сборки CSS сохраняет исходные токе
 test('Кнопка сохраняет связи с основами и с подписью для всех оформлений', () => {
   const { ds: { sys, comp } } = JSON.parse(readFileSync(json));
   const source = JSON.parse(readFileSync('example-design/components/button.json'));
-  const expected = JSON.stringify(source).replace(/"(ds\.[^"]+)"/g, '"{$1}"');
-  assert.deepEqual(comp, JSON.parse(expected));
+  assert.deepEqual(comp, source);
   assert.deepEqual(sys.state, JSON.parse(readFileSync('example-design/foundations/state.json')).state);
   for (const variant of ['filled', 'tonal', 'elevated', 'outlined', 'text']) {
     const style = comp.button[variant];
@@ -159,18 +158,23 @@ test('Ошибки кнопки останавливают сборку до з�
     [b => delete b.small.icon, 'small.icon'],
     [b => delete b.outlined.role.info, 'role.info'],
     [b => b.tonal.extra = 1, 'tonal.extra'],
-    [b => b.elevated.container.color = 'ds.sys.color.missing', 'missing'],
-    [b => b.filled.icon.color = 'ds.comp.button.filled.icon.color', 'filled.icon.color'],
-    [b => b.text['label-text'].color = 'ds.comp.button.text.icon.color', 'text.label-text.color'],
-    [b => b.small.container.shape = 'ds.sys.shadow.level1', 'shape'],
-    [b => b.small.icon.size = 'ds.sys.typescale.title-medium.line-height', 'icon.size'],
-    [b => b.text.disabled.container.shadow = 'ds.sys.shadow.level3', 'disabled.container.shadow'],
-    [b => b.medium.pressed.container.shape = 'ds.sys.shape.corner.full', 'pressed.container.shape'],
-    [b => b.small['trailing-space'] = 'ds.sys.measurement.space50', 'trailing-space'],
+    [b => b.filled.icon.color = 'ds.comp.button.filled.label-text.color', 'filled.icon.color'],
+    [b => b.filled.container.color = 'ds.sys.color.primary', 'filled.container.color'],
+    [b => b.filled.container.color = '{{ds.sys.color.primary}}', 'filled.container.color'],
+    [b => b.text.container.color = '{transparent}', 'text.container.color'],
+    [b => b.small.icon.size = '{ds.sys.typescale.label-large}.line-height', 'icon.size'],
+    [b => b.elevated.container.color = '{ds.sys.color.missing}', 'missing'],
+    [b => b.filled.icon.color = '{ds.comp.button.filled.icon.color}', 'filled.icon.color'],
+    [b => b.text['label-text'].color = '{ds.comp.button.text.icon.color}', 'text.label-text.color'],
+    [b => b.small.container.shape = '{ds.sys.shadow.level1}', 'shape'],
+    [b => b.small.icon.size = '{ds.sys.typescale.title-medium.line-height}', 'icon.size'],
+    [b => b.text.disabled.container.shadow = '{ds.sys.shadow.level3}', 'disabled.container.shadow'],
+    [b => b.medium.pressed.container.shape = '{ds.sys.shape.corner.full}', 'pressed.container.shape'],
+    [b => b.small['trailing-space'] = '{ds.sys.measurement.space50}', 'trailing-space'],
     [b => b.small.container['min-height'] = 0, 'min-height'],
     [b => b.outlined.disabled.outline.opacity = 150, 'opacity'],
     [b => b.motion.shape.easing = 'ease; color:red', 'easing'],
-    [b => b.text.role.info['label-text'].color = 'ds.comp.button.text.label-text.color', 'role.info'],
+    [b => b.text.role.info['label-text'].color = '{ds.comp.button.text.label-text.color}', 'role.info'],
   ]) {
     const data = JSON.parse(source);
     change(data.button);
