@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import test from 'node:test';
 import { projectPrefix } from '../core/scripts/design.js';
 import { checkHandoff } from './docs.js';
-import { product, omitButton } from './product.js';
+import { product } from './product.js';
 
 function setPrefix({ cwd, data, write }, prefix) {
   writeFileSync(join(cwd, '.designconfig.json'), JSON.stringify({ prefix }));
@@ -17,8 +17,8 @@ function setPrefix({ cwd, data, write }, prefix) {
   }
 }
 
-function copyDocs(cwd) {
-  execFileSync(process.execPath, [join(cwd, 'core/scripts/copy-docs.js'), join(cwd, 'docs')]);
+function copyDocs(cwd, ...names) {
+  execFileSync(process.execPath, [join(cwd, 'core/scripts/copy-docs.js'), join(cwd, 'docs'), ...names]);
 }
 
 test('Смена префикса меняет только имена во всех пяти проверках и сборке', t => {
@@ -42,14 +42,14 @@ test('Смена префикса меняет только имена во вс
 
 test('Шаблоны получают префикс проекта только при копировании в новую или пустую папку', t => {
   const { cwd } = product(t);
-  copyDocs(cwd);
+  copyDocs(cwd, 'button');
   const articles = readdirSync(join(cwd, 'core/docs'), { recursive: true }).filter(file => file.endsWith('.md'));
   const read = (dir, path) => readFileSync(join(cwd, dir, path), 'utf8');
   for (const path of articles) assert.equal(read('docs', path), read('core/docs', path), path);
 
   writeFileSync(join(cwd, '.designconfig.json'), '{"prefix":"a-2"}');
   mkdirSync(join(cwd, 'new'));
-  execFileSync(process.execPath, ['core/scripts/copy-docs.js', 'new/.'], { cwd });
+  execFileSync(process.execPath, ['core/scripts/copy-docs.js', 'new/.', 'button'], { cwd });
   for (const path of articles) assert.equal(read('new', path), read('docs', path).replace(/\bds\b/g, 'a-2'), path);
 
   const local = join(cwd, 'docs/README.md');
@@ -124,11 +124,10 @@ for (const prefix of ['ds', 'alpha', 'tokens']) {
     const root = mkdtempSync(join(tmpdir(), 'handoff-'));
     t.after(() => rmSync(root, { recursive: true, force: true }));
     cpSync(join(cwd, 'docs'), join(root, 'docs'), { recursive: true });
-    omitButton(root);
     const spec = join(root, 'docs/components/entry');
     mkdirSync(spec, { recursive: true });
     const file = join(spec, 'README.md');
-    const names = ['measurement.space150', 'typescale.body-medium', 'color.primary', 'color.on-primary'];
+    const names = ['measurement.space150', 'typescale.body-medium', 'typescale.body-medium.line-height', 'color.primary', 'color.on-primary'];
     const article = names.map(name => '`' + prefix + '.sys.' + name + '`').join('\n');
     writeFileSync(file, article);
 
@@ -156,7 +155,7 @@ for (const prefix of ['ds', 'alpha', 'tokens']) {
 
     for (const invalid of [
       'other.sys.color.primary', 'other.team.sys.color.primary', 'sys.color.primary', prefix + '.sys',
-      prefix + '.sys.color.primary.light', prefix + '.sys.typescale.body-medium.size', prefix + '.sys.shadow.level2.0.blur',
+      prefix + '.sys.color.primary.light', prefix + '.sys.typescale.body-medium.unknown', prefix + '.sys.shadow.level2.0.blur',
     ]) {
       writeFileSync(file, article + '\n`' + invalid + '`');
       assert.throws(() => checkHandoff(root), error => error.message.includes(invalid));

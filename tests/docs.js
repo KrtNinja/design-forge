@@ -59,9 +59,9 @@ export function checkLinks(root, paths, { portable = false } = {}) {
 }
 
 // Значением токена может быть число, null, массив слоёв, стиль текста или цвета по темам.
-function isToken(value) {
+function isToken(value, component) {
   return value === null || typeof value !== 'object' || Array.isArray(value) ||
-    typeof value.size === 'number' || typeof value.light === 'string' || typeof value.dark === 'string';
+    (!component && (typeof value.size === 'number' || typeof value.light === 'string' || typeof value.dark === 'string'));
 }
 
 function checkNames(root, articles, tokens) {
@@ -92,12 +92,12 @@ function checkNames(root, articles, tokens) {
       }
       let value = tokens;
       for (const key of keys) {
-        // В спецификации указывают сам токен, без ключа темы или отдельного поля стиля.
-        if (spec) assert.ok(!isToken(value), message);
+        // У стиля допустимы отдельные поля. Цвет и тень читают целиком.
+        if (spec && keys[2] !== 'typescale') assert.ok(!isToken(value, keys[1] === 'comp'), message);
         assert.ok(value !== null && typeof value === 'object' && Object.hasOwn(value, key), message);
         value = value[key];
       }
-      assert.ok(component ? value && typeof value === 'object' : isToken(value), message);
+      assert.ok(component ? value && typeof value === 'object' : isToken(value, keys[1] === 'comp'), message);
     }
   }
 }
@@ -110,13 +110,19 @@ export function checkHandoff(root) {
   const index = markdownLinks(readFileSync(join(root, 'docs/README.md'), 'utf8'));
   assert.ok(index.has('../tokens.json'), '../tokens.json');
   assert.ok(index.has('tokens/README.md'), 'tokens/README.md');
+  const tokens = JSON.parse(readFileSync(join(root, 'tokens.json')));
+  const [{ sys, comp }] = Object.values(tokens);
+  for (const name of Object.keys(comp ?? {})) {
+    const path = `components/${name}/README.md`;
+    assert.ok(index.has(path), path);
+  }
   for (const name of foundations) {
+    if (name === 'state' && !sys.state) continue;
     const path = `foundations/${name}/README.md`;
     assert.ok(index.has(path), path);
     const guide = readFileSync(join(root, 'docs', path), 'utf8');
     assert.ok(markdownLinks(guide).has('../../../tokens.json'), path);
   }
-  const tokens = JSON.parse(readFileSync(join(root, 'tokens.json')));
   checkNames(root, articles, tokens);
   return tokens;
 }

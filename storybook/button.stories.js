@@ -38,19 +38,19 @@ function settings(themes) {
 function states() {
   const names = { rest: 'Покой', hover: 'Наведение', focus: 'Фокус', pressed: 'Нажатие', disabled: 'Недоступна' };
   return Object.entries(names).map(([state, name]) => `<li>
-    <span class="action" data-button="Filled" data-size="S" data-state="${state}" aria-hidden="true">Сохранить</span>
+    <span class="action" data-comp-button="Filled" data-size="S" data-state="${state}" aria-hidden="true">Сохранить</span>
     <span>${name}</span>
   </li>`).join('');
 }
 
 function examples() {
-  const action = content => `<button class="action" data-button="Filled" data-size="S" type="button"><span class="content">${content}</span></button>`;
+  const action = content => `<button class="action" data-comp-button="Filled" data-size="S" type="button"><span class="content">${content}</span></button>`;
   const label = '<span>Внести в список для чтения</span>';
   return `<div class="action-stage live">
     ${action('Сохранить')}
     ${action(sign('add') + '<span>Добавить</span>')}
     ${action('<span>Отправить</span>' + sign('mail'))}
-    <button class="action" data-button="Filled" data-size="S" type="button" disabled>Недоступно</button>
+    <button class="action" data-comp-button="Filled" data-size="S" type="button" disabled>Недоступно</button>
   </div>
   <h2>Состояния</h2>
   <ul class="action-stage snapshots">${states()}</ul>
@@ -73,7 +73,7 @@ function comparison(bySize) {
     ${Object.entries(rows).map(([key, title]) => `<div class="sample-row">
       <strong>${title}</strong>
       ${columns.map(column => {
-        const attrs = bySize ? `data-button="${key}" data-size="${column}"` : `data-button="${column}" data-tone="${key}"`;
+        const attrs = bySize ? `data-comp-button="${key}" data-size="${column}"` : `data-comp-button="${column}" data-tone="${key}"`;
         return `<div class="sample-cell"><span class="cell-title">${column}</span>
           <span class="action" ${attrs}><span class="content">${sign('add')}<span>Ещё</span></span></span>
         </div>`;
@@ -135,7 +135,7 @@ function bind(selector, group, keys) {
   return `.button-guide .action[${selector}] {\n${values.join('\n')}\n}`;
 }
 
-const variantStyles = variants.map(variant => bind(`data-button="${variant}"`, variant.toLowerCase(), [
+const variantStyles = variants.map(variant => bind(`data-comp-button="${variant}"`, variant.toLowerCase(), [
   'container-color', 'container-shadow', 'label-text-color', 'icon-color',
   'focused-focus-indicator-color', 'focused-focus-indicator-thickness', 'focused-focus-indicator-outer-offset',
   'hovered-state-layer-color', 'hovered-state-layer-opacity', 'hovered-container-shadow',
@@ -177,7 +177,7 @@ export const Button = {
       guide.dataset.width = value('width');
       guide.querySelector('.action-info span').textContent = details(size, design);
       for (const sample of guide.querySelectorAll('.action-stage .action')) {
-        Object.assign(sample.dataset, { button: variant, size, tone });
+        Object.assign(sample.dataset, { compButton: variant, size, tone });
       }
       for (const sample of guide.querySelectorAll('.colors .action')) sample.dataset.size = size;
       for (const sample of guide.querySelectorAll('.sizes .action')) sample.dataset.tone = tone;

@@ -1,7 +1,7 @@
 import { existsSync, lstatSync, mkdtempSync, realpathSync, renameSync, rmSync, writeFileSync } from 'node:fs';
-import { basename, dirname, join } from 'node:path';
-import { buttonTokens } from '../components/button/button.js';
-import { checks, parseObject, rules, configName, projectPrefix, readData } from './design.js';
+import { basename, dirname, join, sep } from 'node:path';
+import { componentTokens } from './components.js';
+import { checks, configName, projectPrefix, readData } from './design.js';
 
 function colorTokens({ roles, themes }) {
   const tokens = {};
@@ -42,8 +42,6 @@ function build(directory, output) {
   if (basename(output) === configName || (target && existsSync(config) && realpathSync.native(config) === target)) {
     throw new Error(`${output} — выберите для результата путь, отличный от файла настроек`);
   }
-  const button = join(root, 'components', 'button.json');
-  const hasButton = lstatSync(button, { throwIfNoEntry: false });
   function input(file, parse) {
     const value = readData(file, parse);
     if (target && realpathSync.native(file) === target) {
@@ -53,7 +51,7 @@ function build(directory, output) {
   }
   for (const [topic, check] of Object.entries(checks)) {
     const file = join(folder, topic + '.json');
-    if (topic === 'state' && !hasButton && !lstatSync(file, { throwIfNoEntry: false })) continue;
+    if (topic === 'state' && !lstatSync(file, { throwIfNoEntry: false })) continue;
     data[topic] = input(file, source => check(source, prefix));
   }
 
@@ -66,12 +64,24 @@ function build(directory, output) {
     ...data.elevation,
     ...(data.state && { state: data.state }),
   };
-  const tokens = { sys };
-  if (hasButton) {
-    const schema = rules('components/button/rules/button.rules.json');
-    tokens.comp = input(button, source => buttonTokens(parseObject(source), schema, prefix, sys));
+  const directoryName = join(root, 'components');
+  if (existsSync(dirname(output))) {
+    const parent = realpathSync.native(dirname(output));
+    // Сохраняем путь исходных данных и для ещё не созданной основы.
+    if (parent === folder && Object.keys(checks).some(name => basename(output).toLowerCase() === name + '.json')) {
+      throw new Error(`${output} — выберите для результата путь, отличный от исходного файла`);
+    }
+    for (const name of ['components', 'docs', 'resources']) {
+      const path = join(root, name);
+      if (!existsSync(path)) continue;
+      const protectedDir = realpathSync.native(path);
+      if (parent === protectedDir || parent.startsWith(protectedDir + sep)) {
+        throw new Error(`${output} — выберите для результата путь вне ${name}/`);
+      }
+    }
   }
-  return { [prefix]: tokens };
+  const comp = componentTokens(directoryName, input, prefix, sys);
+  return { [prefix]: { sys, ...(comp && { comp }) } };
 }
 
 function save(output, tokens) {

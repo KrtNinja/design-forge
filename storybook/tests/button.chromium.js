@@ -543,7 +543,7 @@ test('Сравнение всех цветов и размеров сохран�
     }));
     assert.equal(data.length, roles.length * variants.length + variants.length * 3);
     for (const sample of data) assert.ok(sample.fits, JSON.stringify({ width, ...sample }));
-    const keys = new Set(data.map(s => [s.tone, s.button, s.size].join('/')));
+    const keys = new Set(data.map(s => [s.tone, s.compButton, s.size].join('/')));
     for (const v of variants) {
       for (const role of roles) assert.ok(keys.has(`${role}/${v}/M`));
       for (const size of ['XS', 'S', 'M']) assert.ok(keys.has(`info/${v}/${size}`));

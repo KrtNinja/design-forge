@@ -107,6 +107,7 @@ test('Ошибка сборки CSS сохраняет исходные токе
   }
   for (const [ref, reason] of [
     ['{ds.sys.color.missing}', /missing/],
+    ['{ds.sys.color.primary.light}', /без темы/],
     ['{ds.comp.button.outlined.icon.color}', /цикл/],
     ['{ds.comp.button.outlined}', /ссылку/],
     ['{other.sys.color.primary}', /ссылку/],
@@ -124,7 +125,9 @@ test('Ошибка сборки CSS сохраняет исходные токе
 test('Кнопка сохраняет связи с основами и с подписью для всех оформлений', () => {
   const { ds: { sys, comp } } = JSON.parse(readFileSync(json));
   const source = JSON.parse(readFileSync('example-design/components/button.json'));
-  assert.deepEqual(comp, source);
+  assert.deepEqual(comp.button, source.button);
+  assert.deepEqual(source, JSON.parse(readFileSync('core/components/button.json')));
+  assert.deepEqual(sys.state, JSON.parse(readFileSync('core/foundations/state/state.json')).state);
   assert.deepEqual(sys.state, JSON.parse(readFileSync('example-design/foundations/state.json')).state);
   for (const variant of ['filled', 'tonal', 'elevated', 'outlined', 'text']) {
     const style = comp.button[variant];
@@ -144,7 +147,7 @@ test('Кнопка сохраняет связи с основами и с по�
   assert.ok(css.includes('--ds-comp-button-small-icon-size: var(--ds-sys-typescale-label-large-line-height-length);'));
 });
 
-test('Ошибки кнопки останавливают сборку до замены эталона. Ссылки учитывают префикс', t => {
+test('Ошибки ссылок, имён и формата останавливают сборку до замены эталона. Ссылки учитывают префикс', t => {
   const root = temporaryDirectory(t);
   const file = join(root, 'components/button.json');
   const dir = join(root, 'foundations');
@@ -155,9 +158,6 @@ test('Ошибки кнопки останавливают сборку до з�
   const run = (target = result) => spawnSync(process.execPath, ['core/scripts/build.js', dir, target], { encoding: 'utf8' });
   writeFileSync(result, 'эталон');
   for (const [change, path] of [
-    [b => delete b.small.icon, 'small.icon'],
-    [b => delete b.outlined.role.info, 'role.info'],
-    [b => b.tonal.extra = 1, 'tonal.extra'],
     [b => b.filled.icon.color = 'ds.comp.button.filled.label-text.color', 'filled.icon.color'],
     [b => b.filled.container.color = 'ds.sys.color.primary', 'filled.container.color'],
     [b => b.filled.container.color = '{{ds.sys.color.primary}}', 'filled.container.color'],
@@ -166,13 +166,6 @@ test('Ошибки кнопки останавливают сборку до з�
     [b => b.elevated.container.color = '{ds.sys.color.missing}', 'missing'],
     [b => b.filled.icon.color = '{ds.comp.button.filled.icon.color}', 'filled.icon.color'],
     [b => b.text['label-text'].color = '{ds.comp.button.text.icon.color}', 'text.label-text.color'],
-    [b => b.small.container.shape = '{ds.sys.shadow.level1}', 'shape'],
-    [b => b.small.icon.size = '{ds.sys.typescale.title-medium.line-height}', 'icon.size'],
-    [b => b.text.disabled.container.shadow = '{ds.sys.shadow.level3}', 'disabled.container.shadow'],
-    [b => b.medium.pressed.container.shape = '{ds.sys.shape.corner.full}', 'pressed.container.shape'],
-    [b => b.small['trailing-space'] = '{ds.sys.measurement.space50}', 'trailing-space'],
-    [b => b.small.container['min-height'] = 0, 'min-height'],
-    [b => b.outlined.disabled.outline.opacity = 150, 'opacity'],
     [b => b.motion.shape.easing = 'ease; color:red', 'easing'],
     [b => b.text.role.info['label-text'].color = '{ds.comp.button.text.label-text.color}', 'role.info'],
   ]) {
@@ -204,4 +197,62 @@ test('Ошибки кнопки останавливают сборку до з�
   assert.equal(status, 0, stderr);
   const tokens = JSON.parse(readFileSync(result));
   assert.equal(tokens['a-2'].comp.button.outlined.icon.color, '{a-2.comp.button.outlined.label-text.color}');
+});
+
+test('Новый компонент попадает в CSS отдельно и рядом с изменённой кнопкой', t => {
+  const root = temporaryDirectory(t);
+  const input = join(root, 'tokens.json');
+  const output = join(root, 'tokens.css');
+  const dir = join(root, 'foundations');
+  cpSync('example-design/foundations', dir, { recursive: true });
+  const components = join(root, 'components');
+  cpSync('example-design/components', components, { recursive: true });
+  const button = join(components, 'button.json');
+  const { small, outlined } = JSON.parse(readFileSync(button)).button;
+  writeFileSync(button, JSON.stringify({ button: { small, outlined } }));
+  const badge = JSON.parse(readFileSync('core/README.md', 'utf8').split('```json')[1].split('```')[0]);
+  badge.badge.icon = { size: '{ds.sys.typescale.label-medium.line-height}' };
+  badge.badge.base = {
+    label: '{ds.comp.badge.label-text.style}', ink: '{ds.sys.color.primary}',
+    icon: '{ds.comp.badge.base.ink}', role: { active: { ink: '{ds.sys.color.secondary}' } },
+  };
+  writeFileSync(join(components, 'badge.json'), JSON.stringify(badge));
+  for (const withButton of [true, false]) {
+    if (!withButton) {
+      rmSync(button);
+      rmSync(join(dir, 'state.json'));
+    }
+    execFileSync(process.execPath, ['core/scripts/build.js', dir, input]);
+    const { comp } = JSON.parse(readFileSync(input)).ds;
+    assert.deepEqual(comp, withButton ? { ...badge, button: { small, outlined } } : badge);
+    execFileSync(process.execPath, ['web/build.js', input, output]);
+    const css = readFileSync(output, 'utf8');
+    assert.equal(css.includes('--ds-comp-button-outlined-container-color:'), withButton);
+    assert.ok(!css.includes('--ds-comp-button-filled-'));
+    assert.ok(css.includes('--ds-comp-badge-container-color: var(--ds-sys-color-info-container);'));
+    assert.ok(css.includes('--ds-comp-badge-base-label-size: var(--ds-comp-badge-label-text-style-size);'));
+    assert.ok(css.includes('--ds-comp-badge-icon-size: var(--ds-sys-typescale-label-medium-line-height-length);'));
+    assert.ok(css.includes('[data-comp-badge="base" i][data-tone="active"]'));
+    assert.ok(css.includes('--ds-comp-badge-base-ink: var(--ds-comp-badge-base-role-active-ink);'));
+    for (const [, ref] of css.matchAll(/var\((--[\w-]+)\)/g)) assert.ok(css.includes(ref + ':'), ref);
+  }
+  const tokens = JSON.parse(readFileSync(input));
+  for (const name of ['tone', 'scheme']) {
+    tokens.ds.comp[name] = { quiet: { ink: '#0000FF', role: { risk: { ink: '#FF0000' } } } };
+  }
+  tokens.ds.comp.chip = { shared: '{ds.comp.badge.base.ink}' };
+  tokens.ds.comp.badge.base.via = '{ds.comp.chip.shared}';
+  writeFileSync(input, JSON.stringify(tokens));
+  execFileSync(process.execPath, ['web/build.js', input, output]);
+  const original = readFileSync(output);
+  assert.match(original.toString(), /\[data-comp-chip\], \[data-comp-badge\] \{[^}]*--ds-comp-chip-shared: var\(--ds-comp-badge-base-ink\)/);
+  for (const name of ['tone', 'scheme']) {
+    assert.ok(original.toString().includes(`[data-comp-${name}="quiet" i][data-tone="risk"]`));
+  }
+  tokens.ds.comp.badge['base-ink'] = 'transparent';
+  writeFileSync(input, JSON.stringify(tokens));
+  const result = spawnSync(process.execPath, ['web/build.js', input, output]);
+  assert.equal(result.status, 1);
+  assert.match(result.stderr.toString(), /совпали имена/);
+  assert.deepEqual(readFileSync(output), original);
 });

@@ -146,7 +146,7 @@
     background-color: var(--container-color);
     box-shadow: var(--rest);
 
-    &[data-button="Outlined"] { --stroke: var(--outlined-outline-width); }
+    &[data-comp-button="Outlined"] { --stroke: var(--outlined-outline-width); }
     & .content {
       display: inline-flex;
       align-items: flex-start;
@@ -172,7 +172,7 @@
       --focus-mask: 0 0 0 calc(var(--focused-focus-indicator-thickness) + var(--focused-focus-indicator-outer-offset) + 1px) var(--stage-bg);
     }
     /* Тень не должна менять фон ни в зазоре, ни у внешнего края контура. */
-    &[data-button="Elevated"]:is(:focus-visible, [data-state="focus"]) {
+    &[data-comp-button="Elevated"]:is(:focus-visible, [data-state="focus"]) {
       box-shadow: var(--focus-mask), var(--rest);
     }
     &[data-state="hover"] {
@@ -183,7 +183,7 @@
       &:enabled:hover:where(:not([data-touch])) {
         background-color: var(--tint);
         box-shadow: var(--hover);
-        &:focus-visible:not(:active, [data-state="pressed"], [data-button="Text"], [data-button="Outlined"]) {
+        &:focus-visible:not(:active, [data-state="pressed"], [data-comp-button="Text"], [data-comp-button="Outlined"]) {
           box-shadow: var(--focus-mask), var(--hover);
         }
       }
@@ -192,7 +192,7 @@
       border-radius: var(--pressed-container-shape);
       background-color: color-mix(in srgb, var(--container-color), var(--pressed-state-layer-color) var(--pressed-state-layer-opacity));
       box-shadow: var(--pressed-container-shadow);
-      &[data-button="Elevated"]:focus-visible {
+      &[data-comp-button="Elevated"]:focus-visible {
         box-shadow: var(--focus-mask), var(--pressed-container-shadow);
       }
     }
@@ -200,7 +200,7 @@
       background-color: color-mix(in srgb, var(--disabled-container-color) var(--disabled-container-opacity, 100%), transparent);
       color: color-mix(in srgb, var(--disabled-label-text-color) var(--disabled-label-text-opacity), transparent);
       & .icon { background: color-mix(in srgb, var(--disabled-icon-color) var(--disabled-icon-opacity), transparent); }
-      &[data-button="Outlined"] {
+      &[data-comp-button="Outlined"] {
         border-color: color-mix(in srgb, var(--disabled-outline-color) var(--disabled-outline-opacity), transparent);
       }
       opacity: 1;

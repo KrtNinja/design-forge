@@ -47,69 +47,85 @@ function shadow(layers, path, variable) {
   }).join(',\n    ') || 'none';
 }
 
-function buttonStyles(tokens, prefix) {
-  const button = tokens[prefix].comp.button;
-  const lines = [];
-  const roles = [];
-  const name = path => '--' + path.replaceAll('.', '-');
-  function emit(path, value) {
-    lines.push(`  ${name(path)}: ${value};`);
-  }
-  // Принимаем и отдельно переданный файл. Проверяем всю цепочку, в CSS сохраняем первый переход.
-  function reference(path, data) {
+function componentStyles(tokens, prefix) {
+  const blocks = [];
+  const names = new Set();
+  const variable = path => '--' + path.replaceAll('.', '-');
+  const literal = value => /^(?:transparent|#[a-f0-9]{6}|[a-z][a-z0-9-]*)$/i.test(value);
+
+  // Генератор может получить файл отдельно от сборщика. Разбираем всю цепочку,
+  // чтобы отличить стиль от одного значения. В CSS сохраняем первый переход.
+  function reference(path, data, scopes) {
     const seen = new Set([path]);
     let first;
-    while (typeof data === 'string') {
-      const ref = data.match(/^\{([a-z0-9-]+(?:\.[a-z0-9-]+)+)\}$/)?.[1];
-      if (!ref?.startsWith(prefix + '.')) throw new Error(`${path} — проверьте ссылку ${data}`);
-      if (seen.has(ref)) throw new Error(`${path} — цикл ссылок через ${ref}`);
-      seen.add(ref);
-      first ??= ref;
-      data = ref.split('.').reduce((obj, key) =>
-        obj && Object.hasOwn(obj, key) ? obj[key] : undefined, tokens);
-      if (data === undefined) throw new Error(`${path} — проверьте ссылку ${ref}`);
+    let last;
+    while (typeof data === 'string' && !literal(data)) {
+      last = data.match(/^\{([a-z0-9-]+(?:\.[a-z0-9-]+)+)\}$/)?.[1];
+      if (!last?.startsWith(prefix + '.')) throw new Error(`${path} — проверьте ссылку ${data}`);
+      if (seen.has(last)) throw new Error(`${path} — цикл ссылок через ${last}`);
+      seen.add(last);
+      first ??= last;
+      const [, level, component] = last.split('.');
+      if (level === 'comp') scopes.add(component);
+      data = last.split('.').reduce((obj, key) =>
+        obj && typeof obj === 'object' && !Array.isArray(obj) && Object.hasOwn(obj, key) ? obj[key] : undefined, tokens);
+      if (data === undefined) throw new Error(`${path} — проверьте ссылку ${last}`);
     }
-    const group = data && typeof data === 'object' && !Array.isArray(data);
-    if (group && !(typeof data.size === 'number' || typeof data.light === 'string' || typeof data.dark === 'string')) {
-      throw new Error(`${path} — проверьте ссылку ${first}, она ведёт к группе`);
+    const style = last.startsWith(prefix + '.sys.typescale.') && typeof data?.size === 'number';
+    const color = last.startsWith(prefix + '.sys.color.');
+    if (color && last.split('.').length !== 4) throw new Error(`${path} — укажите ссылку на цвет без темы`);
+    if (!color && !style && data && typeof data === 'object' && !Array.isArray(data)) {
+      throw new Error(`${path} — проверьте ссылку ${last}, она ведёт к группе`);
     }
-    return first;
+    return { first, style };
   }
-  function visit(path, data) {
-    if (typeof data === 'object') {
-      for (const [key, child] of entries(data, path)) visit(path + '.' + key, child);
-      return;
+
+  for (const [component, tree] of entries(tokens[prefix].comp, 'comp')) {
+    const lines = [];
+    const roles = new Map();
+    const scopes = new Set([component]);
+    const root = `${prefix}.comp.${component}`;
+    function emit(path, value) {
+      const id = variable(path);
+      if (names.has(id)) throw new Error(`${path} — совпали имена переменных ${id}`);
+      names.add(id);
+      lines.push(`  ${id}: ${value};`);
+
+      // Ветка <оформление>.role.<роль> заменяет только перечисленные свойства.
+      const [variant, group, tone, ...keys] = path.slice(root.length + 1).split('.');
+      if (group !== 'role' || !keys.length) return;
+      const selector = `[data-comp-${component}="${variant}" i][data-tone="${tone}"]`;
+      if (!roles.has(selector)) roles.set(selector, []);
+      roles.get(selector).push(`  ${variable([root, variant, ...keys].join('.'))}: var(${id});`);
     }
-    if (typeof data === 'number') {
-      const unit = path.endsWith('.opacity') ? '%' : path.endsWith('.duration-ms') ? 'ms' : 'px';
-      return emit(path, number(data, path) + unit);
-    }
-    if (typeof data !== 'string') throw new Error(`Проверьте ${path}`);
-    if (/^(transparent|#[\da-f]{6}|ease(-in|-out|-in-out)?|linear)$/i.test(data)) return emit(path, data);
-    const ref = reference(path, data);
-    if (path.includes('.role.') && !ref.startsWith(prefix + '.sys.color.')) {
-      throw new Error(`${path} — укажите ссылку на системный цвет`);
-    }
-    if (path.endsWith('.label-text')) {
-      for (const field of ['size', 'line-height', 'weight', 'tracking']) {
-        emit(path + '.' + field, `var(${name(ref)}-${field})`);
+    function visit(path, data) {
+      if (typeof data === 'object') {
+        for (const [key, child] of entries(data, path)) visit(path + '.' + key, child);
+        return;
       }
-    } else {
-      const suffix = ref.endsWith('.line-height') ? '-length' : '';
-      emit(path, `var(${name(ref)}${suffix})`);
+      if (typeof data === 'number') {
+        const unit = /[.-]opacity$/.test(path) ? '%' : /[.-]ms$/.test(path) ? 'ms' : 'px';
+        return emit(path, number(data, path) + unit);
+      }
+      if (typeof data !== 'string') throw new Error(`Проверьте ${path}`);
+      if (literal(data)) return emit(path, data);
+      const { first, style } = reference(path, data, scopes);
+      if (style) {
+        for (const field of ['size', 'line-height', 'weight', 'tracking']) {
+          emit(path + '.' + field, `var(${variable(first)}-${field})`);
+        }
+      } else {
+        const length = first.startsWith(prefix + '.sys.typescale.') && first.endsWith('.line-height');
+        emit(path, `var(${variable(first)}${length ? '-length' : ''})`);
+      }
     }
+    visit(root, tree);
+    // Пересчитываем ссылки там, где роль меняет цель, в том числе в другом компоненте.
+    const selectors = [...scopes].map(name => `[data-comp-${name}]`);
+    blocks.push(`:root, [data-scheme], ${selectors.join(', ')} {\n${lines.join('\n')}\n}`);
+    for (const [selector, overrides] of roles) blocks.push(`${selector} {\n${overrides.join('\n')}\n}`);
   }
-  visit(prefix + '.comp.button', button);
-  for (const [variant, style] of Object.entries(button)) {
-    const id = name(`${prefix}.comp.button.${variant}`);
-    for (const [role, overrides] of Object.entries(style.role ?? {})) {
-      const values = Object.keys(overrides).map(part =>
-        `  ${id}-${part}-color: var(${id}-role-${role}-${part}-color);`);
-      roles.push(`[data-button="${variant}" i][data-tone="${role}"] {\n${values.join('\n')}\n}`);
-    }
-  }
-  // Вычисляем var() на самой кнопке, где роль заменяет цвет подписи.
-  return [`:root, [data-scheme], [data-button] {\n${lines.join('\n')}\n}`, ...roles];
+  return blocks;
 }
 
 function css(tokens) {
@@ -157,7 +173,7 @@ function css(tokens) {
       if (size <= 0) throw new Error(`В ${path}.size нужно число больше нуля`);
       add(id + '-size', rem(size));
       add(id + '-line-height', `calc(${get('line-height')} / ${size})`);
-      if (tokens[prefix].comp?.button) add(id + '-line-height-length', rem(get('line-height')));
+      if (tokens[prefix].comp) add(id + '-line-height-length', rem(get('line-height')));
       add(id + '-weight', get('weight'));
       add(id + '-tracking', `calc(${get('tracking')}em / ${size})`);
     }
@@ -171,7 +187,7 @@ function css(tokens) {
   const shadows = entries(sys.shadow, 'shadow').map(([name, layers]) =>
     `  ${variable}shadow-${name}: ${shadow(layers, 'shadow.' + name, variable)};`);
   blocks.push(`:root, [data-scheme] {\n${shadows.join('\n')}\n}`);
-  if (tokens[prefix].comp?.button) blocks.push(...buttonStyles(tokens, prefix));
+  if (tokens[prefix].comp) blocks.push(...componentStyles(tokens, prefix));
   return `/* Файл создан из tokens.json. Для обновления запустите web/build.js. */\n${blocks.join('\n\n')}\n`;
 }
 
