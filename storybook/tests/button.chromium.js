@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { PNG } from 'pngjs';
 import { contrast } from '../../core/foundations/colors/scripts/color-contrast.js';
+import { checkBorder } from './button-border.js';
 import { openStory, pixel, rgb } from './browser.js';
 
 const story = 'компоненты-кнопка--button';
@@ -244,21 +245,7 @@ test('При уменьшении текста свободное место д�
   }
 });
 
-test('В режиме принудительных цветов граница и фокус видны одновременно, размер сохранён', async t => {
-  const page = await openStory(t, story);
-  const add = page.getByRole('button', { name: 'Добавить', exact: true });
-  const original = await add.boundingBox();
-  await page.emulateMedia({ forcedColors: 'active' });
-  await page.getByRole('button', { name: 'Сохранить' }).focus();
-  await page.keyboard.press('Tab');
-  assert.deepEqual(await add.boundingBox(), original);
-  assert.deepEqual(await add.evaluate(el => {
-    const s = getComputedStyle(el);
-    return [s.borderWidth, s.outlineWidth, s.outlineOffset, getComputedStyle(el.querySelector('.icon')).forcedColorAdjust];
-  }), ['1px', '2px', '2px', 'none']);
-  // Дополнительный слой может закрыть границу, даже если она есть в стилях.
-  const image = PNG.sync.read(await page.screenshot());
-  const icon = await add.locator('.icon').boundingBox();
+function checkIcon(image, icon) {
   const background = pixel(image, icon.x - 3, icon.y + icon.height / 2);
   let visible = 0;
   for (let x = 1; x < icon.width - 1; x++) {
@@ -267,12 +254,51 @@ test('В режиме принудительных цветов граница �
     }
   }
   assert.ok(visible > 0 && visible < (icon.width - 2) * (icon.height - 2), 'Должен быть виден рисунок SVG');
-  const bottom = Math.round(original.y + original.height);
-  const at = delta => pixel(image, original.x + original.width / 2, bottom + delta);
-  assert.notEqual(at(-1), at(-2), 'Граница слилась с заливкой');
-  assert.notEqual(at(-1), at(0), 'Граница слилась с зазором');
-  assert.notEqual(at(1), at(2), 'Контур слился с зазором');
-  assert.notEqual(at(3), at(4), 'Контур слился с фоном');
+}
+
+async function checkButtonFrame(page, button, original, { focused, forced, outlined }) {
+  assert.equal(await button.evaluate(el => el.matches(':focus-visible')), focused);
+  assert.deepEqual(await button.boundingBox(), original);
+  const image = PNG.sync.read(await page.screenshot());
+  checkIcon(image, await button.locator('.icon').boundingBox());
+  if (forced || outlined) checkBorder(image, original, focused);
+  if (forced && focused) {
+    assert.deepEqual(await button.evaluate(el => {
+      const s = getComputedStyle(el);
+      return [s.borderWidth, s.outlineWidth, s.outlineOffset, getComputedStyle(el.querySelector('.icon')).forcedColorAdjust];
+    }), ['1px', '2px', '2px', 'none']);
+  }
+}
+
+test('Рамка и иконка до и после Tab в обычных и принудительных цветах', async t => {
+  const page = await openStory(t, story, { reducedMotion: 'reduce' });
+  const button = page.getByRole('button', { name: 'Добавить', exact: true });
+  const previous = page.getByRole('button', { name: 'Сохранить', exact: true });
+  for (const colorScheme of ['light', 'dark']) {
+    await page.locator(`.scheme-picker [value="${colorScheme}"]`).check();
+    for (const variant of variants) {
+      await page.emulateMedia({ colorScheme, forcedColors: 'none' });
+      await page.selectOption('[name=variant]', variant);
+      const original = await button.boundingBox();
+      const outlined = variant === 'Outlined';
+      for (const forced of [false, true]) {
+        await page.emulateMedia({ colorScheme, forcedColors: forced ? 'active' : 'none' });
+        await previous.focus();
+        const check = focused => checkButtonFrame(page, button, original, { focused, forced, outlined });
+        await check(false);
+        await page.keyboard.press('Tab');
+        await check(true);
+        if (outlined && !forced) {
+          await button.hover();
+          await check(true);
+          await page.keyboard.down('Space');
+          await check(true);
+          await page.keyboard.up('Space');
+          await page.mouse.move(1, 1);
+        }
+      }
+    }
+  }
 });
 
 test('Радиус образца берётся из CSS, подпись из JSON, в том числе с другим префиксом', async t => {

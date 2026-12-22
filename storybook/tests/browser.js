@@ -1,3 +1,4 @@
+import assert from 'node:assert/strict';
 import { after, before } from 'node:test';
 import { chromium } from 'playwright';
 import { preview } from 'vite';
@@ -17,10 +18,12 @@ after(async () => {
   await server?.close();
 });
 
-export async function openStory(t, id, options = {}) {
+export async function openStory(t, id, options = {}, beforeOpen) {
   const page = await browser.newPage({ baseURL: server.resolvedUrls.local[0], viewport: { width: 1280, height: 1000 }, ...options });
   t.after(() => page.close());
-  await page.goto(`iframe.html?id=${id}&viewMode=story`);
+  await beforeOpen?.(page);
+  const response = await page.goto(`iframe.html?id=${id}&viewMode=story`);
+  assert.equal(response.status(), 200, 'Не удалось загрузить пример ' + id);
   await page.locator('.scheme-picker').waitFor();
   await page.evaluate(() => document.fonts.ready);
   return page;

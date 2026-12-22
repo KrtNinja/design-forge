@@ -2,37 +2,61 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { PNG } from 'pngjs';
 import { contrast } from '../../core/foundations/colors/scripts/color-contrast.js';
+import { checkBorder } from './button-border.js';
 import { openStory, pixel } from './browser.js';
 
 const story = 'компоненты-кнопка--button';
 
-// В каждом прогоне новая страница. Изменяем только живой образец, ожидания остаются прежними.
-function sensitivity(name, introduce, verify) {
+// Только целевое утверждение получает именно этот объект ошибки.
+// Сбой загрузки или другого утверждения передаём тесту без изменений.
+async function expectDefect(name, run) {
+  const expected = new Error(name);
+  try {
+    await run(expected);
+  } catch (error) {
+    if (error === expected) return;
+    throw error;
+  }
+  assert.fail('Тест пропустил ошибку ' + name);
+}
+
+async function sample(t, verify, reason, { change, beforeOpen } = {}) {
+  const page = await openStory(t, story, { reducedMotion: 'reduce', colorScheme: 'light' }, beforeOpen);
+  const button = page.getByRole('button', { name: 'Добавить', exact: true });
+  if (change) await button.evaluate(change);
+  await verify(page, button, reason);
+}
+
+function sensitivity(name, change, verify) {
   test(name, async t => {
-    async function run(change) {
-      const page = await openStory(t, story, { reducedMotion: 'reduce', colorScheme: 'light' });
-      const button = page.getByRole('button', { name: 'Добавить', exact: true });
-      if (change) await button.evaluate(change);
-      await verify(page, button, name);
-    }
-    await run();
-    await assert.rejects(
-      () => run(introduce),
-      error => error.code === 'ERR_ASSERTION' && error.message.startsWith(name),
-      'Тест пропустил ошибку или остановился по другой причине',
-    );
-    await run();
+    await sample(t, verify, name);
+    await expectDefect(name, reason => sample(t, verify, reason, { change }));
+    await sample(t, verify, name);
   });
 }
 
-sensitivity('05 · иконка должна расти с текстом', el => {
-  const icon = el.querySelector('.icon');
-  icon.style.width = icon.style.height = getComputedStyle(icon).width;
-}, async (page, button, reason) => {
+const scale = '05 · иконка должна расти с текстом';
+
+async function checkScale(page, button, reason) {
   await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
   const icon = await button.locator('.icon').boundingBox();
   const line = await button.evaluate(el => parseFloat(getComputedStyle(el).lineHeight));
   assert.deepEqual([icon.width, icon.height], [line, line], reason);
+}
+
+sensitivity(scale, el => {
+  const icon = el.querySelector('.icon');
+  icon.style.width = icon.style.height = getComputedStyle(icon).width;
+}, checkScale);
+
+test('05 · ошибка загрузки страницы не считается ошибкой размера иконки', async t => {
+  const beforeOpen = page => page.route('**/iframe.html?*', route => route.fulfill({ status: 404, body: 'Not Found' }));
+  await sample(t, checkScale, scale);
+  await assert.rejects(
+    () => expectDefect(scale, reason => sample(t, checkScale, reason, { beforeOpen })),
+    { code: 'ERR_ASSERTION', actual: 404, expected: 200 },
+  );
+  await sample(t, checkScale, scale);
 });
 
 async function focusViaTab(page) {
@@ -163,3 +187,33 @@ sensitivity('15 · в принудительных цветах виден ри�
   }
   assert.ok(colors.size > 1, reason);
 });
+
+// Перекрываем одну сторону, сохраняя настоящую рамку, рисунок и контур.
+function coverEdge(el) {
+  el.addEventListener('focus', () => {
+    const cover = document.createElement('span');
+    const forced = matchMedia('(forced-colors: active)').matches;
+    el.style.position = 'relative';
+    cover.style.cssText = 'position: absolute; pointer-events: none; forced-color-adjust: none;';
+    cover.style.cssText += forced
+      ? 'right: -1px; top: 25%; width: 1px; height: 50%; background: Canvas;'
+      : 'top: -1px; left: 25%; height: 1px; width: 50%; background: var(--stage-bg);';
+    el.append(cover);
+  }, { once: true });
+}
+
+for (const [name, variant, forcedColors] of [
+  ['07 · видна рамка Outlined в фокусе', 'Outlined', 'none'],
+  ['15 · видна рамка в принудительных цветах', 'Text', 'active'],
+]) {
+  sensitivity(name, coverEdge, async (page, button, reason) => {
+    await page.selectOption('[name=variant]', variant);
+    await page.emulateMedia({ forcedColors });
+    const box = await button.boundingBox();
+    checkBorder(PNG.sync.read(await page.screenshot()), box, false);
+    await focusViaTab(page);
+    assert.ok(await button.evaluate(el => el.matches(':focus-visible')));
+    assert.deepEqual(await button.boundingBox(), box);
+    checkBorder(PNG.sync.read(await page.screenshot()), box, true, reason);
+  });
+}
