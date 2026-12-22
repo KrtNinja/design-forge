@@ -53,7 +53,16 @@ export const Button = {
   play({ canvasElement }) {
     const output = canvasElement.querySelector('output');
     let count = 0;
-    for (const button of canvasElement.querySelectorAll('button.action')) {
+    for (const button of canvasElement.querySelectorAll('button.action:enabled')) {
+      // На сенсорном экране :active может появиться только после отпускания.
+      // Меняем только оформление. Действие по-прежнему запускает сам браузер.
+      button.onpointerdown = event => {
+        if (event.isPrimary && event.pointerType === 'touch') button.dataset.state = 'pressed';
+      };
+      const release = event => {
+        if (event.isPrimary && event.pointerType === 'touch') delete button.dataset.state;
+      };
+      button.onpointerup = button.onpointercancel = button.onlostpointercapture = release;
       button.onclick = () => { output.value = `Нажатий: ${++count}`; };
     }
   },

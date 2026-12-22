@@ -135,17 +135,46 @@ test('Перенос подписи и иконка с обеих сторон �
   }
 });
 
-test('После касания нет зависшего наведения, действие происходит один раз', async t => {
-  const page = await openStory(t, story, { hasTouch: true, colorScheme: 'light' });
+test('Касание меняет заливку до отпускания, отмена не запускает действие', async t => {
+  const page = await openStory(t, story, {
+    isMobile: true, hasTouch: true, colorScheme: 'light', viewport: { width: 820, height: 1100 },
+  });
   const add = page.getByRole('button', { name: 'Добавить', exact: true });
-  await add.tap();
-  assert.equal(await page.locator('.action-info output').innerText(), 'Нажатий: 1');
-  // Chromium может удерживать :active ещё несколько кадров после касания.
-  await page.waitForFunction(() => !document.querySelector('.button-guide button:active'), null, { timeout: 2000 });
-  assert.deepEqual(await add.evaluate(el => {
-    const s = getComputedStyle(el);
-    return [s.backgroundColor, s.boxShadow];
-  }), [rgb(color.primary.light), 'none']);
+  const output = page.locator('.action-info output');
+  const box = await add.boundingBox();
+  const point = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  const session = await page.context().newCDPSession(page);
+  const touch = type => session.send('Input.dispatchTouchEvent', {
+    type, touchPoints: type === 'touchStart' ? [point] : [],
+  });
+  for (const event of ['touchCancel', 'touchEnd']) {
+    await touch('touchStart');
+    await checkButton(page, add, 'light', 0.88, false);
+    assert.equal(await output.innerText(), 'Нажатий: 0');
+    await touch(event);
+    // Chromium может удерживать :active ещё несколько кадров после касания.
+    await page.waitForFunction(() => !document.querySelector('.button-guide button:active'), null, { timeout: 2000 });
+    assert.deepEqual(await add.evaluate(el => {
+      const s = getComputedStyle(el);
+      return [s.backgroundColor, s.boxShadow];
+    }), [rgb(color.primary.light), 'none']);
+    assert.equal(await output.innerText(), event === 'touchCancel' ? 'Нажатий: 0' : 'Нажатий: 1');
+  }
+});
+
+test('При уменьшении текста свободное место делится поровну, при увеличении растёт иконка', async t => {
+  const page = await openStory(t, story);
+  const add = page.getByRole('button', { name: 'Добавить', exact: true });
+  for (const scale of [0.75, 2]) {
+    await page.evaluate(factor => { document.documentElement.style.fontSize = factor * 100 + '%'; }, scale);
+    const line = typescale['label-large']['line-height'] * scale;
+    const height = Math.max(40, line + 2 * measurement.space125);
+    assert.deepEqual(await add.evaluate(el => {
+      const box = el.getBoundingClientRect();
+      const icon = el.querySelector('.icon').getBoundingClientRect();
+      return [box.height, icon.width, icon.height, icon.top - box.top, box.bottom - icon.bottom];
+    }), [height, line, line, (height - line) / 2, (height - line) / 2]);
+  }
 });
 
 test('В режиме принудительных цветов граница и фокус видны одновременно, размер сохранён', async t => {
