@@ -456,3 +456,91 @@ test('Elevated · при нажатии и смене темы тень не п�
   }
   await page.keyboard.up('Space');
 });
+
+test('Сравнение всех цветов и размеров сохраняет подписи при 200 %', async t => {
+  const page = await openStory(t, story);
+  await page.selectOption('[name="size"]', 'M');
+  await page.selectOption('[name="tone"]', 'info');
+  await page.locator('[name="text"][value="2"]').check();
+  for (const width of [320, 800, 860, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    const data = await page.locator('.comparison .action').evaluateAll(nodes => nodes.map(button => {
+      const row = button.querySelector('.content');
+      const label = row.querySelector('span');
+      return {
+        ...button.dataset,
+        fits: row.scrollWidth <= row.clientWidth + 1 &&
+          label.offsetHeight <= Math.ceil(parseFloat(getComputedStyle(label).lineHeight)),
+      };
+    }));
+    assert.equal(data.length, roles.length * variants.length + variants.length * 3);
+    for (const sample of data) assert.ok(sample.fits, JSON.stringify({ width, ...sample }));
+    const keys = new Set(data.map(s => [s.tone, s.variant, s.size].join('/')));
+    for (const v of variants) {
+      for (const role of roles) assert.ok(keys.has(`${role}/${v}/M`));
+      for (const size of ['XS', 'S', 'M']) assert.ok(keys.has(`info/${v}/${size}`));
+    }
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  }
+});
+
+test('Elevated · фокус остаётся контрастным на каждой поверхности при наведении', async t => {
+  const page = await openStory(t, story);
+  await page.selectOption('[name="variant"]', 'Elevated');
+  const button = page.getByRole('button', { name: 'Сохранить', exact: true });
+  await page.locator('[name="icon-bounds"]').focus();
+  await page.keyboard.press('Tab');
+  await button.hover();
+  const box = await button.boundingBox();
+  for (const theme of ['light', 'dark']) {
+    for (const surface of Object.keys(color).filter(k => k.startsWith('surface'))) {
+      const bg = color[surface][theme];
+      await page.locator('.live').evaluate((el, { theme, bg }) => {
+        el.dataset.scheme = theme;
+        el.style.setProperty('--stage-bg', bg);
+        el.style.backgroundColor = bg;
+      }, { theme, bg });
+      const image = PNG.sync.read(await page.screenshot());
+      const at = delta => pixel(image, box.x + box.width / 2, Math.round(box.y + box.height) + delta);
+      assert.equal(at(1), bg, theme + surface);
+      assert.equal(at(2), color.focus[theme]);
+      for (const adjacent of [at(1), at(4)]) assert.ok(contrast(adjacent, at(2)) >= 3, theme + surface);
+    }
+  }
+});
+
+test('Команда в форме, проверка ввода, отправка и перенос фокуса в диалог', async t => {
+  const page = await openStory(t, story);
+  const command = page.getByRole('button', { name: 'Добавить', exact: true });
+  const submit = page.getByRole('button', { name: 'Отправить', exact: true });
+  const output = page.locator('.action-info output');
+  // Стенд экрана задаёт сценарий. Сами кнопки остаются из демонстрации.
+  await page.locator('.live').evaluate(stage => {
+    const form = document.createElement('form');
+    const input = document.createElement('input');
+    const dialog = document.createElement('dialog');
+    dialog.innerHTML = '<button>Закрыть</button>';
+    input.required = true;
+    const [, command, submit] = stage.querySelectorAll('button');
+    stage.append(form, dialog);
+    form.append(input, command, submit);
+    submit.type = 'submit';
+    form.onsubmit = event => {
+      event.preventDefault();
+      dialog.showModal();
+    };
+  });
+  await command.locator('.icon').click();
+  await command.locator('.content span').click();
+  await command.click({ position: { x: 4, y: 20 } });
+  await page.keyboard.press('Space');
+  await page.keyboard.press('Enter');
+  assert.equal(await output.innerText(), 'Нажатий: 5');
+  assert.ok(await command.evaluate(el => document.activeElement === el));
+  await submit.click();
+  assert.ok(await page.locator('dialog').isHidden());
+  await page.locator('.live input').fill('Данные');
+  await submit.click();
+  assert.ok(await page.locator('dialog button').evaluate(el => document.activeElement === el));
+  assert.equal(await output.innerText(), 'Нажатий: 7');
+});
