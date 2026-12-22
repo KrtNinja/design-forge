@@ -49,14 +49,20 @@
         "outline-variant": "#EBEBEB",
         "success": "#00855C",
         "on-success": "#FFFFFF",
+        "success-container": "#AAF3D3",
+        "on-success-container": "#005237",
         "warning": "#C15800",
         "on-warning": "#FFFFFF",
+        "warning-container": "#FFDBC7",
+        "on-warning-container": "#763300",
         "error": "#E42B21",
         "on-error": "#FFFFFF",
         "error-container": "#FFDAD4",
         "on-error-container": "#7D2B21",
         "info": "#0274E8",
-        "on-info": "#FFFFFF"
+        "on-info": "#FFFFFF",
+        "info-container": "#D6E3FF",
+        "on-info-container": "#00458E"
       },
       "dark": {
         "primary": "#038A25",
@@ -105,14 +111,20 @@
         "outline-variant": "#3A424A",
         "success": "#00855C",
         "on-success": "#FFFFFF",
+        "success-container": "#005237",
+        "on-success-container": "#AAF3D3",
         "warning": "#C15800",
         "on-warning": "#FFFFFF",
+        "warning-container": "#763300",
+        "on-warning-container": "#FFDBC7",
         "error": "#E42B21",
         "on-error": "#FFFFFF",
         "error-container": "#7D2B21",
         "on-error-container": "#FFDAD4",
         "info": "#0274E8",
-        "on-info": "#FFFFFF"
+        "on-info": "#FFFFFF",
+        "info-container": "#00458E",
+        "on-info-container": "#D6E3FF"
       }
     }
   }

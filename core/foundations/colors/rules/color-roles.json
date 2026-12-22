@@ -72,9 +72,15 @@
   "states": {
     "success": "Успех",
     "on-success": "Текст и иконки",
+    "success-container": "Контейнер успеха",
+    "on-success-container": "На контейнере успеха",
     "info": "Информация",
     "on-info": "Текст и иконки",
+    "info-container": "Контейнер информации",
+    "on-info-container": "На контейнере информации",
     "warning": "Предупреждение",
-    "on-warning": "Текст и иконки"
+    "on-warning": "Текст и иконки",
+    "warning-container": "Контейнер предупреждения",
+    "on-warning-container": "На контейнере предупреждения"
   }
 }

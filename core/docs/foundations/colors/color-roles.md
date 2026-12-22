@@ -10,7 +10,7 @@
 | Область с важной информацией | `primary-container` | `on-primary-container` |
 | Второстепенное действие | `secondary` | `on-secondary` |
 | Выбранный фильтр | `secondary-container` | `on-secondary-container` |
-| Короткая отметка, которую нужно отличить от действий, например «Новинка» | `tertiary` | `on-tertiary` |
+| Третий акцент, например отметка «Новинка» | `tertiary` | `on-tertiary` |
 | Область с пояснением | `tertiary-container` | `on-tertiary-container` |
 
 Приставка `on-` указывает, на какой заливке разместить текст или значок. Окончание `-container` обозначает заливку области, `-variant` — менее заметный вариант роли.
@@ -22,8 +22,11 @@
 | Что сообщаем | Фон | Текст и значки |
 | --- | --- | --- |
 | Действие завершилось успешно | `success` | `on-success` |
+| Пояснение к успешному результату | `success-container` | `on-success-container` |
 | Есть риск, который требует внимания | `warning` | `on-warning` |
+| Пояснение к предупреждению | `warning-container` | `on-warning-container` |
 | Есть сведения о ходе работы или событии | `info` | `on-info` |
+| Подробности события | `info-container` | `on-info-container` |
 | Действие не удалось или нужно исправить данные | `error` | `on-error` |
 | Нужно объяснить причину ошибки и подсказать, что делать дальше | `error-container` | `on-error-container` |
 
