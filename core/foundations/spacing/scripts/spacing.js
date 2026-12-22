@@ -1,4 +1,4 @@
-import { parseTokens } from '../../../scripts/parse-tokens.js';
+import { parseTokens, shortNames } from '../../../scripts/parse-tokens.js';
 
 export const parseSpacing = source => parseTokens(source, 'spacing.json');
 
@@ -25,4 +25,8 @@ export function spacingScale(settings, { prefix, percentages }) {
     tokens[prefix + percent] = size;
   }
   return tokens;
+}
+
+export function spacingTokens(scale) {
+  return { measurement: { $type: 'dimension', ...shortNames(scale) } };
 }

@@ -1,2 +1,4 @@
 node_modules/
 storybook-static/
+/tokens/generated/
+/example-design/tokens/generated/

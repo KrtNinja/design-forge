@@ -34,11 +34,13 @@
 
 ## Проверьте значения
 
-Запустите команду с Node.js 24 из [корня проекта](../../tokens/README.md#как-собрать-и-проверить-файл). Подставьте путь к своему файлу.
+Запустите команду с Node.js 24 из [корня проекта](../../tokens/README.md#как-собрать-и-проверить-файл). Для проверки по пути сохраните имя файла `elevation.json`.
 
 ```sh
-node core/scripts/check.js elevation foundations/elevation.json
+node core/scripts/check.js foundations/elevation.json
 ```
+
+Для файла с другим именем используйте прежнюю команду с явным указанием основы, например `node core/scripts/check.js elevation shadows.json`. Для [отдельного расчёта теней](../../tokens/README.md#как-рассчитать-выбранные-основы) достаточно `foundations/elevation.json`. Каждый слой тени получит ссылку `{sys.color.shadow}`.
 
 Команда проверит поля, повторы ключей и [диапазоны значений](#подберите-параметры), затем рассчитает слои тени.
 

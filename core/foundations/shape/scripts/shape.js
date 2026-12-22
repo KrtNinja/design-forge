@@ -1,8 +1,8 @@
-import { parseTokens } from '../../../scripts/parse-tokens.js';
+import { parseTokens, shortNames } from '../../../scripts/parse-tokens.js';
 
 export const parseShape = source => parseTokens(source, 'shape.json');
 
-export function shapeScale(settings, { prefix, none, increasing, full }) {
+export function shapeScale(settings, { prefix = '', none, increasing, full }) {
   if (!settings || typeof settings !== 'object' || Array.isArray(settings)) {
     throw new Error('В shape.json нужен объект с числовыми радиусами');
   }
@@ -33,7 +33,7 @@ export function radiusForBox(radius, width, height, radiusScale = 1) {
     throw new Error('Укажите ширину и высоту больше нуля');
   }
   const limit = Math.min(width, height) / 2;
-  if (radius === null) return limit;
+  if (radius === 'full' || radius === null) return limit;
   if (![radius, radiusScale].every(value => Number.isFinite(value) && value >= 0)) {
     throw new Error('Радиус и масштаб скруглений должны быть неотрицательными числами');
   }
@@ -46,4 +46,8 @@ export function innerRadius(outer, distance) {
     throw new Error('Радиус и расстояние между контурами должны быть неотрицательными числами');
   }
   return Math.max(0, outer - distance);
+}
+
+export function shapeTokens(scale) {
+  return { shape: { corner: { $type: 'radius', ...shortNames(scale) } } };
 }

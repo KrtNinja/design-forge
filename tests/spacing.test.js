@@ -4,8 +4,10 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
-import rules from '../core/foundations/spacing/rules/spacing.rules.json' with { type: 'json' };
+import { scaleRules } from '../core/scripts/design.js';
 import { parseSpacing, spacingScale } from '../core/foundations/spacing/scripts/spacing.js';
+
+const rules = scaleRules('spacing', 'ds');
 
 const baseId = 'ds.sys.measurement.space100';
 const scale = size => spacingScale({ [baseId]: size }, rules);

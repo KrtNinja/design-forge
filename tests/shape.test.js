@@ -2,7 +2,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { innerRadius, parseShape, radiusForBox, shapeScale } from '../core/foundations/shape/scripts/shape.js';
-import rules from '../core/foundations/shape/rules/shape.rules.json' with { type: 'json' };
+import { scaleRules } from '../core/scripts/design.js';
+
+const rules = scaleRules('shape', 'ds');
 
 const small = 'ds.sys.shape.corner.small';
 const medium = 'ds.sys.shape.corner.medium';

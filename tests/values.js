@@ -1,6 +1,8 @@
 import colors from '../core/foundations/colors/rules/colors.rules.json' with { type: 'json' };
 import typeRoles from '../core/foundations/typography/rules/typography-roles.json' with { type: 'json' };
-import typeRules from '../core/foundations/typography/rules/typography.rules.json' with { type: 'json' };
+import { scaleRules } from '../core/scripts/design.js';
+
+const typeRules = scaleRules('typography', 'ds');
 
 export function customPalette() {
   const light = {};

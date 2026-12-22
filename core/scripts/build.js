@@ -1,33 +1,24 @@
 import { existsSync, lstatSync, mkdtempSync, realpathSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, sep } from 'node:path';
 import { componentTokens } from './components.js';
-import { checks, configName, projectPrefix, readData } from './design.js';
+import { configName, foundations, projectPrefix, readData } from './design.js';
 
-function colorTokens({ roles, themes }) {
-  const tokens = {};
-  for (const role of roles) {
-    tokens[role] = Object.fromEntries(themes.map(({ name, colors }) => [name, colors[role]]));
+// До перехода потребителей сохраняем прежний формат значений без типов и ссылок в слоях.
+function legacyValues(group) {
+  if (!group || typeof group !== 'object') return group;
+  if (Object.hasOwn(group, '$value')) {
+    const value = group.$value;
+    return Array.isArray(value) ? value.map(({ color, ...layer }) => layer) : value;
   }
-  return tokens;
-}
-
-const shortName = id => id.split('.').at(-1);
-
-function textStyles({ styles }) {
-  const tokens = {};
-  for (const { id, style } of styles) {
-    const { size, 'line-height': line, weight, tracking } = style;
-    tokens[shortName(id)] = { size, 'line-height': line, weight, tracking };
+  const values = {};
+  for (const [name, value] of Object.entries(group)) {
+    if (name !== '$type') values[name] = legacyValues(value);
   }
-  return tokens;
-}
-
-function shortNames(scale) {
-  return Object.fromEntries(Object.entries(scale).map(([id, value]) => [shortName(id), value]));
+  return values;
 }
 
 function build(directory, output) {
-  const data = {};
+  const sys = {};
   // Сначала разрешаем символические ссылки, иначе join может убрать «..» до перехода по ссылке.
   let folder;
   try {
@@ -49,26 +40,17 @@ function build(directory, output) {
     }
     return value;
   }
-  for (const [topic, check] of Object.entries(checks)) {
+  for (const [topic, check] of Object.entries(foundations)) {
     const file = join(folder, topic + '.json');
     if (topic === 'state' && !lstatSync(file, { throwIfNoEntry: false })) continue;
-    data[topic] = input(file, source => check(source, prefix));
+    Object.assign(sys, legacyValues(input(file, source => check(source, prefix))));
   }
 
-  const [base, emphasized] = data.typography;
-  const sys = {
-    color: colorTokens(data.colors),
-    typescale: { ...textStyles(base), emphasized: textStyles(emphasized) },
-    measurement: shortNames(data.spacing),
-    shape: { corner: shortNames(data.shape) },
-    ...data.elevation,
-    ...(data.state && { state: data.state }),
-  };
   const directoryName = join(root, 'components');
   if (existsSync(dirname(output))) {
     const parent = realpathSync.native(dirname(output));
     // Сохраняем путь исходных данных и для ещё не созданной основы.
-    if (parent === folder && Object.keys(checks).some(name => basename(output).toLowerCase() === name + '.json')) {
+    if (parent === folder && Object.keys(foundations).some(name => basename(output).toLowerCase() === name + '.json')) {
       throw new Error(`${output} — выберите для результата путь, отличный от исходного файла`);
     }
     for (const name of ['components', 'docs', 'resources']) {
