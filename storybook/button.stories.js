@@ -88,14 +88,18 @@ function comparison(bySize) {
 
 function wireButton(button, count) {
   // При касании :active может запаздывать, а :hover оставаться после отпускания.
-  let releasedOutside = false;
+  const outside = event => !button.contains(document.elementFromPoint(event.clientX, event.clientY));
+  let cancelClick = false;
   button.onpointermove = event => {
     if (event.pointerType !== 'touch') button.removeAttribute('data-touch');
   };
   button.onpointerdown = event => {
-    releasedOutside = false;
-    button.toggleAttribute('data-touch', event.pointerType === 'touch');
-    if (event.isPrimary && event.pointerType === 'touch') button.dataset.state = 'pressed';
+    if (!event.isPrimary) return;
+    const touch = event.pointerType === 'touch';
+    // Браузер может выбрать ближайшую кнопку при касании её внешнего контура.
+    cancelClick = touch && outside(event);
+    button.toggleAttribute('data-touch', touch);
+    if (touch && !cancelClick) button.dataset.state = 'pressed';
   };
   const release = event => {
     if (event.isPrimary && event.pointerType === 'touch') delete button.dataset.state;
@@ -103,14 +107,14 @@ function wireButton(button, count) {
   button.onpointerup = event => {
     // При коротком сдвиге браузер может отправить click в точку начала касания.
     if (event.isPrimary && event.pointerType === 'touch') {
-      releasedOutside = !button.contains(document.elementFromPoint(event.clientX, event.clientY));
+      cancelClick ||= outside(event);
     }
     release(event);
   };
   button.onpointercancel = button.onlostpointercapture = release;
   button.addEventListener('click', event => {
-    const cancel = releasedOutside && event.detail !== 0;
-    releasedOutside = false;
+    const cancel = cancelClick && event.detail !== 0;
+    cancelClick = false;
     if (cancel) {
       event.preventDefault();
       event.stopImmediatePropagation();

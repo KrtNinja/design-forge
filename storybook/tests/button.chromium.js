@@ -411,7 +411,7 @@ test('Цвета и тени всех вариантов в обеих тема�
   }
 });
 
-test('Отпускание касания за краем кнопки отменяет только это действие', async t => {
+test('Касание должно начаться и закончиться внутри кнопки', async t => {
   for (const isMobile of [true, false]) {
     const page = await openStory(t, story, { hasTouch: true, isMobile, viewport: { width: 820, height: 1100 } });
     const button = page.getByRole('button', { name: 'Сохранить', exact: true });
@@ -443,6 +443,19 @@ test('Отпускание касания за краем кнопки отме�
     await page.waitForTimeout(350);
     assert.equal(await output.innerText(), 'Нажатий: 0');
     assert.deepEqual(await totals(), [0, 0]);
+    // Браузер может перенаправить касание внешнего контура ближайшей кнопке.
+    await page.locator('[name=icon-bounds]').focus();
+    await page.keyboard.press('Tab');
+    assert.ok(await button.evaluate(el => el.matches(':focus-visible')));
+    const outside = Math.round(box.x) - 3;
+    await touch('touchStart', outside);
+    const pressed = await button.getAttribute('data-state');
+    await touch('touchMove', box.x + 2);
+    await touch('touchEnd');
+    await page.waitForTimeout(350);
+    assert.deepEqual(await totals(), [0, 0], 'Касание контура не активирует кнопку');
+    assert.notEqual(pressed, 'pressed');
+    assert.equal(await output.innerText(), 'Нажатий: 0');
     await button.focus();
     await page.keyboard.press('Enter');
     await button.tap();
