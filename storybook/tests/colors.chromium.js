@@ -125,3 +125,23 @@ async function checkFocus(page) {
     }
   }
 }
+
+test('Три новых контейнера статусов показывают цвета, исходные значения и контраст в каждой теме', async t => {
+  const page = await openStory(t, 'стили-цвет--color');
+  for (const theme of ['light', 'dark']) {
+    await page.locator(`.scheme-picker [value="${theme}"]`).check();
+    for (const role of ['success-container', 'warning-container', 'info-container']) {
+      const card = page.locator('color-pair:visible').filter({ has: page.locator(`output[data-background="${role}"]`) });
+      const bg = color[role][theme];
+      const fg = color['on-' + role][theme];
+      assert.equal(await card.count(), 1, role);
+      const sample = await card.locator('.color-swatch').evaluate(el => {
+        const s = getComputedStyle(el);
+        return [s.backgroundColor, s.color];
+      });
+      assert.deepEqual(sample, [rgb(bg), rgb(fg)]);
+      assert.deepEqual(await card.locator('label > code').allTextContents(), [bg, fg]);
+      assert.equal(await card.locator('output').innerText(), 'Контраст ' + formatContrast(contrast(fg, bg), { minimum: 4.5 }));
+    }
+  }
+});

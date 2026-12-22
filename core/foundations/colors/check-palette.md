@@ -20,7 +20,7 @@ node core/scripts/check.js colors foundations/colors.json
 | --- | --- | ---: |
 | `on-surface`, `on-surface-variant`, `link`, `caption` | Все [восемь поверхностей](../../docs/foundations/colors/color-roles.md#поверхности-и-текст) | 32 |
 | `outline`, `focus` | Те же восемь поверхностей | 16 |
-| Текст на акцентах, статусах и их контейнерах | Своя заливка для каждой надписи | 11 |
+| Текст на акцентах, статусах и их контейнерах | Своя заливка для каждой надписи | 14 |
 | Основной текст и пояснение каждого [фиксированного акцента](../../docs/foundations/colors/color-roles.md#фиксированные-акценты) | Обе заливки того же акцента | 12 |
 | `inverse-on-surface`, `inverse-primary` | `inverse-surface` | 2 |
 
