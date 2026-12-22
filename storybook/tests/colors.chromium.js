@@ -1,43 +1,14 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { after, before, test } from 'node:test';
-import { chromium } from 'playwright';
+import test from 'node:test';
 import { PNG } from 'pngjs';
-import { preview } from 'vite';
+import { openStory, pixel, rgb } from './browser.js';
 import { contrast, formatContrast } from '../../core/foundations/colors/scripts/color-contrast.js';
 
 const { color } = JSON.parse(readFileSync('storybook-static/tokens.json')).ds.sys;
 const surfaces = ['surface', 'surface-dim', 'surface-bright', 'surface-container-lowest',
   'surface-container-low', 'surface-container', 'surface-container-high', 'surface-container-highest'];
 const roles = ['on-surface', 'on-surface-variant', 'link', 'caption', 'outline', 'focus'];
-
-let server;
-let browser;
-
-before(async () => {
-  server = await preview({
-    configFile: false, build: { outDir: 'storybook-static' }, preview: { host: '127.0.0.1', port: 0 },
-  });
-  browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
-});
-
-after(async () => {
-  await browser?.close();
-  await server?.close();
-});
-
-async function openStory(t, id) {
-  const page = await browser.newPage({ baseURL: server.resolvedUrls.local[0], viewport: { width: 1280, height: 1000 } });
-  t.after(() => page.close());
-  await page.goto(`iframe.html?id=${id}&viewMode=story`);
-  await page.locator('.scheme-picker').waitFor();
-  await page.evaluate(() => document.fonts.ready);
-  return page;
-}
-
-function rgb(hex) {
-  return `rgb(${hex.slice(1).match(/../g).map(channel => parseInt(channel, 16)).join(', ')})`;
-}
 
 async function checkSurface(page, theme, background, samples, labels) {
   await page.locator(`input[name="surface-role"][value="${background}"]`).check();
@@ -110,11 +81,6 @@ test('Образцы и контраст следуют CSS, подписи — 
   await page.reload();
   await checkSurface(page, 'light', 'surface-dim', color, changed);
 });
-
-function pixel(image, x, y) {
-  const offset = (Math.floor(y) * image.width + Math.floor(x)) * 4;
-  return '#' + image.data.subarray(offset, offset + 3).toString('hex').toUpperCase();
-}
 
 test('Tab проходит все карточки «Обзора», внешний контур виден на фоне темы с четырёх сторон', async t => {
   const page = await openStory(t, 'стили-обзор--overview');

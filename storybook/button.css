@@ -1,0 +1,108 @@
+.button-guide {
+  & .button-settings, & .action-info {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem 2rem;
+  }
+  & .button-settings { padding-inline: 1rem; background: var(--plane); color-scheme: only light; }
+  & legend, & .action-info { color: var(--muted); }
+  & .action-info {
+    justify-content: space-between;
+    font-size: var(--data-size);
+    margin-block-start: 1.5rem;
+    font-variant-numeric: tabular-nums;
+  }
+  & output { font-weight: var(--emphasis); color: var(--accent); }
+  &:has([name="text"][value="1.25"]:checked) .action-stage { --text-scale: 1.25; }
+  &:has([name="text"][value="2"]:checked) .action-stage { --text-scale: 2; }
+
+  & .action-stage {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 1.5rem;
+    margin-block-start: .75rem;
+    padding: 2rem 1rem;
+    background: var(--ds-sys-color-surface);
+    color: var(--ds-sys-color-on-surface);
+  }
+  & .narrow { align-items: start; }
+  & .narrow .action { max-inline-size: min(100%, 200px); }
+  & .snapshots li {
+    display: grid;
+    justify-items: center;
+    gap: 1rem;
+    min-inline-size: 0;
+    font-size: var(--data-size);
+  }
+
+  & .action {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    max-inline-size: 100%;
+    min-block-size: 40px;
+    padding: var(--ds-sys-measurement-space125) var(--ds-sys-measurement-space200);
+    border: 0;
+    border-radius: var(--ds-sys-shape-corner-medium);
+    font-family: var(--font);
+    text-align: center;
+    overflow-wrap: anywhere;
+    color: var(--ds-sys-color-on-primary);
+    background-color: var(--ds-sys-color-primary);
+
+    & .content {
+      display: inline-flex;
+      align-items: flex-start;
+      gap: var(--ds-sys-measurement-space100);
+      min-inline-size: 0;
+    }
+    & .icon {
+      flex: none;
+      inline-size: 1lh;
+      block-size: 1lh;
+      background: currentColor;
+      mask: center / contain no-repeat;
+    }
+    &:enabled { cursor: pointer; }
+    &:is(:focus-visible, [data-state="focus"]) {
+      outline: 2px solid var(--ds-sys-color-focus);
+      outline-offset: 2px;
+    }
+    &:is(:enabled:hover, [data-state="hover"]) {
+      background-color: color-mix(in srgb, var(--ds-sys-color-primary), black 8%);
+      box-shadow: var(--ds-sys-shadow-level1);
+    }
+    @media (hover: hover) {
+      &:enabled:hover:focus-visible:not(:active) {
+        /* Тень остаётся за контуром. Зазор сохраняет цвет площадки. */
+        box-shadow: 0 0 0 2px var(--ds-sys-color-surface), var(--ds-sys-shadow-level1);
+      }
+    }
+    @media (hover: none) {
+      &:enabled:hover {
+        background-color: var(--ds-sys-color-primary);
+        box-shadow: none;
+      }
+    }
+    &:is(:enabled:active, [data-state="pressed"]) {
+      background-color: color-mix(in srgb, var(--ds-sys-color-primary), black 12%);
+      box-shadow: none;
+    }
+    &:is(:disabled, [data-state="disabled"]) {
+      background-color: color-mix(in srgb, var(--ds-sys-color-on-surface) 12%, transparent);
+      color: color-mix(in srgb, var(--ds-sys-color-on-surface) 38%, transparent);
+      opacity: 1;
+    }
+    @media (forced-colors: active) {
+      border: 1px solid ButtonText;
+      padding: calc(var(--ds-sys-measurement-space125) - 1px) calc(var(--ds-sys-measurement-space200) - 1px);
+      &:is(:disabled, [data-state="disabled"]) { border-color: GrayText; }
+      &:is(:focus-visible, [data-state="focus"]) { outline: 2px solid Highlight; }
+      & .icon { forced-color-adjust: none; background-color: ButtonText; }
+    }
+  }
+}

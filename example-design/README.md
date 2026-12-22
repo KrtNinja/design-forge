@@ -2,6 +2,8 @@
 
 Для реализации интерфейса достаточно [`docs/`](docs/README.md), [`resources/`](resources/) и [`tokens.json`](tokens.json) одной версии оформления. Они должны находиться рядом. Начните с [правил применения](docs/README.md). Для веба можно [подключить готовый CSS](../web/README.md#подключение) или [собрать его из `tokens.json`](../web/README.md).
 
+Сравните [спецификацию кнопки](docs/components/button/README.md) с [образцом в Storybook](https://krtninja.github.io/design-forge/?path=/story/компоненты-кнопка--button).
+
 ## Как воспроизвести пример
 
 Для этого примера возьмите [`core/`](../core/README.md) из того же коммита, что и исходные данные. Из корня репозитория с Node.js 24 после `npm ci` выполните команды по порядку.

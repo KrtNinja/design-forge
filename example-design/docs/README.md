@@ -13,6 +13,10 @@
 - **Шрифт.** Подключите [Manrope.ttf](../resources/fonts/Manrope.ttf). Один файл содержит все три начертания примера — обычное (400), среднее (500) и жирное (700). Вместе со шрифтом сохраните [лицензию SIL OFL 1.1](../resources/fonts/OFL.txt).
 - **Иконки.** [Добавить](../resources/icons/add.svg), [часы](../resources/icons/clock.svg), [документ](../resources/icons/document.svg), [письмо](../resources/icons/mail.svg). Например, рядом с датой в стиле `ds.sys.typescale.body-medium` возьмите часы размером 16 × 16 при масштабе 100 %. Отмерьте до текста `ds.sys.measurement.space100`.
 
+## Компоненты
+
+- [Кнопка](components/button/README.md) — основное действие с подписью и необязательной иконкой.
+
 ## Основы
 
 - [Отступы](foundations/spacing/README.md) — как измерить промежутки и изменить плотность.

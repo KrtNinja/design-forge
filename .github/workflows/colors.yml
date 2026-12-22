@@ -1,4 +1,4 @@
-name: Контраст цветовых ролей
+name: Цветовые роли и кнопка
 
 on:
   pull_request:
@@ -25,3 +25,5 @@ jobs:
       - run: npx playwright install --with-deps --only-shell chromium
       - name: Проверить цветовые роли и фокус в Chromium
         run: npm run test:colors
+      - name: Проверить кнопку в Chromium
+        run: npm run test:button
