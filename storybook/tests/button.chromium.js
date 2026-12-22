@@ -297,3 +297,107 @@ test('Радиус образца берётся из CSS, подпись из J
     radius++;
   }
 });
+
+const variants = ['Filled', 'Tonal', 'Elevated', 'Outlined', 'Text'];
+const roles = ['default', 'primary', 'secondary', 'tertiary', 'success', 'warning', 'error', 'info'];
+
+test('Все оформления, размеры и ширины, включая очень короткую подпись', async t => {
+  const page = await openStory(t, story);
+  const control = name => page.locator(`[name="${name}"]`);
+  const button = page.getByRole('button', { name: 'Добавить', exact: true });
+  assert.equal(await control('variant').count(), 1);
+  assert.equal(await control('variant').inputValue(), 'Filled');
+  assert.equal(await control('size').inputValue(), 'S');
+  assert.equal(await control('width').inputValue(), 'content');
+  for (const variant of variants) {
+    await control('variant').selectOption(variant);
+    for (const [size, height, x, y, gap, radius, down] of [
+      ['XS', 32, 12, 6, 4, 8, 4], ['S', 40, 16, 10, 8, 8, 4], ['M', 56, 24, 16, 8, 16, 8],
+    ]) {
+      await control('size').selectOption(size);
+      const metrics = await button.evaluate(el => {
+        const s = getComputedStyle(el);
+        const box = el.getBoundingClientRect();
+        const icon = el.querySelector('.icon').getBoundingClientRect();
+        const label = el.querySelector('.content span').getBoundingClientRect();
+        return [box.height, icon.left - box.left, icon.top - box.top, label.left - icon.right,
+          icon.width, parseFloat(s.borderRadius), parseFloat(s.borderWidth), parseFloat(s.fontSize)];
+      });
+      assert.deepEqual(metrics, [height, x, y, gap, size === 'M' ? 24 : 20, radius,
+        variant === 'Outlined' ? 1 : 0, size === 'M' ? 16 : 14], variant + size);
+      assert.equal(await settledRadius(page.locator('.snapshots [data-state="pressed"]')), down + 'px');
+    }
+    await control('width').selectOption('wide');
+    assert.ok(await button.evaluate(el => {
+      const area = el.parentElement;
+      const s = getComputedStyle(area);
+      const available = area.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight);
+      const content = el.querySelector('.content').getBoundingClientRect();
+      const box = el.getBoundingClientRect();
+      return Math.abs(available - box.width) < 1 && Math.abs(content.x + content.width / 2 - box.x - box.width / 2) < 1;
+    }));
+    await control('width').selectOption('content');
+  }
+  await control('size').selectOption('XS');
+  const short = page.getByRole('button', { name: 'Сохранить', exact: true });
+  assert.ok(await short.evaluate(el => {
+    const row = el.querySelector('.content');
+    row.textContent = 'Я';
+    return Math.abs(el.getBoundingClientRect().width - row.getBoundingClientRect().width - 24) < 1;
+  }));
+});
+
+test('Цвета и тени всех вариантов в обеих темах, включая выбор по умолчанию', async t => {
+  const page = await openStory(t, story);
+  assert.equal(await page.locator('[name="tone"]').count(), 1);
+  assert.equal(await page.locator('[name="tone"]').inputValue(), 'default');
+  for (const theme of ['light', 'dark']) {
+    await page.locator(`.scheme-picker [value="${theme}"]`).check();
+    const c = key => color[key][theme];
+    for (const variant of variants) {
+      await page.selectOption('[name="variant"]', variant);
+      for (const role of roles) {
+        await page.selectOption('[name="tone"]', role);
+        const id = [theme, variant, role].join(' ');
+        const filled = variant === 'Filled';
+        const elevated = variant === 'Elevated';
+        const outlined = variant === 'Outlined';
+        const tone = role === 'default' ? { Filled: 'primary', Tonal: 'secondary' }[variant] : role;
+        const ink = c(!tone ? 'on-surface' : filled ? 'on-' + tone : 'on-' + tone + '-container');
+        const base = c(filled ? tone : variant === 'Tonal' ? tone + '-container' :
+          elevated ? 'surface-container-low' : 'surface');
+        const states = await page.locator('.snapshots .action').evaluateAll(nodes => nodes.map(el => {
+          const s = getComputedStyle(el);
+          const canvas = document.createElement('canvas').getContext('2d');
+          const paint = value => { canvas.fillStyle = value; canvas.fillRect(0, 0, 1, 1); };
+          paint(getComputedStyle(el.closest('.action-stage')).backgroundColor);
+          paint(s.backgroundColor);
+          const [r, g, b] = canvas.getImageData(0, 0, 1, 1).data;
+          return { state: el.dataset.state, ink: s.color, fill: [r, g, b],
+            border: s.borderWidth === '0px' ? null : s.borderColor, shadow: s.boxShadow, focus: s.outlineStyle };
+        }));
+        assert.deepEqual(states.map(s => s.state), ['rest', 'hover', 'focus', 'pressed', 'disabled']);
+        for (const s of states) {
+          const disabled = s.state === 'disabled';
+          const alpha = { hover: .08, pressed: .12 }[s.state] || 0;
+          const channels = hex => hex.slice(1).match(/../g).map(part => parseInt(part, 16));
+          const layer = channels(filled ? '#000000' : ink);
+          const bg = disabled ? channels(c('surface')) : channels(base);
+          const translucent = outlined || variant === 'Text';
+          const expected = bg.map((v, i) => disabled ?
+            translucent ? v : v * .88 + channels(c('on-surface'))[i] * .12 :
+            v * (1 - alpha) + layer[i] * alpha);
+          s.fill.forEach((v, i) => assert.ok(Math.abs(v - expected[i]) <= 1.5, id + ' ' + s.state));
+          assert.equal(s.focus, s.state === 'focus' ? 'solid' : 'none');
+          const shadow = !disabled && (elevated || (s.state === 'hover' && !translucent));
+          assert.equal(s.shadow !== 'none', shadow, id + ' ' + s.state);
+          if (disabled) continue;
+          assert.equal(s.ink, rgb(ink), id);
+          assert.equal(s.border, outlined ? rgb(c('outline')) : null, id);
+          const fill = '#' + s.fill.map(v => v.toString(16).padStart(2, '0')).join('');
+          assert.ok(contrast(ink, fill) >= 4.5, id + ' ' + s.state);
+        }
+      }
+    }
+  }
+});

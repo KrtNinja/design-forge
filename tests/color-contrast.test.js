@@ -71,7 +71,7 @@ test('Список ролей Material 3 отделён от дополнени�
   const entries = Object.values(material).flatMap(group => Object.entries(group));
   assert.equal(entries.length, 45);
   const extra = [text, focus, states].flatMap(group => Object.entries(group));
-  assert.equal(extra.length, 9);
+  assert.equal(extra.length, 15);
   const all = [...entries, ...extra];
   assert.equal(new Set(all.map(([id]) => id)).size, all.length);
   for (const [id, label] of all) assert.ok(label.trim(), id);
@@ -109,8 +109,8 @@ test('Цвета тени и затемнения обязательны в ка
 });
 
 test('У каждой акцентной заливки и каждого состояния своя роль для надписи', () => {
-  const fills = ['primary', 'secondary', 'tertiary', 'error'].flatMap(role => [role, `${role}-container`]);
-  for (const role of [...fills, 'success', 'warning', 'info']) {
+  const fills = ['primary', 'secondary', 'tertiary', 'error', 'success', 'warning', 'info'].flatMap(role => [role, `${role}-container`]);
+  for (const role of fills) {
     assert.equal(rules.pairs[role].foreground, `on-${role}`);
     assert.deepEqual(rules.pairs[role].backgrounds, [role]);
     assert.equal(rules.pairs[role].contrast, 'text');
@@ -157,7 +157,8 @@ function expectedPairs() {
     for (const role of ['outline', 'focus']) add(role, background, 'nonText');
   }
   for (const role of ['primary', 'primary-container', 'secondary', 'secondary-container', 'tertiary',
-    'tertiary-container', 'success', 'warning', 'info', 'error', 'error-container']) add(`on-${role}`, role);
+    'tertiary-container', 'success', 'success-container', 'warning', 'warning-container', 'info',
+    'info-container', 'error', 'error-container']) add(`on-${role}`, role);
   for (const fixed of ['primary-fixed', 'secondary-fixed', 'tertiary-fixed']) {
     for (const background of [fixed, `${fixed}-dim`]) {
       add(`on-${fixed}`, background);
@@ -169,16 +170,16 @@ function expectedPairs() {
   return pairs;
 }
 
-test('В каждой теме ровно 73 обязательные пары с заданными порогами', () => {
+test('В каждой теме ровно 76 обязательные пары с заданными порогами', () => {
   const expected = expectedPairs();
-  assert.equal(expected.length, 73);
+  assert.equal(expected.length, 76);
   const pairs = Object.values(rules.pairs).flatMap(({ foreground, backgrounds, contrast }) =>
     backgrounds.map(background => [foreground, background, contrast]));
   assert.deepEqual(pairs.filter(pair => pair[2] !== null).sort(), expected.sort());
   assert.deepEqual(pairs.filter(pair => pair[2] === null), [['outline-variant', 'surface-container', null]]);
 });
 
-test('Каждое из 73 нарушений обнаруживается отдельно, включая второй фон фиксированных акцентов', () => {
+test('Каждое из 76 нарушений обнаруживается отдельно, включая второй фон фиксированных акцентов', () => {
   for (const [foreground, background, kind] of expectedPairs()) {
     // Только на выбранном фоне контраст не дотягивает до порога. На белом он достаточен.
     const text = kind === 'text';
@@ -256,4 +257,17 @@ test('Проверка находит все нарушения, в том чи�
 test('Контраст всех обязательных сочетаний во всех темах', () => {
   const issues = colorThemes(scheme).flatMap(theme => contrastIssues(theme, rules));
   assert.equal(issues.length, 0, issues.join('\n'));
+});
+
+test('В каждой теме обязательны шесть ролей контейнеров успеха, предупреждения и информации', () => {
+  for (const theme of ['light', 'dark']) {
+    for (const name of ['success', 'warning', 'info']) {
+      for (const prefix of ['', 'on-']) {
+        const role = prefix + name + '-container';
+        const copy = structuredClone(scheme);
+        delete copy.palette.themes[theme][role];
+        assert.throws(() => colorThemes(copy), err => err.message.includes(`palette.themes.${theme}.${role}`));
+      }
+    }
+  }
 });
