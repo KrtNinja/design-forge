@@ -20,13 +20,16 @@ async function checkButton(page, button, theme, factor, focus) {
   assert.equal(fill, darken(color.primary[theme], factor));
   const style = await button.evaluate(el => {
     const s = getComputedStyle(el);
-    return { ink: s.color, radius: s.borderRadius, shadow: s.boxShadow, outline: s.outlineWidth };
+    return {
+      ink: s.color, radius: s.borderRadius, shadow: s.boxShadow,
+      outline: s.outlineStyle === 'none' ? null : [s.outlineStyle, s.outlineWidth, s.outlineOffset],
+    };
   });
   assert.equal(style.radius, shape.corner.medium + 'px');
   assert.equal(style.ink, rgb(color['on-primary'][theme]));
   assert.ok(contrast(color['on-primary'][theme], fill) >= 4.5);
   assert.equal(style.shadow !== 'none', factor === 0.92);
-  assert.equal(style.outline, focus ? '2px' : '0px');
+  assert.deepEqual(style.outline, focus ? ['solid', '2px', '2px'] : null);
   if (focus) {
     // Внизу тень ближе всего к внутренней стороне контура.
     const at = delta => pixel(image, box.x + box.width / 2, Math.round(box.y + box.height) + delta);
@@ -136,9 +139,9 @@ test('После касания нет зависшего наведения, д
   const page = await openStory(t, story, { hasTouch: true, colorScheme: 'light' });
   const add = page.getByRole('button', { name: 'Добавить', exact: true });
   await add.tap();
-
   assert.equal(await page.locator('.action-info output').innerText(), 'Нажатий: 1');
-  // Системная подсветка касания кратковременно закрывает заливку на снимке.
+  // Chromium может удерживать :active ещё несколько кадров после касания.
+  await page.waitForFunction(() => !document.querySelector('.button-guide button:active'), null, { timeout: 2000 });
   assert.deepEqual(await add.evaluate(el => {
     const s = getComputedStyle(el);
     return [s.backgroundColor, s.boxShadow];
@@ -157,6 +160,14 @@ test('В режиме принудительных цветов граница �
     const s = getComputedStyle(el);
     return [s.borderWidth, s.outlineWidth, s.outlineOffset, getComputedStyle(el.querySelector('.icon')).forcedColorAdjust];
   }), ['1px', '2px', '2px', 'none']);
+  // Дополнительный слой может закрыть границу, даже если она есть в стилях.
+  const image = PNG.sync.read(await page.screenshot());
+  const bottom = Math.round(original.y + original.height);
+  const at = delta => pixel(image, original.x + original.width / 2, bottom + delta);
+  assert.notEqual(at(-1), at(-2), 'Граница слилась с заливкой');
+  assert.notEqual(at(-1), at(0), 'Граница слилась с зазором');
+  assert.notEqual(at(1), at(2), 'Контур слился с зазором');
+  assert.notEqual(at(3), at(4), 'Контур слился с фоном');
 });
 
 test('Радиус образца берётся из CSS, подпись из JSON, в том числе с другим префиксом', async t => {
