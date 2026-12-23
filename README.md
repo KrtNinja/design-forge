@@ -99,7 +99,7 @@ node core/scripts/check.js foundations/state.json
 
 ### Обновление базового примера
 
-После изменения [основ](example-design/foundations/), [кнопки](example-design/tokens/comp/button.json), правил расчёта или [генератора CSS](web/build.js) обновите токены из корня репозитория. Понадобится Node.js 24 с npm.
+После изменения [основ](example-design/foundations/), [токенов компонентов](example-design/tokens/), правил расчёта или [генератора CSS](web/build.js) обновите токены из корня репозитория. Понадобится Node.js 24 с npm.
 
 ```sh
 npm run build-tokens
