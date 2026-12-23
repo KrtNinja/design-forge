@@ -118,6 +118,9 @@
 
   & .action {
     --stroke: 0px;
+    --icon-color: var(--label-text-color);
+    --hovered-state-layer-color: var(--label-text-color);
+    --pressed-state-layer-color: var(--label-text-color);
     --icon-side: calc(var(--icon-size) * var(--text-scale, 1) * var(--scale, 1));
     --rest: var(--container-shadow);
     --hover: var(--hovered-container-shadow);
@@ -164,7 +167,7 @@
     }
     &:enabled { cursor: pointer; }
     @media (prefers-reduced-motion: no-preference) {
-      &:enabled { transition: border-radius var(--ds-comp-button-motion-shape-duration-ms) var(--ds-comp-button-motion-shape-easing); }
+      &:enabled { transition: border-radius var(--ds-comp-button-motion-shape-duration) var(--ds-comp-button-motion-shape-easing); }
     }
     &:is(:focus-visible, [data-state="focus"]) {
       outline: var(--focused-focus-indicator-thickness) solid var(--focused-focus-indicator-color);

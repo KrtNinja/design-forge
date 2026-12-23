@@ -1,5 +1,5 @@
 {
-  "ds.sys.shape.corner.small": 4,
-  "ds.sys.shape.corner.medium": 8,
-  "ds.sys.shape.corner.large": 16
+  "small": 4,
+  "medium": 8,
+  "large": 16
 }

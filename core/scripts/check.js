@@ -1,6 +1,6 @@
-import { lstatSync, readFileSync, realpathSync } from 'node:fs';
-import { basename, dirname } from 'node:path';
-import { foundations, projectPrefix, readData, readFoundation, readFoundations, rules } from './design.js';
+import { lstatSync, readFileSync } from 'node:fs';
+import { basename } from 'node:path';
+import { readFoundation, readFoundations, rules } from './design.js';
 
 async function checkDrawings(files) {
   const { checkSvg } = await import('../foundations/icons/scripts/svg.js').catch(error => {
@@ -19,9 +19,9 @@ async function checkDrawings(files) {
   }
 }
 
-function showSpacing({ measurement }, prefix = '') {
+function showSpacing({ measurement }) {
   for (const [name, value] of Object.entries(measurement)) {
-    if (name !== '$type') console.log(`${prefix}sys.measurement.${name}`, value);
+    if (name !== '$type') console.log(`sys.measurement.${name}`, value);
   }
 }
 
@@ -31,19 +31,7 @@ async function check(topic, files) {
     return files.join(', ');
   }
 
-  // Прежний вызов с явным именем основы проверяет полные имена с префиксом проекта.
-  const show = topic === 'spacing' && files.length === 2 && files[1] === '--show';
-  if ((files.length === 1 || show) && Object.hasOwn(foundations, topic)) {
-    const file = files[0];
-    readData(file, source => {
-      const prefix = projectPrefix(dirname(realpathSync.native(dirname(file))));
-      const sys = foundations[topic](source, prefix);
-      if (show) showSpacing(sys, prefix + '.');
-    });
-    return file;
-  }
-
-  if (topic && !topic.startsWith('-') && !Object.hasOwn(foundations, topic) && topic !== 'svg') {
+  if (topic && !topic.startsWith('-') && topic !== 'svg') {
     if (!files.length) {
       if (!/\.json$/i.test(topic) || lstatSync(topic, { throwIfNoEntry: false })?.isDirectory()) readFoundations(topic);
       else readFoundation(topic);
@@ -57,14 +45,7 @@ async function check(topic, files) {
   throw new Error('Укажите файл или папку с основами\n' +
     'node core/scripts/check.js foundations/spacing.json [--show]\n' +
     'node core/scripts/check.js foundations/\n' +
-    'node core/scripts/check.js svg clock.svg mail.svg\n' +
-    'Для прежнего формата укажите основу перед файлом\n' +
-    'node core/scripts/check.js colors colors.json\n' +
-    'node core/scripts/check.js typography typography.json\n' +
-    'node core/scripts/check.js elevation elevation.json\n' +
-    'node core/scripts/check.js spacing spacing.json [--show]\n' +
-    'node core/scripts/check.js state state.json\n' +
-    'node core/scripts/check.js shape shape.json');
+    'node core/scripts/check.js svg clock.svg mail.svg');
 }
 
 try {

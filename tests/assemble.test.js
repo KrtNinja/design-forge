@@ -445,3 +445,24 @@ test('Сбой записи или замены результата не пов
     assert.ok(!readdirSync(path('.')).some(file => file.startsWith('.tokens-')));
   }
 });
+
+test('Префикс из единственной настройки применяют только при сборке JSON', t => {
+  const { write, input, read, assemble, build } = project(t);
+  write('package.json', { type: 'commonjs' });
+  input({ signal: { $type: 'duration', delay: 100, fade: '{signal.delay}' } });
+  assert.equal(build().ds.signal.fade, '{ds.signal.delay}');
+  const original = read();
+  for (const prefix of ['', 'Alpha', '1a', 'a.', 'a--b', 'a-', 'a b', 'а', 'a\n', null, ['alpha']]) {
+    write('.designconfig.json', { prefix });
+    failure(assemble(), /prefix/);
+    assert.equal(read(), original);
+  }
+  for (const bad of ['{', '[]', '{}', '{"name":"Alpha"}', '{"prefix":"ds","name":"Alpha"}',
+    '{"prefix":"alpha","pre\\u0066ix":"ds"}']) {
+    write('.designconfig.json', bad);
+    failure(assemble(), /\.designconfig\.json/);
+    assert.equal(read(), original);
+  }
+  write('.designconfig.json', { prefix: 'a-2' });
+  assert.equal(build()['a-2'].signal.fade, '{a-2.signal.delay}');
+});

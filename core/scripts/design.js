@@ -8,24 +8,9 @@ import { typeScale, typographyTokens } from '../foundations/typography/scripts/t
 import { stateTokens } from '../foundations/state/scripts/state.js';
 import { isObject, parseObject, readData } from './project.js';
 
-export { configName, parseObject, projectPrefix, readData } from './project.js';
-
 export const rules = path => readData(join(import.meta.dirname, '..', path), parseObject);
 
-// Только прежние команды передают префикс и ожидают полные имена во входных данных.
-export function scaleRules(topic, prefix) {
-  const scale = rules(`foundations/${topic}/rules/${topic}.rules.json`);
-  if (!prefix) return scale;
-  if (topic === 'spacing') scale.prefix = `${prefix}.sys.measurement.${scale.prefix}`;
-  if (topic === 'shape') {
-    scale.prefix = `${prefix}.sys.shape.corner.`;
-    scale.full = null;
-  }
-  if (topic === 'typography') {
-    for (const variant of Object.values(scale.variants)) variant.prefix = `${prefix}.${variant.prefix}`;
-  }
-  return scale;
-}
+export const scaleRules = topic => rules(`foundations/${topic}/rules/${topic}.rules.json`);
 
 export function checkColors(source) {
   const data = parseObject(source);
@@ -49,17 +34,16 @@ export function checkColors(source) {
   return { roles: Object.keys(scheme.roleNames), themes };
 }
 
-// Проверка, генерация и прежняя сборка используют один расчёт групп внутри sys.
 export const foundations = {
   colors: source => colorTokens(checkColors(source)),
-  typography(source, prefix) {
+  typography(source) {
     const data = parseObject(source);
-    const scale = scaleRules('typography', prefix);
+    const scale = scaleRules('typography');
     const roles = rules('foundations/typography/rules/typography-roles.json');
-    return typographyTokens(typeScale(data, roles, scale, { pairs: !prefix }));
+    return typographyTokens(typeScale(data, roles, scale));
   },
-  spacing: (source, prefix) => spacingTokens(spacingScale(parseSpacing(source), scaleRules('spacing', prefix))),
-  shape: (source, prefix) => shapeTokens(shapeScale(parseShape(source), scaleRules('shape', prefix))),
+  spacing: source => spacingTokens(spacingScale(parseSpacing(source), scaleRules('spacing'))),
+  shape: source => shapeTokens(shapeScale(parseShape(source), scaleRules('shape'))),
   elevation: source => elevationTokens(elevationScale(parseElevation(source), scaleRules('elevation'))),
   state: source => stateTokens(parseObject(source), scaleRules('state')),
 };

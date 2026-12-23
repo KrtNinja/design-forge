@@ -119,9 +119,8 @@ function wireButton(button, count) {
   button.onclick = count;
 }
 
-function details(size, { tokens, prefix }) {
-  const data = tokens[prefix].comp.button[sizes[size]];
-  const read = ref => ref.slice(1, -1).split('.').reduce((node, key) => node[key], tokens);
+function details(size, { button, read }) {
+  const data = button[sizes[size]];
   const normal = read(data.container.shape);
   const pressed = read(data.pressed.container.shape);
   const start = read(data['leading-space']);
@@ -132,21 +131,27 @@ function details(size, { tokens, prefix }) {
 // Одинаковые свойства оформления и размера связываем с переменными выбранной ветви CSS.
 function bind(selector, group, keys) {
   const values = keys.map(key => `  --${key}: var(--ds-comp-button-${group}-${key});`);
-  return `.button-guide .action[${selector}] {\n${values.join('\n')}\n}`;
+  return `.button-guide .action${selector} {\n${values.join('\n')}\n}`;
 }
 
-const variantStyles = variants.map(variant => bind(`data-comp-button="${variant}"`, variant.toLowerCase(), [
-  'container-color', 'container-shadow', 'label-text-color', 'icon-color',
+const variantStyles = variants.map(variant => bind(`[data-comp-button="${variant}"]`, variant.toLowerCase(), [
+  'container-color', 'container-shadow', 'label-text-color',
   'focused-focus-indicator-color', 'focused-focus-indicator-thickness', 'focused-focus-indicator-outer-offset',
-  'hovered-state-layer-color', 'hovered-state-layer-opacity', 'hovered-container-shadow',
-  'pressed-state-layer-color', 'pressed-state-layer-opacity', 'pressed-container-shadow',
+  'hovered-state-layer-opacity', 'hovered-container-shadow',
+  'pressed-state-layer-opacity', 'pressed-container-shadow',
   'disabled-container-shadow', 'disabled-container-color', 'disabled-label-text-color', 'disabled-label-text-opacity',
   'disabled-icon-color', 'disabled-icon-opacity',
+  ...(variant === 'Filled' ? ['hovered-state-layer-color', 'pressed-state-layer-color'] : []),
   ...(['Filled', 'Elevated', 'Tonal'].includes(variant) ? ['disabled-container-opacity'] : []),
   ...(variant === 'Outlined' ? ['outline-color', 'disabled-outline-color', 'disabled-outline-opacity'] : []),
 ])).join('\n');
 
-const sizeStyles = Object.entries(sizes).map(([size, group]) => bind(`data-size="${size}"`, group, [
+const roleStyles = variants.flatMap(variant => tones.map(tone => bind(
+  `[data-comp-button="${variant}"][data-tone="${tone}"]`, `${variant.toLowerCase()}-role-${tone}`,
+  ['Filled', 'Tonal'].includes(variant) ? ['label-text-color', 'container-color'] : ['label-text-color'],
+))).join('\n');
+
+const sizeStyles = Object.entries(sizes).map(([size, group]) => bind(`[data-size="${size}"]`, group, [
   'container-min-height', 'container-shape', 'pressed-container-shape', 'icon-size',
   'leading-space', 'trailing-space', 'vertical-space', 'icon-label-space', 'outlined-outline-width',
   'label-text-size', 'label-text-line-height', 'label-text-weight', 'label-text-tracking',
@@ -163,7 +168,7 @@ export const Button = {
     ${examples()}
     <h2>Все цвета</h2>${comparison(false)}
     <h2>Все размеры</h2>${comparison(true)}`;
-    const styles = `${css}\n${variantStyles}\n${sizeStyles}`;
+    const styles = `${css}\n${variantStyles}\n${roleStyles}\n${sizeStyles}`;
     return { html, css: styles };
   }),
   play({ canvasElement, loaded: { design } }) {

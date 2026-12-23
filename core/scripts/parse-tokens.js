@@ -34,8 +34,3 @@ export function parseTokens(source, file) {
   }
   return tokens;
 }
-
-// До перехода часть исходных файлов содержит полные имена с префиксом продукта.
-export function shortNames(scale) {
-  return Object.fromEntries(Object.entries(scale).map(([id, value]) => [id.split('.').at(-1), value]));
-}

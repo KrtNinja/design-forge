@@ -27,3 +27,5 @@ jobs:
         run: npm run test:colors
       - name: Проверить кнопку в Chromium
         run: npm run test:button
+      - name: Проверить токены отдельного проекта в Chromium
+        run: npm run test:tokens

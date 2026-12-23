@@ -138,6 +138,13 @@ if (globalThis.customElements && !customElements.get('color-pair')) {
       const fields = [...this.querySelectorAll('input[type=color]')];
       const labels = new Map(fields.map(field => [field, field.previousElementSibling.textContent]));
       const sample = this.querySelector('.fixed-samples, .color-swatch, .effect-preview');
+      // Переносим исходную формулу тени из CSS на образец, где меняется её цвет.
+      // Унаследованная переменная уже содержит цвет, подставленный на корне.
+      if (fields.some(field => field.name === 'shadow')) {
+        const shadow = `--${prefix}-sys-shadow-level3`;
+        const root = document.querySelector('link[href="./tokens.css"]').sheet.cssRules[0];
+        sample.style.setProperty(shadow, root.style.getPropertyValue(shadow));
+      }
       const reset = this.querySelector('button');
       const outputs = this.querySelectorAll('output');
 

@@ -5,15 +5,18 @@ import { join } from 'node:path';
 import { mkdtempSync, rmSync, writeFileSync, readFileSync } from 'node:fs';
 import test from 'node:test';
 import { PNG } from 'pngjs';
+import { readToken } from '../../tests/docs.js';
 import { contrast } from '../../core/foundations/colors/scripts/color-contrast.js';
 import { checkBorder, focusStart, focusEnd, focusDimensions } from './button-border.js';
 import { openStory, pixel, rgb } from './browser.js';
 
 const story = 'компоненты-кнопка--button';
 const tokens = JSON.parse(readFileSync('storybook-static/tokens.json'));
-const { color, state } = tokens.ds.sys;
-const spec = tokens.ds.comp.button;
-const read = ref => ref.slice(1, -1).split('.').reduce((data, key) => data[key], tokens);
+const values = JSON.parse(readFileSync('storybook-static/tokens.json'),
+  (key, node) => key === '$type' ? undefined : node?.$value ?? node);
+const { color, state } = values.ds.sys;
+const spec = values.ds.comp.button;
+const read = ref => readToken(tokens, ref.slice('{ds.'.length, -1));
 const sizes = { XS: spec.xsmall, S: spec.small, M: spec.medium };
 const opacity = key => state[key]['state-layer-opacity'] / 100;
 
@@ -128,7 +131,7 @@ test('Радиус меняется в обе стороны без сдвига
   assert.deepEqual(await add.evaluate(el => {
     const s = getComputedStyle(el);
     return [s.transitionProperty, s.transitionDuration, s.transitionTimingFunction];
-  }), ['border-radius', spec.motion.shape['duration-ms'] / 1000 + 's', spec.motion.shape.easing]);
+  }), ['border-radius', spec.motion.shape.duration / 1000 + 's', spec.motion.shape.easing]);
   await add.focus();
   for (const reducedMotion of ['no-preference', 'reduce']) {
     await page.emulateMedia({ reducedMotion });
@@ -673,21 +676,41 @@ test('Иконка и слой следуют за локальной подпи
       assert.deepEqual(await ink(), [expected, expected]);
     }
   }
-  await button.evaluate(el => {
-    el.style.setProperty('--ds-comp-button-outlined-label-text-color', '#204080');
-    el.style.setProperty('--ds-sys-state-hover-state-layer-opacity', '25%');
-    el.style.setProperty('--ds-comp-button-small-container-min-height', '65px');
-  });
-  assert.deepEqual(await ink(), ['rgb(32, 64, 128)', 'rgb(32, 64, 128)']);
-  assert.equal((await button.boundingBox()).height, 65);
-  await button.hover();
-  const pixel = await button.evaluate(el => {
+  const paint = () => button.evaluate(el => {
     const ctx = document.createElement('canvas').getContext('2d');
     ctx.fillStyle = getComputedStyle(el).backgroundColor;
     ctx.fillRect(0, 0, 1, 1);
     return [...ctx.getImageData(0, 0, 1, 1).data];
   });
-  assert.deepEqual(pixel, [32, 64, 128, 64]);
+  await button.hover();
+  const before = [await ink(), await paint(), (await button.boundingBox()).height];
+  await button.evaluate(el => {
+    el.style.setProperty('--label-text-color', '#204080');
+    el.style.setProperty('--hovered-state-layer-opacity', '25%');
+    el.style.setProperty('--ds-comp-button-small-container-min-height', '65px');
+  });
+  assert.deepEqual(await ink(), ['rgb(32, 64, 128)', 'rgb(32, 64, 128)']);
+  assert.equal((await button.boundingBox()).height, 65);
+  assert.deepEqual(await paint(), [32, 64, 128, 64]);
+  await button.evaluate(el => {
+    el.style.removeProperty('--label-text-color');
+    el.style.removeProperty('--hovered-state-layer-opacity');
+    el.style.removeProperty('--ds-comp-button-small-container-min-height');
+  });
+  assert.deepEqual([await ink(), await paint(), (await button.boundingBox()).height], before);
+
+  await page.selectOption('[name=variant]', 'Filled');
+  const filled = rgb(color['on-info'].dark);
+  assert.deepEqual(await ink(), [filled, filled]);
+  await page.emulateMedia({ colorScheme: 'light' });
+  assert.deepEqual(await ink(), [filled, filled], 'Явная тема сохраняется');
+  await page.locator('.button-guide > section').evaluate(el => delete el.dataset.scheme);
+  const light = rgb(color['on-info'].light);
+  assert.deepEqual(await ink(), [light, light]);
+  await page.selectOption('[name=tone]', 'default');
+  await page.selectOption('[name=variant]', 'Outlined');
+  const normal = rgb(color['on-surface'].light);
+  assert.deepEqual(await ink(), [normal, normal]);
 });
 
 test('Замена одной ссылки в копии tokens.json меняет только нужную роль Outlined', async t => {
@@ -699,11 +722,17 @@ test('Замена одной ссылки в копии tokens.json меняе�
   data.ds.comp.button.outlined.role.warning['label-text'].color = '{ds.sys.color.on-info-container}';
   writeFileSync(input, JSON.stringify(data));
   execFileSync(process.execPath, ['web/build.js', input, output]);
-  const page = await openStory(t, story, { colorScheme: 'light', reducedMotion: 'reduce' }, async page => {
-    await page.route('**/tokens.css', route => route.fulfill({ path: output, contentType: 'text/css' }));
-    await page.route('**/tokens.json', route => route.fulfill({ json: data }));
-  });
+  const page = await openStory(t, story, { colorScheme: 'light', reducedMotion: 'reduce' });
   const button = page.getByRole('button', { name: 'Добавить', exact: true });
+  const colors = () => button.evaluate(el => [getComputedStyle(el).color, getComputedStyle(el.querySelector('.icon')).backgroundColor]);
+  await page.route('**/tokens.json', route => route.fulfill({ json: data }));
+  await page.reload();
+  await page.selectOption('[name=variant]', 'Outlined');
+  await page.selectOption('[name=tone]', 'warning');
+  const original = rgb(color['on-warning-container'].light);
+  assert.deepEqual(await colors(), [original, original], 'Замена одного JSON не влияет на образец');
+  await page.route('**/tokens.css', route => route.fulfill({ path: output, contentType: 'text/css' }));
+  await page.reload();
   for (const [variant, role, ink] of [
     ['Outlined', 'warning', 'on-info-container'], ['Outlined', 'primary', 'on-primary-container'],
     ['Text', 'warning', 'on-warning-container'], ['Outlined', 'default', 'on-surface'],
@@ -712,7 +741,6 @@ test('Замена одной ссылки в копии tokens.json меняе�
     await page.selectOption('[name=tone]', role);
     await page.mouse.move(1, 1);
     const expected = rgb(color[ink].light);
-    const colors = () => button.evaluate(el => [getComputedStyle(el).color, getComputedStyle(el.querySelector('.icon')).backgroundColor]);
     assert.deepEqual(await colors(), [expected, expected]);
     await button.hover();
     for (const mode of ['hover', 'pressed']) {
@@ -757,6 +785,38 @@ test('07 · у нажатой кнопки сохраняется чистый �
         }
       }
       await page.keyboard.up('Space');
+    }
+  }
+});
+
+test('Кнопка S · кегль, строка и иконка меняются вместе, промежуток постоянен', async t => {
+  const page = await openStory(t, story);
+  const add = page.getByRole('button', { name: 'Добавить', exact: true });
+  for (const [style, size, line] of [['label-large', 14, 20], ['title-medium', 16, 24]]) {
+    if (style !== 'label-large') {
+      const folder = mkdtempSync(join(tmpdir(), 'button-style-'));
+      t.after(() => rmSync(folder, { recursive: true, force: true }));
+      const data = structuredClone(tokens);
+      data.ds.comp.button.small['label-text'] = `{ds.sys.typescale.${style}}`;
+      const input = join(folder, 'tokens.json');
+      const output = join(folder, 'tokens.css');
+      writeFileSync(input, JSON.stringify(data));
+      execFileSync(process.execPath, ['web/build.js', input, output]);
+      await page.route('**/tokens.css', route => route.fulfill({ path: output, contentType: 'text/css' }));
+      await page.route('**/tokens.json', route => route.fulfill({ json: data }));
+      await page.reload();
+    }
+    for (const [root, local] of [[1, 1], [0.75, 1], [2, 1], [1, 0.75], [1, 2], [0.75, 2]]) {
+      const actual = await add.evaluate((el, [root, local]) => {
+        document.documentElement.style.fontSize = root * 100 + '%';
+        el.style.setProperty('--text-scale', local);
+        const text = getComputedStyle(el);
+        const icon = getComputedStyle(el.querySelector('.icon'));
+        const gap = getComputedStyle(el.querySelector('.content')).columnGap;
+        return [text.fontSize, text.lineHeight, icon.width, icon.height, gap].map(parseFloat);
+      }, [root, local]);
+      const factor = root * local;
+      assert.deepEqual(actual, [size * factor, line * factor, line * factor, line * factor, 8], `${style} · ${root} × ${local}`);
     }
   }
 });

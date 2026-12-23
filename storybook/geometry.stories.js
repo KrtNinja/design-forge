@@ -5,7 +5,7 @@ import css from './geometry.css?raw';
 const number = new Intl.NumberFormat('ru-RU', { maximumSignificantDigits: 15, useGrouping: false }).format;
 
 function radiusLabel(value, actual) {
-  return value !== null && actual < value ? `${number(value)} → ${number(actual)}` : number(actual);
+  return value !== 'full' && actual < value ? `${number(value)} → ${number(actual)}` : number(actual);
 }
 
 function choices(name, legend, options) {

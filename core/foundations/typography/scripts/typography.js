@@ -21,11 +21,10 @@ function checkEmphasis(id, style, baseId, original, { sameAsBase, greaterThanBas
   }
 }
 
-export function typeScale(data, roles, rules, { pairs = false } = {}) {
+export function typeScale(data, roles, rules) {
   const { base, emphasized } = rules.variants;
-  const tokens = pairs ? expandStyles(data, rules) : data;
+  const tokens = expandStyles(data, rules);
   function sourceName(id) {
-    if (!pairs) return id;
     const key = id.split('.').at(-1);
     return id.startsWith(emphasized.prefix + '.') ? key + '.emphasized' : key;
   }
@@ -70,7 +69,6 @@ function checkFields(id, style, allowed) {
   }
 }
 
-// Разворачиваем пару до проверки общих для обоих форматов ограничений.
 function expandStyles(pairs, { variants }) {
   const styles = {};
   for (const [key, style] of Object.entries(pairs)) {

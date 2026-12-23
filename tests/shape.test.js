@@ -4,18 +4,18 @@ import test from 'node:test';
 import { innerRadius, parseShape, radiusForBox, shapeScale } from '../core/foundations/shape/scripts/shape.js';
 import { scaleRules } from '../core/scripts/design.js';
 
-const rules = scaleRules('shape', 'ds');
+const rules = scaleRules('shape');
 
-const small = 'ds.sys.shape.corner.small';
-const medium = 'ds.sys.shape.corner.medium';
-const large = 'ds.sys.shape.corner.large';
+const small = 'small';
+const medium = 'medium';
+const large = 'large';
 const settings = { [large]: 13, [small]: 2.5, [medium]: 6 };
 const scale = values => shapeScale(values, rules);
 
 test('Три независимых радиуса дают пять токенов в порядке шкалы', () => {
   const tokens = scale(settings);
-  assert.deepEqual(Object.keys(tokens), ['ds.sys.shape.corner.none', small, medium, large, 'ds.sys.shape.corner.full']);
-  assert.deepEqual(Object.values(tokens), [0, 2.5, 6, 13, null]);
+  assert.deepEqual(Object.keys(tokens), ['none', small, medium, large, 'full']);
+  assert.deepEqual(Object.values(tokens), [0, 2.5, 6, 13, 'full']);
   assert.deepEqual(scale({ ...settings, [medium]: 7.25 }), { ...tokens, [medium]: 7.25 });
   const doc = readFileSync('core/foundations/shape/README.md', 'utf8');
   const source = doc.match(/```json\n([\s\S]+?)\n```/)[1];
@@ -30,7 +30,7 @@ test('Шкала отклоняет неверный формат, пропус�
     const repeated = JSON.stringify(other).slice(0, -1) + `,"${id}":1,"${id}":${value}}`;
     assert.throws(() => parseShape(repeated), new RegExp(id + ' повторяется в shape.json'));
   }
-  for (const key of ['ds.sys.shape.corner.none', 'ds.sys.shape.corner.full', 'extra']) {
+  for (const key of ['none', 'full', 'extra']) {
     assert.throws(() => scale({ ...settings, [key]: 0 }), new RegExp('лишние токены.*' + key));
   }
   assert.throws(() => parseShape(String.raw`{"small":2,"sm\u0061ll":3}`), /small повторяется/);
@@ -51,7 +51,7 @@ test('Для каждого радиуса нужны конечное поло�
 });
 
 test('Полное скругление и предел числового радиуса зависят от меньшей стороны', () => {
-  const full = scale(settings)['ds.sys.shape.corner.full'];
+  const full = scale(settings)['full'];
   for (const [width, height] of [[31, 31], [31, 64], [64, 31]]) {
     assert.equal(radiusForBox(full, width, height, 0.5), 15.5);
     assert.equal(radiusForBox(15.5, width, height), 15.5);
