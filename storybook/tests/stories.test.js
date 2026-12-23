@@ -54,7 +54,7 @@ test('При изменении исходных данных Storybook обно
   const root = mkdtempSync(join(tmpdir(), 'storybook-'));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   for (const path of ['package.json', 'build-tokens.js', 'core', 'example-design', 'web']) {
-    cpSync(path, join(root, path), { recursive: true, filter: file => !/\.(md|markdown)$/.test(file) });
+    cpSync(path, join(root, path), { recursive: true });
   }
   const source = join(root, 'example-design/foundations/spacing.json');
   const output = join(root, 'example-design/tokens.json');
@@ -106,7 +106,7 @@ test('При изменении исходных данных Storybook обно
   ]) emit('change', join(root, file));
 
   const folder = join(root, 'example-design/tokens');
-  const nested = join(folder, 'extra/generated/deep');
+  const nested = join(folder, 'extra/tokens/generated/deep');
   mkdirSync(nested, { recursive: true });
   const authors = [join(folder, '.json'), join(nested, 'motion.JSON')];
   if (process.platform !== 'win32') authors.push(join(nested, 'на\nстроке.json'));

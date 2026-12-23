@@ -22,7 +22,7 @@ function repository(t) {
   const cwd = temporaryDirectory(t);
   const path = file => join(cwd, file);
   for (const dir of ['package.json', 'build-tokens.js', 'core', 'example-design', 'web']) {
-    cpSync(dir, path(dir), { recursive: true, filter: file => !file.endsWith(join('tokens', 'generated')) });
+    cpSync(dir, path(dir), { recursive: true, filter: file => file !== join('example-design', 'tokens', 'generated') });
   }
   assert.ok(!existsSync(path('example-design/tokens/generated')));
   const run = (...args) => spawnSync(process.execPath, args, { cwd, encoding: 'utf8' });
