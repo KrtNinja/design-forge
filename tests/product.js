@@ -115,6 +115,11 @@ export function checkButton(tokens) {
     assert.equal(style.icon.color, `{${prefix}.comp.button.${variant}.label-text.color}`);
     assert.equal(style.disabled.icon.color, `{${prefix}.comp.button.${variant}.disabled.label-text.color}`);
     assert.equal(style.disabled.icon.opacity, `{${prefix}.comp.button.${variant}.disabled.label-text.opacity}`);
+    const focus = style.focused['focus-indicator'];
+    assert.equal(focus.color, `{${prefix}.sys.color.focus}`, variant + '.focused.focus-indicator.color');
+    for (const field of ['thickness', 'outer-offset']) {
+      assert.equal(focus[field], `{${prefix}.sys.state.focus-indicator.${field}}`, `${variant}.focused.focus-indicator.${field}`);
+    }
     for (const [state, source] of [['hovered', 'hover'], ['pressed', 'pressed']]) {
       const layer = style[state]['state-layer'];
       assert.equal(layer.opacity, `{${prefix}.sys.state.${source}.state-layer-opacity}`);
