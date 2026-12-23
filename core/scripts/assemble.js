@@ -1,11 +1,14 @@
 import { existsSync, lstatSync, readdirSync, realpathSync } from 'node:fs';
 import { basename, dirname, isAbsolute, join, parse, relative, sep } from 'node:path';
-import { configName, projectPrefix, readData, save, serialize } from './project.js';
+import { configName, projectPrefix, readData, runCommand, save, serialize } from './project.js';
 import { mergeTokens, publish } from './token-tree.js';
 
-function readSources(directory, errors) {
+function readSources(directory, errors, generated) {
+  const output = join(directory, 'generated');
   const sources = new Map();
   function visit(path) {
+    // При расчёте по исходникам предыдущая генерация не участвует в сборке.
+    if (generated && path === output) return;
     try {
       const info = lstatSync(path);
       if (info.isDirectory()) {
@@ -22,7 +25,13 @@ function readSources(directory, errors) {
       else errors.add(error.message);
     }
   }
-  visit(directory);
+  // До первой сборки у проекта с основами может ещё не быть папки tokens/.
+  if (!generated?.size || lstatSync(directory, { throwIfNoEntry: false })) visit(directory);
+  if (generated) {
+    for (const [name, data] of generated) {
+      sources.set(join(output, name), { source: serialize(data), data });
+    }
+  }
   return sources;
 }
 
@@ -45,7 +54,7 @@ function checkParents(directory) {
   }
 }
 
-function outputPath(root, path) {
+export function outputPath(root, path) {
   // Учитываем реальную папку назначения, в том числе в путях вида «ссылка/../файл».
   const output = isAbsolute(path) ? path : root + sep + path;
   const parent = realpathSync.native(dirname(output));
@@ -70,15 +79,9 @@ function outputPath(root, path) {
   return file;
 }
 
-function assemble(directory, option, path, ...extra) {
-  const check = option === '--check';
-  const valid = option === '--output' ? path && !path.startsWith('-') : (check || option === undefined) && path === undefined;
-  if (!directory || directory.startsWith('-') || extra.length || !valid) {
-    throw new Error('Укажите корень проекта и один из режимов\nnode core/scripts/assemble.js . [--check | --output repeat.json]');
-  }
-  const root = realpathSync.native(directory);
+export function assembleTokens(root, generated) {
   const errors = new Set();
-  const sources = readSources(join(root, 'tokens'), errors);
+  const sources = readSources(join(root, 'tokens'), errors, generated);
   const data = mergeTokens(sources, errors);
   let prefix;
   try {
@@ -87,17 +90,19 @@ function assemble(directory, option, path, ...extra) {
     errors.add(error.message);
   }
   if (errors.size) throw new Error([...errors].sort().join('\n'));
-  const text = serialize({ [prefix]: publish(data, prefix) });
+  return serialize({ [prefix]: publish(data, prefix) });
+}
+
+runCommand(import.meta, (directory, option, path, ...extra) => {
+  const check = option === '--check';
+  const valid = option === '--output' ? path && !path.startsWith('-') : (check || option === undefined) && path === undefined;
+  if (!directory || directory.startsWith('-') || extra.length || !valid) {
+    throw new Error('Укажите корень проекта и один из режимов\nnode core/scripts/assemble.js . [--check | --output repeat.json]');
+  }
+  const root = realpathSync.native(directory);
+  const text = assembleTokens(root);
   if (check) return console.log(`${directory} — токены проверены`);
   const file = outputPath(root, path ?? 'tokens.json');
   save(file, text);
   console.log(`${file} — сборка завершена`);
-}
-
-try {
-  assemble(...process.argv.slice(2));
-} catch (error) {
-  if (error instanceof RangeError) console.error('Уменьшите глубину вложенности или размер данных в tokens/');
-  else console.error(error.code ? `Проверьте путь и права доступа. ${error.message}` : error.message);
-  process.exitCode = 1;
-}
+});
