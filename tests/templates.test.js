@@ -92,7 +92,7 @@ for (const themes of [['light'], ['dark'], both]) {
     const { handoff, run, read } = design(t, { themes, button: false });
     run('assemble', '.');
     const root = handoff();
-    const tokens = checkHandoff(root, { topics: foundations.filter(name => name !== 'state'), themes, resources });
+    const tokens = checkHandoff(root, { topics: foundations.filter(name => name !== 'state'), components: [], themes, resources });
     assert.equal(tokens.ds.sys.state, undefined);
     assert.match(read('docs/foundations/spacing/README.md'), /`sys.measurement.space150`/);
     assert.equal(readToken(tokens, 'sys.measurement.space150'), 9.75);
@@ -266,7 +266,7 @@ ${themes.length ? 'Доступна тёмная тема (`dark`).' : 'Токе
 При масштабировании цвет сохраняется.
 `);
     run('assemble', '.');
-    const tokens = checkHandoff(handoff(), { topics: [], themes });
+    const tokens = checkHandoff(handoff(), { topics: [], components: [], themes });
     assert.deepEqual(Object.keys(tokens.ds), ['signal']);
     assert.deepEqual(readToken(tokens, 'signal.ink'), ink.$value ?? ink);
   });
