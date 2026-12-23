@@ -8,7 +8,9 @@ export function checkDocs(files) {
   for (const path of files) {
     if (!/\.(md|html|json)$/.test(path)) continue;
     const text = readFileSync(path, 'utf8');
-    assert.doesNotMatch(text, /(?<![\w/-])(?:strict|srtict|design[ -]?forge)(?![\w/-])/i, path);
+    // В корневом руководстве имя исполняемого файла входит в команды npm.
+    const prose = path === 'README.md' ? text.replace(/^ +"(build|check)": "design-forge \1 design",?$/gm, '') : text;
+    assert.doesNotMatch(prose, /(?<![\w/-])(?:strict|srtict|design[ -]?forge)(?![\w/-])/i, path);
     if (!path.endsWith('.json') && (path.startsWith('core' + sep) || path === 'REQUIREMENTS.md')) {
       assert.doesNotMatch(text.replace(/<[^>]*>/g, ''), /\b(?:px|rem)\b|\d(?:px|rem)\b|корнев\S* кегл/iu, path);
     }

@@ -67,3 +67,16 @@ export function save(output, text) {
     }
   }
 }
+
+// Скрипты ядра можно запускать отдельно и импортировать без запуска команд.
+export function runCommand(meta, command) {
+  const main = meta.main ?? (process.argv[1] && meta.filename === realpathSync.native(process.argv[1]));
+  if (!main) return;
+  try {
+    command(...process.argv.slice(2));
+  } catch (error) {
+    if (error instanceof RangeError) console.error('Уменьшите глубину вложенности или размер данных в tokens/');
+    else console.error(error.code ? `Проверьте путь и права доступа. ${error.message}` : error.message);
+    process.exitCode = 1;
+  }
+}

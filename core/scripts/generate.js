@@ -3,6 +3,7 @@ import {
 } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { foundationFiles, readFoundations } from './design.js';
+import { runCommand, serialize } from './project.js';
 
 const inspect = file => lstatSync(file, { throwIfNoEntry: false });
 
@@ -40,7 +41,7 @@ function removeTemporaryFolder(temp) {
   }
 }
 
-function replace(root, files) {
+export function replaceGenerated(root, files) {
   const tokens = join(root, 'tokens');
   const output = join(tokens, 'generated');
   const parent = inspect(tokens);
@@ -61,7 +62,7 @@ function replace(root, files) {
     if (files) {
       mkdirSync(next);
       for (const [name, data] of files) {
-        writeFileSync(join(next, name), JSON.stringify(data, null, 2) + '\n');
+        writeFileSync(join(next, name), serialize(data));
       }
       if (!parent) mkdirSync(tokens);
     }
@@ -88,17 +89,13 @@ function replace(root, files) {
   }
 }
 
-try {
-  const [directory, option, extra] = process.argv.slice(2);
+runCommand(import.meta, (directory, option, extra) => {
   if (!directory || directory.startsWith('-') || (option !== undefined && option !== '--clean') || extra !== undefined) {
     throw new Error('Укажите корень проекта\nnode core/scripts/generate.js . [--clean]');
   }
   // Разрешаем путь до join, чтобы сохранить смысл «..» после символической ссылки.
   const root = realpathSync.native(directory);
   const clean = option === '--clean';
-  replace(root, clean ? null : readFoundations(join(root, 'foundations')));
+  replaceGenerated(root, clean ? null : readFoundations(join(root, 'foundations')));
   console.log(`${join(root, 'tokens/generated')} — ${clean ? 'результаты удалены' : 'основы рассчитаны'}`);
-} catch (error) {
-  console.error(error.code ? `Проверьте путь и права доступа. ${error.message}` : error.message);
-  process.exitCode = 1;
-}
+});

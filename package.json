@@ -2,6 +2,9 @@
   "name": "design-forge",
   "private": true,
   "type": "module",
+  "bin": {
+    "design-forge": "bin/design-forge.js"
+  },
   "scripts": {
     "build-tokens": "node build-tokens.js",
     "storybook": "storybook dev -p 6006",
