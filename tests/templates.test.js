@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import test from 'node:test';
 import { checkButtonCriteria, checkHandoff, foundations, markdownLinks, readToken } from './docs.js';
 import { parameters } from './values.js';
-import { contents, design, project, withBadge } from './product.js';
+import { checkButton, contents, design, project, withBadge } from './product.js';
 
 const buttonFile = 'tokens/comp/button.json';
 const buttonArticle = 'docs/components/button/README.md';
@@ -129,52 +129,14 @@ test('Кнопка сохраняет 18 значений, 164 ссылки и 1
   const text = read(buttonFile);
   const source = JSON.parse(text);
   const { button } = source.comp;
-  assert.equal(text.match(/"\$value"/g).length, 18);
-  assert.equal(text.match(/"\{[^}]+\}"/g).length, 164);
-  const typed = ($type, $value) => ({ $type, $value });
-  assert.deepEqual(button.motion.shape, { duration: typed('duration', 100), easing: typed('keyword', 'ease-out') });
-  for (const [variant, background, label] of [
-    ['filled', 'primary', 'on-primary'],
-    ['tonal', 'secondary-container', 'on-secondary-container'],
-    ['elevated', 'surface-container-low', 'on-surface'],
-  ]) {
-    const style = button[variant];
-    assert.equal(style.container.color, `{sys.color.${background}}`, variant + '.container.color');
-    assert.equal(style['label-text'].color, `{sys.color.${label}}`, variant + '.label-text.color');
-    assert.deepEqual(style.disabled.container.opacity, typed('opacity', 12), variant + '.disabled.container.opacity');
-    for (const [name, role] of Object.entries(style.role)) {
-      if (!role.container) continue;
-      assert.notEqual(role.container.color, role['label-text'].color,
-        `${variant}.role.${name} — фон и подпись ссылаются на один цвет`);
-    }
-  }
-  for (const variant of ['outlined', 'text']) {
-    const style = button[variant];
-    assert.equal(style['label-text'].color, '{sys.color.on-surface}');
-    assert.deepEqual(style.container.color, typed('color', 'transparent'));
-    assert.deepEqual(style.disabled.container.color, typed('color', 'transparent'));
-  }
-  assert.deepEqual(button.outlined.disabled.outline.opacity, typed('opacity', 12));
-  for (const state of ['hovered', 'pressed']) {
-    assert.deepEqual(button.filled[state]['state-layer'].color, typed('color', '#000000'));
-  }
   run('assemble', '.');
   const root = handoff();
   const expected = { components: ['button'], resources, themes: both };
   const tokens = checkHandoff(root, expected);
   checkButtonCriteria(root);
   assert.deepEqual(tokens.ds.comp, JSON.parse(JSON.stringify(source.comp).replaceAll('"{', '"{ds.')));
-  const { outlined } = tokens.ds.comp.button;
-  assert.equal(outlined.role.warning['label-text'].color, '{ds.sys.color.on-warning-container}');
-  assert.equal(outlined.outline.color, '{ds.sys.color.outline}');
-  assert.deepEqual(Object.keys(outlined.role.warning), ['label-text']);
-  for (const part of [outlined.icon, outlined.hovered['state-layer'], outlined.pressed['state-layer']]) {
-    assert.equal(part.color, '{ds.comp.button.outlined.label-text.color}');
-  }
-  for (const [size, height] of [['xsmall', 32], ['small', 40], ['medium', 56]]) {
-    assert.deepEqual(button[size].container['min-height'], typed('dimension', height), size + '.container.min-height');
-    assert.deepEqual(button[size].outlined.outline.width, typed('dimension', 1), size + '.outlined.outline.width');
-    assert.equal(button[size].icon.size, `{comp.button.${size}.label-text.line-height}`);
+  checkButton(tokens);
+  for (const size of ['xsmall', 'small', 'medium']) {
     assert.notEqual(readToken(tokens, `comp.button.${size}.icon.size`), 18);
     button[size]['label-text'] = '{sys.typescale.body-small}';
   }

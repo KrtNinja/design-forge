@@ -7,7 +7,7 @@ import {
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
-import { contents, project, withBadge } from '../../tests/product.js';
+import { checkButton, contents, project, withBadge } from '../../tests/product.js';
 
 function temporaryDirectory(t) {
   const dir = mkdtempSync(join(tmpdir(), 'tokens-'));
@@ -296,37 +296,14 @@ test('Ошибка сборки CSS сохраняет исходные токе
 });
 
 test('Кнопка сохраняет связи с основами и с подписью для всех оформлений', () => {
-  const { ds: { sys, comp } } = JSON.parse(readFileSync(json));
-  const source = JSON.parse(readFileSync('example-design/tokens/comp/button.json'));
-  assert.deepEqual(source, JSON.parse(readFileSync('core/components/button.json')));
-  assert.deepEqual(comp, JSON.parse(JSON.stringify(source.comp).replaceAll('"{', '"{ds.')));
-  assert.deepEqual(comp.button.motion.shape, {
-    duration: { $type: 'duration', $value: 100 }, easing: { $type: 'keyword', $value: 'ease-out' },
-  });
-  for (const [size, height] of [['xsmall', 32], ['small', 40], ['medium', 56]]) {
-    const group = comp.button[size];
-    const label = size === 'medium' ? 'title-medium' : 'label-large';
-    assert.equal(group.container['min-height'].$value, height);
-    assert.equal(group['label-text'], `{ds.sys.typescale.${label}}`);
-    assert.equal(group.icon.size, `{ds.comp.button.${size}.label-text.line-height}`);
-  }
+  const tokens = JSON.parse(readFileSync(json));
+  checkButton(tokens);
+  const { sys, comp } = tokens.ds;
   const { state } = JSON.parse(readFileSync('example-design/foundations/state.json'));
-  assert.deepEqual(state, JSON.parse(readFileSync('core/foundations/state/state.json')).state);
   assert.partialDeepStrictEqual(sys.state, state);
-  for (const variant of ['filled', 'tonal', 'elevated', 'outlined', 'text']) {
-    const style = comp.button[variant];
-    assert.equal(style.icon.color, `{ds.comp.button.${variant}.label-text.color}`);
-    assert.equal(style.disabled.icon.opacity, `{ds.comp.button.${variant}.disabled.label-text.opacity}`);
-    assert.equal(style.hovered['state-layer'].opacity, '{ds.sys.state.hover.state-layer-opacity}');
-    assert.equal(style.pressed['state-layer'].opacity, '{ds.sys.state.pressed.state-layer-opacity}');
-    for (const [role, override] of Object.entries(style.role)) {
-      const container = variant === 'filled' ? '' : '-container';
-      assert.equal(override['label-text'].color, `{ds.sys.color.on-${role}${container}}`);
-      if (['filled', 'tonal'].includes(variant)) assert.equal(override.container.color, `{ds.sys.color.${role}${container}}`);
-      else assert.deepEqual(Object.keys(override), ['label-text']);
-    }
-  }
-  const css = readFileSync('web/tokens.css', 'utf8');
+  const css = readFileSync(styles, 'utf8');
+  assert.ok(css.includes(`--ds-comp-button-motion-shape-duration: ${comp.button.motion.shape.duration.$value}ms;`));
+  assert.ok(css.includes(`--ds-sys-state-hover-state-layer-opacity: ${state.hover['state-layer-opacity']}%;`));
   assert.ok(css.includes('--ds-comp-button-outlined-icon-color: var(--ds-comp-button-outlined-label-text-color);'));
   assert.ok(css.includes('--ds-comp-button-small-icon-size: var(--ds-comp-button-small-label-text-line-height-length);'));
 });
