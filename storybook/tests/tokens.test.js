@@ -119,6 +119,21 @@ test('Каждый шаг общей сборки сохраняет автор�
   assert.match(read(styles), /--ds-sys-measurement-space150: 9.75px;/);
 });
 
+test('Сборка сохраняет ссылку вместо выходного JSON, её цель и предыдущий CSS', {
+  skip: process.platform === 'win32',
+}, t => {
+  const { path, read, build } = repository(t);
+  const saved = [json, styles].map(read);
+  renameSync(path(json), path('reference.json'));
+  symlinkSync('../reference.json', path(json));
+  writeFileSync(path('example-design/foundations/spacing.json'), '{"space100":6.5}');
+  const { status, stderr } = build();
+  assert.equal(status, 1, stderr);
+  assert.match(stderr, /tokens\.json.*обычный файл/);
+  assert.equal(readlinkSync(path(json)), '../reference.json');
+  assert.deepEqual(['reference.json', styles].map(read), saved);
+});
+
 test('Сбой очистки после записи CSS не меняет результат замены и не скрывает её ошибку', t => {
   const { path, read, run } = repository(t);
   writeFileSync(path('fail.mjs'), `
@@ -255,6 +270,9 @@ test('Ошибка сборки CSS сохраняет исходные токе
   reject('{}', /префикс/);
   reject('{"alpha":{}}', /alpha.*нет токенов/);
   reject(readFileSync(json, 'utf8'), /путь, отличный от исходного/, input);
+  const alias = join(dir, 'alias');
+  symlinkSync(dir, alias, 'junction');
+  reject(readFileSync(json, 'utf8'), /путь, отличный от исходного/, join(alias, 'tokens.json'));
   const tokens = JSON.parse(readFileSync(json));
   reject(JSON.stringify({ ...tokens, alpha: tokens.ds }), /префикс/);
   for (const bad of ['', 'Alpha', '1a', 'a.b', 'a--b', 'a-', 'a b', 'а']) {
@@ -279,6 +297,9 @@ test('Ошибка сборки CSS сохраняет исходные токе
   const invalid = (signal, reason) => reject(JSON.stringify({ alpha: { signal } }), reason);
   for (const size of [0, -1, '12', null]) {
     invalid({ $type: 'typography', body: { $value: { ...style, size } } }, /alpha.signal.body.size/);
+  }
+  for (const weight of [0, 1001]) {
+    invalid({ $type: 'typography', body: { $value: { ...style, weight } } }, /alpha.signal.body.weight/);
   }
   for (const word of ['Initial', 'INHERIT', 'Unset', 'revert', 'REVERT-LAYER', 'revert-rule', 'red; color:blue']) {
     invalid({ $type: 'keyword', value: word }, /alpha.signal.value.*слово CSS/);

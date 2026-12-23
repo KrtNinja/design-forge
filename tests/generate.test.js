@@ -461,8 +461,12 @@ test('Ошибка удаления временной папки сохраня
   const cleanup = "fs.rmSync = () => { throw new Error('Сбой уборки'); };";
   const failed = simulate(cleanup + `
     const rename = fs.renameSync;
+    let fail = true;
     fs.renameSync = (from, to) => {
-      if (basename(from) === 'next') throw new Error('Сбой замены');
+      if (basename(to) === 'generated' && fail) {
+        fail = false;
+        throw new Error('Сбой замены');
+      }
       return rename(from, to);
     };
   `);
@@ -493,8 +497,8 @@ test('При невозможности возврата прошлый набо
   `);
   const message = failure(result, /Сбой замены/);
   const temp = readdirSync(path('.')).find(name => name.startsWith('.generated-'));
-  const backup = join(path(temp), 'previous');
-  assert.ok(message.includes(backup), message);
+  const backup = readdirSync(path(temp)).map(name => join(path(temp), name)).find(path => message.includes(path));
+  assert.ok(backup, message);
   assert.deepEqual(contents(backup), original);
 });
 

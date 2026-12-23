@@ -52,7 +52,9 @@ test('Набор из одной группы без основ. Проверк�
   assert.ok(!existsSync(path('tokens.json')));
   assert.deepEqual(build(), { ds: { brand } });
   const before = read();
-  success(assemble('--output', 'repeat.json'));
+  const guide = readFileSync('core/tokens/README.md', 'utf8').split('## Как сверить токены с эталоном')[1];
+  const [, options] = guide.match(/^node core\/scripts\/assemble\.js \. (.+)$/m);
+  success(assemble(...options.trim().split(/\s+/)));
   assert.equal(read('repeat.json'), before);
   input({ brand: { slow: 450 } });
   success(assemble('--check'));
