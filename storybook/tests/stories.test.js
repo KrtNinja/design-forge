@@ -51,17 +51,17 @@ test('Storybook подключает готовый CSS и публикует е
 });
 
 test('Vite видит test-results в авторских токенах и сохраняет исключения', async t => {
-  const root = mkdtempSync(join(tmpdir(), 'storybook-watch-'));
+  const root = mkdtempSync(join(tmpdir(), 'storybook (1) {a,b}-'));
   const tokens = 'example-design/tokens';
-  const watched = [`${tokens}/test-results`, `${tokens}/extra/test-results/deep`];
+  const watched = [`${tokens}/comp`, `${tokens}/test-results`, `${tokens}/extra/test-results/deep`];
   const ignored = [
-    'test-results', `${tokens}/generated/test-results`, `${tokens}/local`,
+    'test-results', `${tokens}/generated/test-results`,
     `${tokens}/test-results/.git`, `${tokens}/extra/test-results/deep/node_modules`,
   ];
   for (const folder of [...watched, ...ignored]) mkdirSync(join(root, folder), { recursive: true });
   const server = await createServer(storybook.viteFinal({
     root, plugins: [], configFile: false, optimizeDeps: { noDiscovery: true },
-    server: { middlewareMode: true, hmr: false, watch: { ignored: '**/local/**' } },
+    server: { middlewareMode: true, hmr: false },
   }));
   t.after(async () => {
     await server.close();
@@ -73,6 +73,9 @@ test('Vite видит test-results в авторских токенах и со�
   });
   const paths = server.watcher.getWatched();
   for (const folder of ignored) assert.ok(!paths[join(root, folder)], folder);
+
+  const custom = storybook.viteFinal({ plugins: [], server: { watch: { ignored: '**/local/**' } } });
+  assert.equal(custom.server.watch.ignored, '**/local/**');
 });
 
 test('При изменении исходных данных Storybook обновляет токены только после успешной проверки', t => {
@@ -134,7 +137,11 @@ test('При изменении исходных данных Storybook обно
   const nested = join(folder, 'extra/tokens/generated/deep');
   mkdirSync(nested, { recursive: true });
   mkdirSync(join(folder, 'comp'), { recursive: true });
-  const authors = [join(folder, 'comp/probe.json'), join(folder, '.json'), join(nested, 'motion.JSON')];
+  mkdirSync(join(folder, 'test-results'), { recursive: true });
+  const authors = [
+    join(folder, 'comp/probe.json'), join(folder, 'test-results/probe.json'),
+    join(folder, '.json'), join(nested, 'motion.JSON'),
+  ];
   if (process.platform !== 'win32') authors.push(join(nested, 'на\nстроке.json'));
   for (const author of authors) {
     for (const [event, value] of [['add', 20], ['change', 80], ['unlink', null]]) {

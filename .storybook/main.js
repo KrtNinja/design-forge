@@ -14,8 +14,9 @@ export default {
   ],
   viteFinal(config) {
     config.plugins.push({ name: 'example-tokens', configureServer: watchTokens });
-    if (config.server?.watch === null) return config;
-    const tokens = normalizePath(resolve(config.root ?? '.', 'example-design/tokens'));
+    const watch = config.server?.watch;
+    if (watch === null || watch?.ignored != null) return config;
+    const tokens = normalizePath(resolve(config.root ?? '.', 'example-design/tokens')).replace(/[(){}*?\[\]]/g, '[$&]');
     // Vite исключает test-results. Вернём авторские папки, сохранив исключения для служебных.
     const ignored = [`${tokens}/generated/**`, `!${tokens}/**/test-results/**/!(.git|node_modules)`];
     return mergeConfig(config, { server: { watch: { ignored } } });

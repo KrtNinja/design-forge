@@ -99,7 +99,7 @@ export function checkButtonCriteria(root) {
   const rows = text => [...text.matchAll(/^\| ([\d, ]+) \| .+ \|$/gm)].map(match => match[1]);
   assert.deepEqual(rows(criteria), Array.from({ length: 15 }, (_, i) => String(i + 1).padStart(2, '0')));
   assert.deepEqual(rows(experiments), ['05', '07', '08, 09', '09', '10', '14', '15', '07, 15']);
-  for (const scale of [75, 200]) assert.match(criteria, new RegExp(scale + '\\s*%'));
+  for (const scale of [75, 200]) assert.match(criteria, new RegExp('\\b' + scale + '\\s*%'));
   assert.match(experiments, /404/);
 }
 
