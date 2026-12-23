@@ -105,4 +105,4 @@ node core/scripts/check.js foundations/state.json
 npm run build-tokens
 ```
 
-[Команда](build-tokens.js) заменит `example-design/tokens/generated/` результатами расчёта, затем соберёт `example-design/tokens.json` и `web/tokens.css`. При ошибке любого шага предыдущая пара JSON и CSS сохранится. Не правьте результаты вручную. Включите изменения обоих файлов в тот же PR. При повторной сборке [GitHub Actions](.github/workflows/tokens.yml) сверяет оба сохранённых файла побайтно. При создании CSS заново проверяет дату `updatedAt` в UTC отдельно. Все остальные байты должны совпасть.
+[Команда](build-tokens.js) заменит `example-design/tokens/generated/` результатами расчёта, затем соберёт `example-design/tokens.json` и `web/tokens.css`. При ошибке любого шага предыдущая пара JSON и CSS сохранится. Не правьте результаты вручную. Включите изменения обоих файлов в тот же PR. При повторной сборке [GitHub Actions](.github/workflows/tokens.yml) сверяет оба сохранённых файла побайтно.

@@ -161,29 +161,14 @@ function css(tokens) {
   }
 
   if (schemes) lines.unshift(`  color-scheme: ${schemes.join(' ')};`);
-  return `:root {\n${lines.join('\n')}\n}\n`;
-}
-
-function header(date) {
-  return `/*
-Не менять файл вручную. Сгенерирован на основе tokens.json дизайн-системы.
-updatedAt:${date.toISOString()}
-*/
-`;
+  return `/* Файл создан из tokens.json. Для обновления запустите web/build.js. */\n:root {\n${lines.join('\n')}\n}\n`;
 }
 
 function build(input, output) {
-  const exists = existsSync(output);
-  if (exists && realpathSync.native(input) === realpathSync.native(output)) {
+  if (existsSync(output) && realpathSync.native(input) === realpathSync.native(output)) {
     throw new Error('Выберите для CSS путь, отличный от исходного файла');
   }
-  const body = css(JSON.parse(readFileSync(input, 'utf8')));
-  if (exists) {
-    const previous = readFileSync(output, 'utf8');
-    const date = new Date(previous.match(/^updatedAt:(.+)$/m)?.[1]);
-    if (Number.isFinite(date.getTime()) && previous === header(date) + body) return;
-  }
-  const result = header(new Date()) + body;
+  const result = css(JSON.parse(readFileSync(input, 'utf8')));
   const temp = mkdtempSync(join(realpathSync.native(dirname(output)), '.tokens-'));
   try {
     const file = join(temp, 'tokens.css');

@@ -4,7 +4,6 @@ import { cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writ
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
-import { withoutDate } from './css.js';
 import { createServer } from 'vite';
 import storybook from '../../.storybook/main.js';
 import config from '../config/web.json' with { type: 'json' };
@@ -113,13 +112,13 @@ test('При изменении исходных данных Storybook обно
     assert.equal(JSON.parse(readFileSync(output)).ds.signal?.fade, value ?? undefined);
     const css = readFileSync(styles, 'utf8');
     if (value) assert.ok(css.includes(`--ds-signal-fade: ${value}ms;`));
-    else assert.equal(withoutDate(css), withoutDate(generated));
+    else assert.equal(css, generated);
   }
   const config = join(root, 'example-design/.designconfig.json');
   writeFileSync(config, '{"prefix":"alpha"}');
   change(config);
   assert.deepEqual(messages.pop(), { type: 'full-reload' });
-  assert.equal(withoutDate(readFileSync(styles, 'utf8')), withoutDate(generated).replaceAll('--ds-', '--alpha-'));
+  assert.equal(readFileSync(styles, 'utf8'), generated.replaceAll('--ds-', '--alpha-'));
   assert.equal(messages.length, 2);
 });
 

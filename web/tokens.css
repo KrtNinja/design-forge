@@ -1,7 +1,4 @@
-/*
-Не менять файл вручную. Сгенерирован на основе tokens.json дизайн-системы.
-updatedAt:2026-12-23T08:12:34.786Z
-*/
+/* Файл создан из tokens.json. Для обновления запустите web/build.js. */
 :root {
   color-scheme: light dark;
   --ds-comp-button-elevated-container-color: var(--ds-sys-color-surface-container-low);
