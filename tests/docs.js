@@ -33,6 +33,7 @@ export function checkLinks(root, paths, { portable = false } = {}) {
     const file = join(root, path);
     const text = readFileSync(file, 'utf8');
     if (portable) {
+      assert.doesNotMatch(text, /design[ -]?forge|<!--\s*demo:|\bcore[/\\]|\.designconfig\.json/i, path);
       // Ссылка на исходники в GitHub тоже потребует доступа к репозиторию ядра.
       assert.doesNotMatch(text, /(?:github\.com|raw\.githubusercontent\.com)\/KrtNinja\/design-forge\//i, path);
     }
@@ -58,71 +59,106 @@ export function checkLinks(root, paths, { portable = false } = {}) {
   }
 }
 
-// Значением токена может быть число, null, массив слоёв, стиль текста или цвета по темам.
-function isToken(value, component) {
-  return value === null || typeof value !== 'object' || Array.isArray(value) ||
-    (!component && (typeof value.size === 'number' || typeof value.light === 'string' || typeof value.dark === 'string'));
-}
-
-function checkNames(root, articles, tokens) {
-  const [prefix] = Object.keys(tokens);
-  assert.deepEqual(Object.keys(tokens), [prefix]);
-  const { color } = tokens[prefix].sys;
-  const themes = Object.keys(color.primary).sort();
-  for (const [role, values] of Object.entries(color)) assert.deepEqual(Object.keys(values).sort(), themes, role);
-
-  for (const file of articles) {
-    const section = file.split(sep)[1];
-    const spec = section === 'components';
-    const text = readFileSync(join(root, file), 'utf8');
-    for (const [, raw] of text.matchAll(/`([^`\r\n]+)`/g)) {
-      const name = raw.replace(/^\{(.+)\}$/, '$1');
-      const keys = name.split('.');
-      // Учитываем опечатки в префиксе или уровне, но пропускаем имена файлов вроде tokens.json.
-      if (!spec && name === prefix + '.sys') continue;
-      const candidate = keys.length >= 3 && (keys[0] === prefix || keys.includes('sys') || keys.includes('comp'));
-      if (!candidate && !['sys', 'comp'].includes(keys[1])) continue;
-      const message = `${file} → ${name}`;
-      assert.equal(keys[0], prefix, message);
-      const component = spec && keys[1] === 'comp' && keys.length === 3 && keys[2] === file.split(sep)[2];
-      if (!component) assert.match(name, /^[a-z0-9-]+\.(sys|comp)\.[a-z0-9-]+(?:\.[a-z0-9-]+)+$/, message);
-      // Общие статьи показывают пути для обеих тем даже в продукте с одной темой.
-      if ((section === 'tokens' || section === 'foundations') && keys[2] === 'color' && keys.length === 5) {
-        assert.ok(['light', 'dark'].includes(keys.pop()), message);
-      }
-      let value = tokens;
-      for (const key of keys) {
-        // У стиля допустимы отдельные поля. Цвет и тень читают целиком.
-        if (spec && keys[2] !== 'typescale') assert.ok(!isToken(value, keys[1] === 'comp'), message);
-        assert.ok(value !== null && typeof value === 'object' && Object.hasOwn(value, key), message);
-        value = value[key];
-      }
-      assert.ok(component ? value && typeof value === 'object' : isToken(value, keys[1] === 'comp'), message);
-    }
-  }
-}
-
-export function checkHandoff(root) {
+// Проверяем состав по заданию проекта, а все пути — только в переданной папке.
+export function checkMaterials(root, { topics = foundations, components = [], resources = [] }) {
   const articles = readdirSync(join(root, 'docs'), { recursive: true })
     .filter(path => path.endsWith('.md')).map(path => join('docs', path));
   checkLinks(root, articles, { portable: true });
-
-  const index = markdownLinks(readFileSync(join(root, 'docs/README.md'), 'utf8'));
-  assert.ok(index.has('../tokens.json'), '../tokens.json');
-  assert.ok(index.has('tokens/README.md'), 'tokens/README.md');
+  const index = readFileSync(join(root, 'docs/README.md'), 'utf8');
+  const links = markdownLinks(index);
+  for (const path of ['../tokens.json', 'tokens/README.md']) assert.ok(links.has(path), path);
+  const reference = readFileSync(join(root, 'docs/tokens/README.md'), 'utf8');
+  assert.ok(markdownLinks(reference).has('../../tokens.json'), 'docs/tokens/README.md');
+  for (const [section, names] of [['foundations', topics], ['components', components]]) {
+    for (const name of names) {
+      const path = `${section}/${name}/README.md`;
+      assert.ok(links.has(path), path);
+      const guide = readFileSync(join(root, 'docs', path), 'utf8');
+      assert.ok(markdownLinks(guide).has('../../../tokens.json'), path);
+    }
+  }
+  for (const path of resources) {
+    assert.ok(links.has(`../resources/${path}`), path);
+    assert.ok(readFileSync(join(root, 'resources', path)).length > 0, path);
+  }
   const tokens = JSON.parse(readFileSync(join(root, 'tokens.json')));
-  const [{ sys, comp }] = Object.values(tokens);
-  for (const name of Object.keys(comp ?? {})) {
-    const path = `components/${name}/README.md`;
-    assert.ok(index.has(path), path);
+  const [prefix] = Object.keys(tokens);
+  assert.deepEqual(Object.keys(tokens), [prefix]);
+  assert.deepEqual(Object.keys(tokens[prefix].comp ?? {}).sort(), components.toSorted(), 'Состав компонентов');
+  return { tokens, articles, index };
+}
+
+// Только для двух эталонных спецификаций кнопки. У продуктов свои критерии.
+export function checkButtonCriteria(root) {
+  const article = readFileSync(join(root, 'docs/components/button/README.md'), 'utf8');
+  const [criteria, experiments] = article.split('## Критерии приёмки')[1].split('### Чувствительность тестов');
+  const rows = text => [...text.matchAll(/^\| ([\d, ]+) \| .+ \|$/gm)].map(match => match[1]);
+  assert.deepEqual(rows(criteria), Array.from({ length: 15 }, (_, i) => String(i + 1).padStart(2, '0')));
+  assert.deepEqual(rows(experiments), ['05', '07', '08, 09', '09', '10', '14', '15', '07, 15']);
+  assert.match(criteria, /75 % и 200 %/);
+  assert.match(experiments, /404/);
+}
+
+// Читаем имя из статьи в готовом JSON, включая поля за промежуточными ссылками.
+export function readToken(tokens, name) {
+  const [prefix] = Object.keys(tokens);
+  const keys = name.split('.');
+  const seen = new Set();
+  let node = tokens[prefix];
+  let type;
+  for (;;) {
+    type = node.$type ?? type;
+    if (typeof node === 'object' && !Object.hasOwn(node, '$value')) {
+      const key = keys.shift();
+      assert.ok(key && !key.startsWith('$') && Object.hasOwn(node, key), name);
+      node = node[key];
+      continue;
+    }
+    const value = node.$value ?? node;
+    if (typeof value === 'string' && value.startsWith('{')) {
+      assert.ok(!seen.has(value), name);
+      seen.add(value);
+      const [root, ...target] = value.slice(1, -1).split('.');
+      assert.equal(root, prefix, name);
+      keys.unshift(...target);
+      node = tokens[prefix];
+      type = undefined;
+      continue;
+    }
+    if (!keys.length) return value;
+    assert.equal(type, 'typography', name);
+    assert.ok(keys.length === 1 && Object.hasOwn(value, keys[0]), name);
+    return value[keys[0]];
   }
-  for (const name of foundations) {
-    if (name === 'state' && !sys.state) continue;
-    const path = `foundations/${name}/README.md`;
-    assert.ok(index.has(path), path);
-    const guide = readFileSync(join(root, 'docs', path), 'utf8');
-    assert.ok(markdownLinks(guide).has('../../../tokens.json'), path);
+}
+
+export function checkHandoff(root, expected) {
+  const { articles, tokens, index } = checkMaterials(root, expected);
+  for (const file of articles) {
+    const text = readFileSync(join(root, file), 'utf8');
+    // В этих статьях имена стоят в обратных кавычках. Отдельно исключаем имя файла.
+    for (const [, name] of text.matchAll(/`([^`\s]+\.[^`\s]+)`/g)) {
+      if (name !== 'tokens.json') readToken(tokens, name);
+    }
   }
-  checkNames(root, articles, tokens);
+  // Набор тем задают именно составные цвета, в том числе за пределами sys.
+  const listed = new Set([...index.matchAll(/`(light|dark)`/g)].map(match => match[1]));
+  const themes = new Set(expected.themes);
+  assert.deepEqual(listed, themes, 'Темы в оглавлении');
+  let found = false;
+  function checkThemes(node) {
+    if (typeof node !== 'object') return;
+    if (Object.hasOwn(node, '$value')) {
+      const value = node.$value;
+      if (typeof value === 'object' && ('light' in value || 'dark' in value)) {
+        assert.deepEqual(new Set(Object.keys(value)), themes, 'Темы в токенах');
+        found = true;
+      }
+      return;
+    }
+    for (const child of Object.values(node)) checkThemes(child);
+  }
+  checkThemes(tokens);
+  assert.equal(found, themes.size > 0, 'Тематические цвета');
   return tokens;
 }

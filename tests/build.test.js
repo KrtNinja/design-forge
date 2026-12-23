@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import test from 'node:test';
 import { product } from './product.js';
 
-test('В отдельной папке ядро собирает все группы по примеру из справочника токенов', t => {
+test('В отдельной папке build.js сохраняет значения всех групп прежнего формата', t => {
   const { data, write, build } = product(t);
   const { light, dark } = data.colors.palette.themes;
   Object.assign(light, { primary: '#3451B2', 'on-primary': '#FFFFFF' });
@@ -17,13 +17,15 @@ test('В отдельной папке ядро собирает все груп
   write('typography');
 
   const tokens = build();
-  const sample = readFileSync('core/docs/tokens/README.md', 'utf8').split('```json')[1].split('```')[0];
-  assert.partialDeepStrictEqual(tokens, JSON.parse(sample));
   const { sys } = tokens.ds;
   assert.deepEqual(Object.keys(tokens), ['ds']);
   assert.deepEqual(Object.keys(tokens.ds), ['sys']);
   assert.deepEqual(Object.keys(sys), ['color', 'typescale', 'measurement', 'shape', 'elevation', 'shadow', 'opacity']);
+  assert.deepEqual(sys.color.primary, { light: light.primary, dark: dark.primary });
+  assert.deepEqual(sys.color['on-primary'], { light: light['on-primary'], dark: dark['on-primary'] });
   assert.deepEqual(sys.typescale['label-large'], label);
+  assert.deepEqual(sys.typescale.emphasized['label-large'], { ...label, weight: 700 });
+  assert.partialDeepStrictEqual(sys.measurement, { space50: 3.25, space100: 6.5, space150: 9.75 });
   assert.equal(sys.typescale.emphasized['body-medium'].tracking, 0.1255);
   assert.equal(Object.keys(sys.typescale).length, 16);
   assert.equal(Object.keys(sys.typescale.emphasized).length, 15);

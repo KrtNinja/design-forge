@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { cpSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { join, resolve, sep } from 'node:path';
 import test from 'node:test';
-import { checkDocs, checkHandoff, checkLinks, markdownLinks } from '../../tests/docs.js';
+import { checkButtonCriteria, checkDocs, checkLinks, checkMaterials } from '../../tests/docs.js';
 import web from '../config/web.json' with { type: 'json' };
 import { drawings } from '../web.js';
 
@@ -18,20 +18,49 @@ test('Ссылки, команды и названия в документах �
   checkLinks(resolve('.'), projectDocs);
 });
 
-function commonArticle(folder, path) {
-  const text = readFileSync(join(folder, path), 'utf8').replaceAll('\r\n', '\n');
-  if (path !== 'README.md') return text;
-  const product = /^## Темы и ресурсы\n[\s\S]*?(?=^## )/m;
-  assert.match(text, product, folder);
-  return text.replace(product, '');
+// Значением токена может быть число, null, массив слоёв, стиль текста или цвета по темам.
+function isToken(value, component) {
+  return value === null || typeof value !== 'object' || Array.isArray(value) ||
+    (!component && (typeof value.size === 'number' || typeof value.light === 'string' || typeof value.dark === 'string'));
 }
 
-test('Общие статьи примера совпадают с шаблонами ядра', () => {
-  for (const path of readdirSync('core/docs', { recursive: true })) {
-    if (!path.endsWith('.md')) continue;
-    assert.equal(commonArticle('example-design/docs', path), commonArticle('core/docs', path), path);
+function checkExampleNames(root, articles, tokens) {
+  const [prefix] = Object.keys(tokens);
+  assert.deepEqual(Object.keys(tokens), [prefix]);
+  const { color } = tokens[prefix].sys;
+  const themes = Object.keys(color.primary).sort();
+  for (const [role, values] of Object.entries(color)) assert.deepEqual(Object.keys(values).sort(), themes, role);
+
+  for (const file of articles) {
+    const section = file.split(sep)[1];
+    const spec = section === 'components';
+    const text = readFileSync(join(root, file), 'utf8');
+    for (const [, raw] of text.matchAll(/`([^`\r\n]+)`/g)) {
+      const name = raw.replace(/^\{(.+)\}$/, '$1');
+      const keys = name.split('.');
+      // Учитываем опечатки в префиксе или уровне, но пропускаем имена файлов вроде tokens.json.
+      if (!spec && name === prefix + '.sys') continue;
+      const candidate = keys.length >= 3 && (keys[0] === prefix || keys.includes('sys') || keys.includes('comp'));
+      if (!candidate && !['sys', 'comp'].includes(keys[1])) continue;
+      const message = `${file} → ${name}`;
+      assert.equal(keys[0], prefix, message);
+      const component = spec && keys[1] === 'comp' && keys.length === 3 && keys[2] === file.split(sep)[2];
+      if (!component) assert.match(name, /^[a-z0-9-]+\.(sys|comp)\.[a-z0-9-]+(?:\.[a-z0-9-]+)+$/, message);
+      // Общие статьи показывают пути для обеих тем даже в продукте с одной темой.
+      if ((section === 'tokens' || section === 'foundations') && keys[2] === 'color' && keys.length === 5) {
+        assert.ok(['light', 'dark'].includes(keys.pop()), message);
+      }
+      let value = tokens;
+      for (const key of keys) {
+        // У стиля допустимы отдельные поля. Цвет и тень читают целиком.
+        if (spec && keys[2] !== 'typescale') assert.ok(!isToken(value, keys[1] === 'comp'), message);
+        assert.ok(value !== null && typeof value === 'object' && Object.hasOwn(value, key), message);
+        value = value[key];
+      }
+      assert.ok(component ? value && typeof value === 'object' : isToken(value, keys[1] === 'comp'), message);
+    }
   }
-});
+}
 
 function handoff(t) {
   const root = mkdtempSync(join(tmpdir(), 'handoff-'));
@@ -72,21 +101,15 @@ function fontWeightRange(font) {
 }
 
 function checkExample(root) {
-  const tokens = checkHandoff(root);
-  const index = readFileSync(join(root, 'docs/README.md'), 'utf8');
+  const resources = [...drawings.map(name => `icons/${name}.svg`), `fonts/${web.fontFile}`, 'fonts/OFL.txt'];
+  const { tokens, articles, index } = checkMaterials(root, { components: ['button'], resources });
+  checkExampleNames(root, articles, tokens);
+  checkButtonCriteria(root);
   const { color, typescale } = tokens.ds.sys;
   const themes = Object.keys(color.primary).sort();
   const listed = [...index.matchAll(/`(light|dark)`/g)].map(match => match[1]);
   assert.deepEqual([...new Set(listed)].sort(), themes);
 
-  const links = markdownLinks(index);
-  const button = 'components/button/README.md';
-  assert.ok(links.has(button), button);
-  const resources = [...drawings.map(name => `icons/${name}.svg`), `fonts/${web.fontFile}`, 'fonts/OFL.txt'];
-  for (const path of resources) {
-    assert.ok(links.has(`../resources/${path}`), path);
-    assert.ok(readFileSync(join(root, 'resources', path)).length > 0, path);
-  }
   assert.ok(index.includes(web.font));
   const range = fontWeightRange(readFileSync(join(root, 'resources/fonts', web.fontFile)));
   assert.deepEqual(range, web.fontWeightRange, web.fontFile);

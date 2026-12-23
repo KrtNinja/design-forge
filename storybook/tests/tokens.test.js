@@ -4,6 +4,7 @@ import { cpSync, renameSync, copyFileSync, existsSync, mkdtempSync, readFileSync
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
+import { legacyBadge } from '../../tests/product.js';
 
 function temporaryDirectory(t) {
   const dir = mkdtempSync(join(tmpdir(), 'tokens-'));
@@ -126,7 +127,14 @@ test('Кнопка сохраняет связи с основами и с по�
   const { ds: { sys, comp } } = JSON.parse(readFileSync(json));
   const source = JSON.parse(readFileSync('example-design/components/button.json'));
   assert.deepEqual(comp.button, source.button);
-  assert.deepEqual(source, JSON.parse(readFileSync('core/components/button.json')));
+  assert.deepEqual(comp.button.motion.shape, { 'duration-ms': 100, easing: 'ease-out' });
+  for (const [size, height] of [['xsmall', 32], ['small', 40], ['medium', 56]]) {
+    const group = comp.button[size];
+    const label = size === 'medium' ? 'title-medium' : 'label-large';
+    assert.equal(group.container['min-height'], height);
+    assert.equal(group['label-text'], `{ds.sys.typescale.${label}}`);
+    assert.equal(group.icon.size, `{ds.sys.typescale.${label}.line-height}`);
+  }
   assert.deepEqual(sys.state, JSON.parse(readFileSync('core/foundations/state/state.json')).state);
   assert.deepEqual(sys.state, JSON.parse(readFileSync('example-design/foundations/state.json')).state);
   for (const variant of ['filled', 'tonal', 'elevated', 'outlined', 'text']) {
@@ -210,7 +218,7 @@ test('Новый компонент попадает в CSS отдельно и 
   const button = join(components, 'button.json');
   const { small, outlined } = JSON.parse(readFileSync(button)).button;
   writeFileSync(button, JSON.stringify({ button: { small, outlined } }));
-  const badge = JSON.parse(readFileSync('core/README.md', 'utf8').split('```json')[1].split('```')[0]);
+  const badge = legacyBadge();
   badge.badge.icon = { size: '{ds.sys.typescale.label-medium.line-height}' };
   badge.badge.base = {
     label: '{ds.comp.badge.label-text.style}', ink: '{ds.sys.color.primary}',

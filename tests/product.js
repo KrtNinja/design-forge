@@ -5,11 +5,13 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { customPalette, customScale } from './values.js';
 
-// Проект без кнопки передаёт только выбранные статьи и их ссылки.
-export function omitButton(root) {
-  const index = join(root, 'docs/README.md');
-  writeFileSync(index, readFileSync(index, 'utf8').replace(/^## Компоненты[^]*?(?=^## Основы)/m, ''));
-  rmSync(join(root, 'docs/components/button'), { recursive: true });
+// Авторская метка прежнего формата для проверок build.js и CSS.
+export function legacyBadge() {
+  return { badge: {
+    container: { color: '{ds.sys.color.info-container}', shape: '{ds.sys.shape.corner.small}' },
+    'label-text': { color: '{ds.sys.color.on-info-container}', style: '{ds.sys.typescale.label-medium}' },
+    'horizontal-space': '{ds.sys.measurement.space100}', 'vertical-space': '{ds.sys.measurement.space25}',
+  } };
 }
 
 export function product(t) {

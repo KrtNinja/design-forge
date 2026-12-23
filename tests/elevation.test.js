@@ -36,11 +36,14 @@ test('Высоты постоянны, оба слоя масштабируют�
 test('По исходным данным из руководства получаются опубликованные в описании токены', () => {
   const block = file => readFileSync(file, 'utf8').split('```json')[1].split('```')[0];
   const input = parseElevation(block('core/foundations/elevation/README.md'));
-  const { ds: { sys } } = JSON.parse(block('core/docs/tokens/README.md'));
   const actual = elevationScale(input, rules);
-  for (const group of ['elevation', 'shadow', 'opacity']) {
-    for (const [id, value] of Object.entries(sys[group])) assert.deepEqual(actual[group][id], value);
-  }
+  assert.deepEqual(actual.opacity, { scrim: 28 });
+  assert.equal(actual.elevation.level2, 3);
+  assert.deepEqual(actual.shadow.level0, []);
+  assert.deepEqual(actual.shadow.level2, [
+    { offsetX: 0, offsetY: 0.75, blur: 1.5, spread: 0, opacity: 24 },
+    { offsetX: 0, offsetY: 1.5, blur: 4.5, spread: 1.5, opacity: 12 },
+  ]);
 });
 
 test('В файле нужны все четыре числовых параметра без повторов и дополнительных ключей', () => {
