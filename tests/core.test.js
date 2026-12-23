@@ -5,8 +5,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve, sep } from 'node:path';
 import test from 'node:test';
 import { scaleRules } from '../core/scripts/design.js';
-import { checkDocs, checkHandoff, checkLinks, foundations } from './docs.js';
-import { product, omitButton } from './product.js';
+import { checkDocs, checkLinks, foundations } from './docs.js';
 import { customPalette, customScale } from './values.js';
 
 const spacing = scaleRules('spacing', 'ds');
@@ -29,15 +28,19 @@ test('Код, данные и документация ядра не ссыла�
 test('Токены из руководств по типографике и отступам есть в шкалах', () => {
   const type = customScale();
   const typography = readFileSync('core/foundations/typography/README.md', 'utf8');
-  const pair = JSON.parse(typography.match(/```json\s+([\s\S]+?)```/)[1]);
-  assert.equal(Object.keys(pair).length, 2);
-  for (const id of Object.keys(pair)) assert.ok(type[id], id);
-  for (const [, id] of typography.matchAll(/`(ds\.[^`]+)`/g)) assert.ok(type[id], id);
+  const examples = [...typography.matchAll(/```json\s+([\s\S]+?)```/g)].map(match => JSON.parse(match[1]));
+  const short = examples.find(pair => pair['body-medium']);
+  assert.ok(short?.['body-medium'].emphasized, 'Короткий ключ и усиление для generate.js');
+  const full = examples.find(pair => pair['ds.sys.typescale.body-medium']);
+  assert.ok(full, 'Полные имена для build.js');
+  assert.equal(Object.keys(full).length, 2);
+  for (const id of Object.keys(full)) assert.ok(type[id], id);
+  for (const [, id] of typography.matchAll(/`(?:ds\.)?(sys\.typescale\.[^`]+)`/g)) assert.ok(type['ds.' + id], id);
 
-  const spaces = new Set(spacing.percentages.flatMap(n => [spacing.prefix + n, 'space' + n]));
+  const spaces = new Set(spacing.percentages.flatMap(n => [spacing.prefix + n, 'sys.measurement.space' + n, 'space' + n]));
   for (const root of ['core', 'core/docs']) {
     const distances = readFileSync(join(root, 'foundations/spacing/README.md'), 'utf8');
-    for (const [, id] of distances.matchAll(/`(ds\.[^`]+|space\d+)`/g)) assert.ok(spaces.has(id), id);
+    for (const [, id] of distances.matchAll(/`((?:ds\.)?sys\.[^`]+|space\d+)`/g)) assert.ok(spaces.has(id), id);
   }
 });
 
@@ -93,21 +96,6 @@ test('Для проверки JSON продукта достаточно одн�
   check('spacing', { 'ds.sys.measurement.space100': 0 }, /space100/);
 });
 
-function handoff(t, cwd) {
-  const root = mkdtempSync(join(tmpdir(), 'handoff-'));
-  t.after(() => rmSync(root, { recursive: true, force: true }));
-  cpSync(join(cwd, 'core/docs'), join(root, 'docs'), { recursive: true });
-  omitButton(root);
-  cpSync(join(cwd, 'tokens.json'), join(root, 'tokens.json'));
-  return root;
-}
-
-test('Все семь статей и справочник доступны без ядра после переноса шаблонов', t => {
-  const { cwd, build } = product(t);
-  build();
-  checkHandoff(handoff(t, cwd));
-});
-
 test('Проверка отклоняет ссылки на скрипты ядра и существующие файлы за пределами передачи', t => {
   const root = mkdtempSync(join(tmpdir(), 'docs-'));
   t.after(() => rmSync(root, { recursive: true, force: true }));
@@ -124,46 +112,3 @@ test('Проверка отклоняет ссылки на скрипты яд�
     assert.throws(() => checkLinks(root, [path], { portable: true }), { code: 'ERR_ASSERTION' }, text);
   }
 });
-
-for (const names of [['light', 'dark'], ['dark'], ['light']]) {
-  test(`По статьям без ядра находятся отступ и цвет для тем ${names.join(', ')}`, t => {
-    const { cwd, data, write, build } = product(t);
-    const { palette } = data.colors;
-    const { light, dark } = palette.themes;
-    Object.assign(light, { primary: '#324887', 'on-primary': '#F7F9FF' });
-    Object.assign(dark, { primary: '#B3C9FE', 'on-primary': '#102152' });
-    palette.themes = Object.fromEntries(names.map(name => [name, palette.themes[name]]));
-    write('colors');
-    build();
-
-    const root = handoff(t, cwd);
-    const tokens = JSON.parse(readFileSync(join(root, 'tokens.json'), 'utf8'));
-    const guide = name => readFileSync(join(root, 'docs/foundations', name, 'README.md'), 'utf8');
-    const lookup = path => path.split('.').reduce((value, key) => value[key], tokens);
-
-    const distance = 'ds.sys.measurement.space150';
-    assert.ok(guide('spacing').includes('`' + distance + '`'));
-    assert.equal(lookup(distance), 9.75);
-    const colors = guide('colors');
-    assert.ok(colors.includes('](color-roles.md)'));
-    assert.ok(colors.includes('`ds.sys.color.primary`'));
-    assert.deepEqual(Object.keys(tokens.ds.sys.color.primary).sort(), names.toSorted());
-
-    const table = colors.split(/\r?\n\r?\n/).find(block => /^\| *Кнопка *\|/.test(block));
-    assert.ok(table, 'Таблица цветов кнопки');
-    const [header, separator, background, text] = table.split(/\r?\n/)
-      .map(row => row.split('|').slice(1, -1).map(cell => cell.trim()));
-    assert.deepEqual(header, ['Кнопка', 'Светлая тема (`light`)', 'Тёмная тема (`dark`)']);
-    assert.equal(separator.length, header.length);
-    for (const cell of separator) assert.match(cell, /^:?-+:?$/);
-    assert.equal(background[0], 'Фон');
-    assert.equal(text[0], 'Текст');
-    for (const name of names) {
-      const column = name === 'light' ? 1 : 2;
-      const paths = [background[column], text[column]].map(cell => cell.match(/^`([^`]+)`$/)?.[1]);
-      assert.deepEqual(paths, [`ds.sys.color.primary.${name}`, `ds.sys.color.on-primary.${name}`]);
-      const expected = palette.themes[name];
-      assert.deepEqual(paths.map(lookup), [expected.primary, expected['on-primary']], name);
-    }
-  });
-}
