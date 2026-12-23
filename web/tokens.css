@@ -1,24 +1,203 @@
-/* Файл создан из tokens.json. Для обновления запустите web/build.js. */
+/*
+Не менять файл вручную. Сгенерирован на основе tokens.json дизайн-системы.
+updatedAt:2026-12-23T08:12:34.786Z
+*/
 :root {
   color-scheme: light dark;
+  --ds-comp-button-elevated-container-color: var(--ds-sys-color-surface-container-low);
+  --ds-comp-button-elevated-container-shadow: var(--ds-sys-shadow-level1);
+  --ds-comp-button-elevated-disabled-container-color: var(--ds-sys-color-on-surface);
   --ds-comp-button-elevated-disabled-container-opacity: 12%;
+  --ds-comp-button-elevated-disabled-container-shadow: var(--ds-sys-shadow-level0);
+  --ds-comp-button-elevated-disabled-icon-color: var(--ds-comp-button-elevated-disabled-label-text-color);
+  --ds-comp-button-elevated-disabled-icon-opacity: var(--ds-comp-button-elevated-disabled-label-text-opacity);
+  --ds-comp-button-elevated-disabled-label-text-color: var(--ds-sys-color-on-surface);
+  --ds-comp-button-elevated-disabled-label-text-opacity: var(--ds-sys-state-disabled-state-layer-opacity);
+  --ds-comp-button-elevated-focused-focus-indicator-color: var(--ds-sys-color-focus);
+  --ds-comp-button-elevated-focused-focus-indicator-outer-offset: var(--ds-sys-state-focus-indicator-outer-offset);
+  --ds-comp-button-elevated-focused-focus-indicator-thickness: var(--ds-sys-state-focus-indicator-thickness);
+  --ds-comp-button-elevated-hovered-container-shadow: var(--ds-sys-shadow-level2);
+  --ds-comp-button-elevated-hovered-state-layer-color: var(--ds-comp-button-elevated-label-text-color);
+  --ds-comp-button-elevated-hovered-state-layer-opacity: var(--ds-sys-state-hover-state-layer-opacity);
+  --ds-comp-button-elevated-icon-color: var(--ds-comp-button-elevated-label-text-color);
+  --ds-comp-button-elevated-label-text-color: var(--ds-sys-color-on-surface);
+  --ds-comp-button-elevated-pressed-container-shadow: var(--ds-sys-shadow-level1);
+  --ds-comp-button-elevated-pressed-state-layer-color: var(--ds-comp-button-elevated-label-text-color);
+  --ds-comp-button-elevated-pressed-state-layer-opacity: var(--ds-sys-state-pressed-state-layer-opacity);
+  --ds-comp-button-elevated-role-error-label-text-color: var(--ds-sys-color-on-error-container);
+  --ds-comp-button-elevated-role-info-label-text-color: var(--ds-sys-color-on-info-container);
+  --ds-comp-button-elevated-role-primary-label-text-color: var(--ds-sys-color-on-primary-container);
+  --ds-comp-button-elevated-role-secondary-label-text-color: var(--ds-sys-color-on-secondary-container);
+  --ds-comp-button-elevated-role-success-label-text-color: var(--ds-sys-color-on-success-container);
+  --ds-comp-button-elevated-role-tertiary-label-text-color: var(--ds-sys-color-on-tertiary-container);
+  --ds-comp-button-elevated-role-warning-label-text-color: var(--ds-sys-color-on-warning-container);
+  --ds-comp-button-filled-container-color: var(--ds-sys-color-primary);
+  --ds-comp-button-filled-container-shadow: var(--ds-sys-shadow-level0);
+  --ds-comp-button-filled-disabled-container-color: var(--ds-sys-color-on-surface);
   --ds-comp-button-filled-disabled-container-opacity: 12%;
+  --ds-comp-button-filled-disabled-container-shadow: var(--ds-sys-shadow-level0);
+  --ds-comp-button-filled-disabled-icon-color: var(--ds-comp-button-filled-disabled-label-text-color);
+  --ds-comp-button-filled-disabled-icon-opacity: var(--ds-comp-button-filled-disabled-label-text-opacity);
+  --ds-comp-button-filled-disabled-label-text-color: var(--ds-sys-color-on-surface);
+  --ds-comp-button-filled-disabled-label-text-opacity: var(--ds-sys-state-disabled-state-layer-opacity);
+  --ds-comp-button-filled-focused-focus-indicator-color: var(--ds-sys-color-focus);
+  --ds-comp-button-filled-focused-focus-indicator-outer-offset: var(--ds-sys-state-focus-indicator-outer-offset);
+  --ds-comp-button-filled-focused-focus-indicator-thickness: var(--ds-sys-state-focus-indicator-thickness);
+  --ds-comp-button-filled-hovered-container-shadow: var(--ds-sys-shadow-level1);
   --ds-comp-button-filled-hovered-state-layer-color: #000000;
+  --ds-comp-button-filled-hovered-state-layer-opacity: var(--ds-sys-state-hover-state-layer-opacity);
+  --ds-comp-button-filled-icon-color: var(--ds-comp-button-filled-label-text-color);
+  --ds-comp-button-filled-label-text-color: var(--ds-sys-color-on-primary);
+  --ds-comp-button-filled-pressed-container-shadow: var(--ds-sys-shadow-level0);
   --ds-comp-button-filled-pressed-state-layer-color: #000000;
+  --ds-comp-button-filled-pressed-state-layer-opacity: var(--ds-sys-state-pressed-state-layer-opacity);
+  --ds-comp-button-filled-role-error-container-color: var(--ds-sys-color-error);
+  --ds-comp-button-filled-role-error-label-text-color: var(--ds-sys-color-on-error);
+  --ds-comp-button-filled-role-info-container-color: var(--ds-sys-color-info);
+  --ds-comp-button-filled-role-info-label-text-color: var(--ds-sys-color-on-info);
+  --ds-comp-button-filled-role-primary-container-color: var(--ds-sys-color-primary);
+  --ds-comp-button-filled-role-primary-label-text-color: var(--ds-sys-color-on-primary);
+  --ds-comp-button-filled-role-secondary-container-color: var(--ds-sys-color-secondary);
+  --ds-comp-button-filled-role-secondary-label-text-color: var(--ds-sys-color-on-secondary);
+  --ds-comp-button-filled-role-success-container-color: var(--ds-sys-color-success);
+  --ds-comp-button-filled-role-success-label-text-color: var(--ds-sys-color-on-success);
+  --ds-comp-button-filled-role-tertiary-container-color: var(--ds-sys-color-tertiary);
+  --ds-comp-button-filled-role-tertiary-label-text-color: var(--ds-sys-color-on-tertiary);
+  --ds-comp-button-filled-role-warning-container-color: var(--ds-sys-color-warning);
+  --ds-comp-button-filled-role-warning-label-text-color: var(--ds-sys-color-on-warning);
   --ds-comp-button-medium-container-min-height: 56px;
+  --ds-comp-button-medium-container-shape: var(--ds-sys-shape-corner-large);
+  --ds-comp-button-medium-icon-size: var(--ds-comp-button-medium-label-text-line-height-length);
+  --ds-comp-button-medium-icon-label-space: var(--ds-sys-measurement-space100);
+  --ds-comp-button-medium-label-text-size: var(--ds-sys-typescale-title-medium-size);
+  --ds-comp-button-medium-label-text-line-height: var(--ds-sys-typescale-title-medium-line-height);
+  --ds-comp-button-medium-label-text-line-height-length: var(--ds-sys-typescale-title-medium-line-height-length);
+  --ds-comp-button-medium-label-text-weight: var(--ds-sys-typescale-title-medium-weight);
+  --ds-comp-button-medium-label-text-tracking: var(--ds-sys-typescale-title-medium-tracking);
+  --ds-comp-button-medium-leading-space: var(--ds-sys-measurement-space300);
   --ds-comp-button-medium-outlined-outline-width: 1px;
+  --ds-comp-button-medium-pressed-container-shape: var(--ds-sys-shape-corner-medium);
+  --ds-comp-button-medium-trailing-space: var(--ds-sys-measurement-space300);
+  --ds-comp-button-medium-vertical-space: var(--ds-sys-measurement-space200);
   --ds-comp-button-motion-shape-duration: 100ms;
   --ds-comp-button-motion-shape-easing: ease-out;
   --ds-comp-button-outlined-container-color: transparent;
+  --ds-comp-button-outlined-container-shadow: var(--ds-sys-shadow-level0);
   --ds-comp-button-outlined-disabled-container-color: transparent;
+  --ds-comp-button-outlined-disabled-container-shadow: var(--ds-sys-shadow-level0);
+  --ds-comp-button-outlined-disabled-icon-color: var(--ds-comp-button-outlined-disabled-label-text-color);
+  --ds-comp-button-outlined-disabled-icon-opacity: var(--ds-comp-button-outlined-disabled-label-text-opacity);
+  --ds-comp-button-outlined-disabled-label-text-color: var(--ds-sys-color-on-surface);
+  --ds-comp-button-outlined-disabled-label-text-opacity: var(--ds-sys-state-disabled-state-layer-opacity);
+  --ds-comp-button-outlined-disabled-outline-color: var(--ds-sys-color-on-surface);
   --ds-comp-button-outlined-disabled-outline-opacity: 12%;
+  --ds-comp-button-outlined-focused-focus-indicator-color: var(--ds-sys-color-focus);
+  --ds-comp-button-outlined-focused-focus-indicator-outer-offset: var(--ds-sys-state-focus-indicator-outer-offset);
+  --ds-comp-button-outlined-focused-focus-indicator-thickness: var(--ds-sys-state-focus-indicator-thickness);
+  --ds-comp-button-outlined-hovered-container-shadow: var(--ds-sys-shadow-level0);
+  --ds-comp-button-outlined-hovered-state-layer-color: var(--ds-comp-button-outlined-label-text-color);
+  --ds-comp-button-outlined-hovered-state-layer-opacity: var(--ds-sys-state-hover-state-layer-opacity);
+  --ds-comp-button-outlined-icon-color: var(--ds-comp-button-outlined-label-text-color);
+  --ds-comp-button-outlined-label-text-color: var(--ds-sys-color-on-surface);
+  --ds-comp-button-outlined-outline-color: var(--ds-sys-color-outline);
+  --ds-comp-button-outlined-pressed-container-shadow: var(--ds-sys-shadow-level0);
+  --ds-comp-button-outlined-pressed-state-layer-color: var(--ds-comp-button-outlined-label-text-color);
+  --ds-comp-button-outlined-pressed-state-layer-opacity: var(--ds-sys-state-pressed-state-layer-opacity);
+  --ds-comp-button-outlined-role-error-label-text-color: var(--ds-sys-color-on-error-container);
+  --ds-comp-button-outlined-role-info-label-text-color: var(--ds-sys-color-on-info-container);
+  --ds-comp-button-outlined-role-primary-label-text-color: var(--ds-sys-color-on-primary-container);
+  --ds-comp-button-outlined-role-secondary-label-text-color: var(--ds-sys-color-on-secondary-container);
+  --ds-comp-button-outlined-role-success-label-text-color: var(--ds-sys-color-on-success-container);
+  --ds-comp-button-outlined-role-tertiary-label-text-color: var(--ds-sys-color-on-tertiary-container);
+  --ds-comp-button-outlined-role-warning-label-text-color: var(--ds-sys-color-on-warning-container);
   --ds-comp-button-small-container-min-height: 40px;
+  --ds-comp-button-small-container-shape: var(--ds-sys-shape-corner-medium);
+  --ds-comp-button-small-icon-size: var(--ds-comp-button-small-label-text-line-height-length);
+  --ds-comp-button-small-icon-label-space: var(--ds-sys-measurement-space100);
+  --ds-comp-button-small-label-text-size: var(--ds-sys-typescale-label-large-size);
+  --ds-comp-button-small-label-text-line-height: var(--ds-sys-typescale-label-large-line-height);
+  --ds-comp-button-small-label-text-line-height-length: var(--ds-sys-typescale-label-large-line-height-length);
+  --ds-comp-button-small-label-text-weight: var(--ds-sys-typescale-label-large-weight);
+  --ds-comp-button-small-label-text-tracking: var(--ds-sys-typescale-label-large-tracking);
+  --ds-comp-button-small-leading-space: var(--ds-sys-measurement-space200);
   --ds-comp-button-small-outlined-outline-width: 1px;
+  --ds-comp-button-small-pressed-container-shape: var(--ds-sys-shape-corner-small);
+  --ds-comp-button-small-trailing-space: var(--ds-sys-measurement-space200);
+  --ds-comp-button-small-vertical-space: var(--ds-sys-measurement-space125);
   --ds-comp-button-text-container-color: transparent;
+  --ds-comp-button-text-container-shadow: var(--ds-sys-shadow-level0);
   --ds-comp-button-text-disabled-container-color: transparent;
+  --ds-comp-button-text-disabled-container-shadow: var(--ds-sys-shadow-level0);
+  --ds-comp-button-text-disabled-icon-color: var(--ds-comp-button-text-disabled-label-text-color);
+  --ds-comp-button-text-disabled-icon-opacity: var(--ds-comp-button-text-disabled-label-text-opacity);
+  --ds-comp-button-text-disabled-label-text-color: var(--ds-sys-color-on-surface);
+  --ds-comp-button-text-disabled-label-text-opacity: var(--ds-sys-state-disabled-state-layer-opacity);
+  --ds-comp-button-text-focused-focus-indicator-color: var(--ds-sys-color-focus);
+  --ds-comp-button-text-focused-focus-indicator-outer-offset: var(--ds-sys-state-focus-indicator-outer-offset);
+  --ds-comp-button-text-focused-focus-indicator-thickness: var(--ds-sys-state-focus-indicator-thickness);
+  --ds-comp-button-text-hovered-container-shadow: var(--ds-sys-shadow-level0);
+  --ds-comp-button-text-hovered-state-layer-color: var(--ds-comp-button-text-label-text-color);
+  --ds-comp-button-text-hovered-state-layer-opacity: var(--ds-sys-state-hover-state-layer-opacity);
+  --ds-comp-button-text-icon-color: var(--ds-comp-button-text-label-text-color);
+  --ds-comp-button-text-label-text-color: var(--ds-sys-color-on-surface);
+  --ds-comp-button-text-pressed-container-shadow: var(--ds-sys-shadow-level0);
+  --ds-comp-button-text-pressed-state-layer-color: var(--ds-comp-button-text-label-text-color);
+  --ds-comp-button-text-pressed-state-layer-opacity: var(--ds-sys-state-pressed-state-layer-opacity);
+  --ds-comp-button-text-role-error-label-text-color: var(--ds-sys-color-on-error-container);
+  --ds-comp-button-text-role-info-label-text-color: var(--ds-sys-color-on-info-container);
+  --ds-comp-button-text-role-primary-label-text-color: var(--ds-sys-color-on-primary-container);
+  --ds-comp-button-text-role-secondary-label-text-color: var(--ds-sys-color-on-secondary-container);
+  --ds-comp-button-text-role-success-label-text-color: var(--ds-sys-color-on-success-container);
+  --ds-comp-button-text-role-tertiary-label-text-color: var(--ds-sys-color-on-tertiary-container);
+  --ds-comp-button-text-role-warning-label-text-color: var(--ds-sys-color-on-warning-container);
+  --ds-comp-button-tonal-container-color: var(--ds-sys-color-secondary-container);
+  --ds-comp-button-tonal-container-shadow: var(--ds-sys-shadow-level0);
+  --ds-comp-button-tonal-disabled-container-color: var(--ds-sys-color-on-surface);
   --ds-comp-button-tonal-disabled-container-opacity: 12%;
+  --ds-comp-button-tonal-disabled-container-shadow: var(--ds-sys-shadow-level0);
+  --ds-comp-button-tonal-disabled-icon-color: var(--ds-comp-button-tonal-disabled-label-text-color);
+  --ds-comp-button-tonal-disabled-icon-opacity: var(--ds-comp-button-tonal-disabled-label-text-opacity);
+  --ds-comp-button-tonal-disabled-label-text-color: var(--ds-sys-color-on-surface);
+  --ds-comp-button-tonal-disabled-label-text-opacity: var(--ds-sys-state-disabled-state-layer-opacity);
+  --ds-comp-button-tonal-focused-focus-indicator-color: var(--ds-sys-color-focus);
+  --ds-comp-button-tonal-focused-focus-indicator-outer-offset: var(--ds-sys-state-focus-indicator-outer-offset);
+  --ds-comp-button-tonal-focused-focus-indicator-thickness: var(--ds-sys-state-focus-indicator-thickness);
+  --ds-comp-button-tonal-hovered-container-shadow: var(--ds-sys-shadow-level1);
+  --ds-comp-button-tonal-hovered-state-layer-color: var(--ds-comp-button-tonal-label-text-color);
+  --ds-comp-button-tonal-hovered-state-layer-opacity: var(--ds-sys-state-hover-state-layer-opacity);
+  --ds-comp-button-tonal-icon-color: var(--ds-comp-button-tonal-label-text-color);
+  --ds-comp-button-tonal-label-text-color: var(--ds-sys-color-on-secondary-container);
+  --ds-comp-button-tonal-pressed-container-shadow: var(--ds-sys-shadow-level0);
+  --ds-comp-button-tonal-pressed-state-layer-color: var(--ds-comp-button-tonal-label-text-color);
+  --ds-comp-button-tonal-pressed-state-layer-opacity: var(--ds-sys-state-pressed-state-layer-opacity);
+  --ds-comp-button-tonal-role-error-container-color: var(--ds-sys-color-error-container);
+  --ds-comp-button-tonal-role-error-label-text-color: var(--ds-sys-color-on-error-container);
+  --ds-comp-button-tonal-role-info-container-color: var(--ds-sys-color-info-container);
+  --ds-comp-button-tonal-role-info-label-text-color: var(--ds-sys-color-on-info-container);
+  --ds-comp-button-tonal-role-primary-container-color: var(--ds-sys-color-primary-container);
+  --ds-comp-button-tonal-role-primary-label-text-color: var(--ds-sys-color-on-primary-container);
+  --ds-comp-button-tonal-role-secondary-container-color: var(--ds-sys-color-secondary-container);
+  --ds-comp-button-tonal-role-secondary-label-text-color: var(--ds-sys-color-on-secondary-container);
+  --ds-comp-button-tonal-role-success-container-color: var(--ds-sys-color-success-container);
+  --ds-comp-button-tonal-role-success-label-text-color: var(--ds-sys-color-on-success-container);
+  --ds-comp-button-tonal-role-tertiary-container-color: var(--ds-sys-color-tertiary-container);
+  --ds-comp-button-tonal-role-tertiary-label-text-color: var(--ds-sys-color-on-tertiary-container);
+  --ds-comp-button-tonal-role-warning-container-color: var(--ds-sys-color-warning-container);
+  --ds-comp-button-tonal-role-warning-label-text-color: var(--ds-sys-color-on-warning-container);
   --ds-comp-button-xsmall-container-min-height: 32px;
+  --ds-comp-button-xsmall-container-shape: var(--ds-sys-shape-corner-medium);
+  --ds-comp-button-xsmall-icon-size: var(--ds-comp-button-xsmall-label-text-line-height-length);
+  --ds-comp-button-xsmall-icon-label-space: var(--ds-sys-measurement-space50);
+  --ds-comp-button-xsmall-label-text-size: var(--ds-sys-typescale-label-large-size);
+  --ds-comp-button-xsmall-label-text-line-height: var(--ds-sys-typescale-label-large-line-height);
+  --ds-comp-button-xsmall-label-text-line-height-length: var(--ds-sys-typescale-label-large-line-height-length);
+  --ds-comp-button-xsmall-label-text-weight: var(--ds-sys-typescale-label-large-weight);
+  --ds-comp-button-xsmall-label-text-tracking: var(--ds-sys-typescale-label-large-tracking);
+  --ds-comp-button-xsmall-leading-space: var(--ds-sys-measurement-space150);
   --ds-comp-button-xsmall-outlined-outline-width: 1px;
+  --ds-comp-button-xsmall-pressed-container-shape: var(--ds-sys-shape-corner-small);
+  --ds-comp-button-xsmall-trailing-space: var(--ds-sys-measurement-space150);
+  --ds-comp-button-xsmall-vertical-space: var(--ds-sys-measurement-space75);
   --ds-sys-color-caption: light-dark(#5E5E5E, #AFB7BF);
   --ds-sys-color-error: #E42B21;
   --ds-sys-color-error-container: light-dark(#FFDAD4, #7D2B21);
@@ -105,6 +284,16 @@
   --ds-sys-measurement-space900: 72px;
   --ds-sys-opacity-scrim: 32%;
   --ds-sys-shadow-level0: none;
+  --ds-sys-shadow-level1: 0px 1px 2px 0px color-mix(in srgb, var(--ds-sys-color-shadow) 30%, transparent),
+    0px 1px 3px 1px color-mix(in srgb, var(--ds-sys-color-shadow) 15%, transparent);
+  --ds-sys-shadow-level2: 0px 1px 2px 0px color-mix(in srgb, var(--ds-sys-color-shadow) 30%, transparent),
+    0px 2px 6px 2px color-mix(in srgb, var(--ds-sys-color-shadow) 15%, transparent);
+  --ds-sys-shadow-level3: 0px 1px 3px 0px color-mix(in srgb, var(--ds-sys-color-shadow) 30%, transparent),
+    0px 4px 8px 3px color-mix(in srgb, var(--ds-sys-color-shadow) 15%, transparent);
+  --ds-sys-shadow-level4: 0px 2px 3px 0px color-mix(in srgb, var(--ds-sys-color-shadow) 30%, transparent),
+    0px 6px 10px 4px color-mix(in srgb, var(--ds-sys-color-shadow) 15%, transparent);
+  --ds-sys-shadow-level5: 0px 4px 4px 0px color-mix(in srgb, var(--ds-sys-color-shadow) 30%, transparent),
+    0px 8px 12px 6px color-mix(in srgb, var(--ds-sys-color-shadow) 15%, transparent);
   --ds-sys-shape-corner-full: calc(infinity * 1px);
   --ds-sys-shape-corner-large: 16px;
   --ds-sys-shape-corner-medium: 8px;
@@ -265,354 +454,4 @@
   --ds-sys-typescale-title-small-line-height-length: 1.25rem;
   --ds-sys-typescale-title-small-weight: 500;
   --ds-sys-typescale-title-small-tracking: calc(0.1em / 14);
-}
-
-[data-scheme="light"] { color-scheme: light; }
-
-[data-scheme="dark"] { color-scheme: dark; }
-
-:root, [data-comp-button], [data-scheme] {
-  --ds-comp-button-elevated-container-shadow: var(--ds-sys-shadow-level1);
-  --ds-comp-button-elevated-disabled-container-shadow: var(--ds-sys-shadow-level0);
-  --ds-comp-button-elevated-hovered-container-shadow: var(--ds-sys-shadow-level2);
-  --ds-comp-button-elevated-pressed-container-shadow: var(--ds-sys-shadow-level1);
-  --ds-comp-button-filled-container-shadow: var(--ds-sys-shadow-level0);
-  --ds-comp-button-filled-disabled-container-shadow: var(--ds-sys-shadow-level0);
-  --ds-comp-button-filled-hovered-container-shadow: var(--ds-sys-shadow-level1);
-  --ds-comp-button-filled-pressed-container-shadow: var(--ds-sys-shadow-level0);
-  --ds-comp-button-outlined-container-shadow: var(--ds-sys-shadow-level0);
-  --ds-comp-button-outlined-disabled-container-shadow: var(--ds-sys-shadow-level0);
-  --ds-comp-button-outlined-hovered-container-shadow: var(--ds-sys-shadow-level0);
-  --ds-comp-button-outlined-pressed-container-shadow: var(--ds-sys-shadow-level0);
-  --ds-comp-button-text-container-shadow: var(--ds-sys-shadow-level0);
-  --ds-comp-button-text-disabled-container-shadow: var(--ds-sys-shadow-level0);
-  --ds-comp-button-text-hovered-container-shadow: var(--ds-sys-shadow-level0);
-  --ds-comp-button-text-pressed-container-shadow: var(--ds-sys-shadow-level0);
-  --ds-comp-button-tonal-container-shadow: var(--ds-sys-shadow-level0);
-  --ds-comp-button-tonal-disabled-container-shadow: var(--ds-sys-shadow-level0);
-  --ds-comp-button-tonal-hovered-container-shadow: var(--ds-sys-shadow-level1);
-  --ds-comp-button-tonal-pressed-container-shadow: var(--ds-sys-shadow-level0);
-  --ds-sys-shadow-level1: 0px 1px 2px 0px color-mix(in srgb, var(--ds-sys-color-shadow) 30%, transparent),
-    0px 1px 3px 1px color-mix(in srgb, var(--ds-sys-color-shadow) 15%, transparent);
-  --ds-sys-shadow-level2: 0px 1px 2px 0px color-mix(in srgb, var(--ds-sys-color-shadow) 30%, transparent),
-    0px 2px 6px 2px color-mix(in srgb, var(--ds-sys-color-shadow) 15%, transparent);
-  --ds-sys-shadow-level3: 0px 1px 3px 0px color-mix(in srgb, var(--ds-sys-color-shadow) 30%, transparent),
-    0px 4px 8px 3px color-mix(in srgb, var(--ds-sys-color-shadow) 15%, transparent);
-  --ds-sys-shadow-level4: 0px 2px 3px 0px color-mix(in srgb, var(--ds-sys-color-shadow) 30%, transparent),
-    0px 6px 10px 4px color-mix(in srgb, var(--ds-sys-color-shadow) 15%, transparent);
-  --ds-sys-shadow-level5: 0px 4px 4px 0px color-mix(in srgb, var(--ds-sys-color-shadow) 30%, transparent),
-    0px 8px 12px 6px color-mix(in srgb, var(--ds-sys-color-shadow) 15%, transparent);
-}
-
-:root, [data-comp-button] {
-  --ds-comp-button-elevated-container-color: var(--ds-sys-color-surface-container-low);
-  --ds-comp-button-elevated-disabled-container-color: var(--ds-sys-color-on-surface);
-  --ds-comp-button-elevated-disabled-icon-color: var(--ds-comp-button-elevated-disabled-label-text-color);
-  --ds-comp-button-elevated-disabled-icon-opacity: var(--ds-comp-button-elevated-disabled-label-text-opacity);
-  --ds-comp-button-elevated-disabled-label-text-color: var(--ds-sys-color-on-surface);
-  --ds-comp-button-elevated-disabled-label-text-opacity: var(--ds-sys-state-disabled-state-layer-opacity);
-  --ds-comp-button-elevated-focused-focus-indicator-color: var(--ds-sys-color-focus);
-  --ds-comp-button-elevated-focused-focus-indicator-outer-offset: var(--ds-sys-state-focus-indicator-outer-offset);
-  --ds-comp-button-elevated-focused-focus-indicator-thickness: var(--ds-sys-state-focus-indicator-thickness);
-  --ds-comp-button-elevated-hovered-state-layer-color: var(--ds-comp-button-elevated-label-text-color);
-  --ds-comp-button-elevated-hovered-state-layer-opacity: var(--ds-sys-state-hover-state-layer-opacity);
-  --ds-comp-button-elevated-icon-color: var(--ds-comp-button-elevated-label-text-color);
-  --ds-comp-button-elevated-label-text-color: var(--ds-sys-color-on-surface);
-  --ds-comp-button-elevated-pressed-state-layer-color: var(--ds-comp-button-elevated-label-text-color);
-  --ds-comp-button-elevated-pressed-state-layer-opacity: var(--ds-sys-state-pressed-state-layer-opacity);
-  --ds-comp-button-elevated-role-error-label-text-color: var(--ds-sys-color-on-error-container);
-  --ds-comp-button-elevated-role-info-label-text-color: var(--ds-sys-color-on-info-container);
-  --ds-comp-button-elevated-role-primary-label-text-color: var(--ds-sys-color-on-primary-container);
-  --ds-comp-button-elevated-role-secondary-label-text-color: var(--ds-sys-color-on-secondary-container);
-  --ds-comp-button-elevated-role-success-label-text-color: var(--ds-sys-color-on-success-container);
-  --ds-comp-button-elevated-role-tertiary-label-text-color: var(--ds-sys-color-on-tertiary-container);
-  --ds-comp-button-elevated-role-warning-label-text-color: var(--ds-sys-color-on-warning-container);
-  --ds-comp-button-filled-container-color: var(--ds-sys-color-primary);
-  --ds-comp-button-filled-disabled-container-color: var(--ds-sys-color-on-surface);
-  --ds-comp-button-filled-disabled-icon-color: var(--ds-comp-button-filled-disabled-label-text-color);
-  --ds-comp-button-filled-disabled-icon-opacity: var(--ds-comp-button-filled-disabled-label-text-opacity);
-  --ds-comp-button-filled-disabled-label-text-color: var(--ds-sys-color-on-surface);
-  --ds-comp-button-filled-disabled-label-text-opacity: var(--ds-sys-state-disabled-state-layer-opacity);
-  --ds-comp-button-filled-focused-focus-indicator-color: var(--ds-sys-color-focus);
-  --ds-comp-button-filled-focused-focus-indicator-outer-offset: var(--ds-sys-state-focus-indicator-outer-offset);
-  --ds-comp-button-filled-focused-focus-indicator-thickness: var(--ds-sys-state-focus-indicator-thickness);
-  --ds-comp-button-filled-hovered-state-layer-opacity: var(--ds-sys-state-hover-state-layer-opacity);
-  --ds-comp-button-filled-icon-color: var(--ds-comp-button-filled-label-text-color);
-  --ds-comp-button-filled-label-text-color: var(--ds-sys-color-on-primary);
-  --ds-comp-button-filled-pressed-state-layer-opacity: var(--ds-sys-state-pressed-state-layer-opacity);
-  --ds-comp-button-filled-role-error-container-color: var(--ds-sys-color-error);
-  --ds-comp-button-filled-role-error-label-text-color: var(--ds-sys-color-on-error);
-  --ds-comp-button-filled-role-info-container-color: var(--ds-sys-color-info);
-  --ds-comp-button-filled-role-info-label-text-color: var(--ds-sys-color-on-info);
-  --ds-comp-button-filled-role-primary-container-color: var(--ds-sys-color-primary);
-  --ds-comp-button-filled-role-primary-label-text-color: var(--ds-sys-color-on-primary);
-  --ds-comp-button-filled-role-secondary-container-color: var(--ds-sys-color-secondary);
-  --ds-comp-button-filled-role-secondary-label-text-color: var(--ds-sys-color-on-secondary);
-  --ds-comp-button-filled-role-success-container-color: var(--ds-sys-color-success);
-  --ds-comp-button-filled-role-success-label-text-color: var(--ds-sys-color-on-success);
-  --ds-comp-button-filled-role-tertiary-container-color: var(--ds-sys-color-tertiary);
-  --ds-comp-button-filled-role-tertiary-label-text-color: var(--ds-sys-color-on-tertiary);
-  --ds-comp-button-filled-role-warning-container-color: var(--ds-sys-color-warning);
-  --ds-comp-button-filled-role-warning-label-text-color: var(--ds-sys-color-on-warning);
-  --ds-comp-button-medium-container-shape: var(--ds-sys-shape-corner-large);
-  --ds-comp-button-medium-icon-size: var(--ds-comp-button-medium-label-text-line-height-length);
-  --ds-comp-button-medium-icon-label-space: var(--ds-sys-measurement-space100);
-  --ds-comp-button-medium-label-text-size: var(--ds-sys-typescale-title-medium-size);
-  --ds-comp-button-medium-label-text-line-height: var(--ds-sys-typescale-title-medium-line-height);
-  --ds-comp-button-medium-label-text-line-height-length: var(--ds-sys-typescale-title-medium-line-height-length);
-  --ds-comp-button-medium-label-text-weight: var(--ds-sys-typescale-title-medium-weight);
-  --ds-comp-button-medium-label-text-tracking: var(--ds-sys-typescale-title-medium-tracking);
-  --ds-comp-button-medium-leading-space: var(--ds-sys-measurement-space300);
-  --ds-comp-button-medium-pressed-container-shape: var(--ds-sys-shape-corner-medium);
-  --ds-comp-button-medium-trailing-space: var(--ds-sys-measurement-space300);
-  --ds-comp-button-medium-vertical-space: var(--ds-sys-measurement-space200);
-  --ds-comp-button-outlined-disabled-icon-color: var(--ds-comp-button-outlined-disabled-label-text-color);
-  --ds-comp-button-outlined-disabled-icon-opacity: var(--ds-comp-button-outlined-disabled-label-text-opacity);
-  --ds-comp-button-outlined-disabled-label-text-color: var(--ds-sys-color-on-surface);
-  --ds-comp-button-outlined-disabled-label-text-opacity: var(--ds-sys-state-disabled-state-layer-opacity);
-  --ds-comp-button-outlined-disabled-outline-color: var(--ds-sys-color-on-surface);
-  --ds-comp-button-outlined-focused-focus-indicator-color: var(--ds-sys-color-focus);
-  --ds-comp-button-outlined-focused-focus-indicator-outer-offset: var(--ds-sys-state-focus-indicator-outer-offset);
-  --ds-comp-button-outlined-focused-focus-indicator-thickness: var(--ds-sys-state-focus-indicator-thickness);
-  --ds-comp-button-outlined-hovered-state-layer-color: var(--ds-comp-button-outlined-label-text-color);
-  --ds-comp-button-outlined-hovered-state-layer-opacity: var(--ds-sys-state-hover-state-layer-opacity);
-  --ds-comp-button-outlined-icon-color: var(--ds-comp-button-outlined-label-text-color);
-  --ds-comp-button-outlined-label-text-color: var(--ds-sys-color-on-surface);
-  --ds-comp-button-outlined-outline-color: var(--ds-sys-color-outline);
-  --ds-comp-button-outlined-pressed-state-layer-color: var(--ds-comp-button-outlined-label-text-color);
-  --ds-comp-button-outlined-pressed-state-layer-opacity: var(--ds-sys-state-pressed-state-layer-opacity);
-  --ds-comp-button-outlined-role-error-label-text-color: var(--ds-sys-color-on-error-container);
-  --ds-comp-button-outlined-role-info-label-text-color: var(--ds-sys-color-on-info-container);
-  --ds-comp-button-outlined-role-primary-label-text-color: var(--ds-sys-color-on-primary-container);
-  --ds-comp-button-outlined-role-secondary-label-text-color: var(--ds-sys-color-on-secondary-container);
-  --ds-comp-button-outlined-role-success-label-text-color: var(--ds-sys-color-on-success-container);
-  --ds-comp-button-outlined-role-tertiary-label-text-color: var(--ds-sys-color-on-tertiary-container);
-  --ds-comp-button-outlined-role-warning-label-text-color: var(--ds-sys-color-on-warning-container);
-  --ds-comp-button-small-container-shape: var(--ds-sys-shape-corner-medium);
-  --ds-comp-button-small-icon-size: var(--ds-comp-button-small-label-text-line-height-length);
-  --ds-comp-button-small-icon-label-space: var(--ds-sys-measurement-space100);
-  --ds-comp-button-small-label-text-size: var(--ds-sys-typescale-label-large-size);
-  --ds-comp-button-small-label-text-line-height: var(--ds-sys-typescale-label-large-line-height);
-  --ds-comp-button-small-label-text-line-height-length: var(--ds-sys-typescale-label-large-line-height-length);
-  --ds-comp-button-small-label-text-weight: var(--ds-sys-typescale-label-large-weight);
-  --ds-comp-button-small-label-text-tracking: var(--ds-sys-typescale-label-large-tracking);
-  --ds-comp-button-small-leading-space: var(--ds-sys-measurement-space200);
-  --ds-comp-button-small-pressed-container-shape: var(--ds-sys-shape-corner-small);
-  --ds-comp-button-small-trailing-space: var(--ds-sys-measurement-space200);
-  --ds-comp-button-small-vertical-space: var(--ds-sys-measurement-space125);
-  --ds-comp-button-text-disabled-icon-color: var(--ds-comp-button-text-disabled-label-text-color);
-  --ds-comp-button-text-disabled-icon-opacity: var(--ds-comp-button-text-disabled-label-text-opacity);
-  --ds-comp-button-text-disabled-label-text-color: var(--ds-sys-color-on-surface);
-  --ds-comp-button-text-disabled-label-text-opacity: var(--ds-sys-state-disabled-state-layer-opacity);
-  --ds-comp-button-text-focused-focus-indicator-color: var(--ds-sys-color-focus);
-  --ds-comp-button-text-focused-focus-indicator-outer-offset: var(--ds-sys-state-focus-indicator-outer-offset);
-  --ds-comp-button-text-focused-focus-indicator-thickness: var(--ds-sys-state-focus-indicator-thickness);
-  --ds-comp-button-text-hovered-state-layer-color: var(--ds-comp-button-text-label-text-color);
-  --ds-comp-button-text-hovered-state-layer-opacity: var(--ds-sys-state-hover-state-layer-opacity);
-  --ds-comp-button-text-icon-color: var(--ds-comp-button-text-label-text-color);
-  --ds-comp-button-text-label-text-color: var(--ds-sys-color-on-surface);
-  --ds-comp-button-text-pressed-state-layer-color: var(--ds-comp-button-text-label-text-color);
-  --ds-comp-button-text-pressed-state-layer-opacity: var(--ds-sys-state-pressed-state-layer-opacity);
-  --ds-comp-button-text-role-error-label-text-color: var(--ds-sys-color-on-error-container);
-  --ds-comp-button-text-role-info-label-text-color: var(--ds-sys-color-on-info-container);
-  --ds-comp-button-text-role-primary-label-text-color: var(--ds-sys-color-on-primary-container);
-  --ds-comp-button-text-role-secondary-label-text-color: var(--ds-sys-color-on-secondary-container);
-  --ds-comp-button-text-role-success-label-text-color: var(--ds-sys-color-on-success-container);
-  --ds-comp-button-text-role-tertiary-label-text-color: var(--ds-sys-color-on-tertiary-container);
-  --ds-comp-button-text-role-warning-label-text-color: var(--ds-sys-color-on-warning-container);
-  --ds-comp-button-tonal-container-color: var(--ds-sys-color-secondary-container);
-  --ds-comp-button-tonal-disabled-container-color: var(--ds-sys-color-on-surface);
-  --ds-comp-button-tonal-disabled-icon-color: var(--ds-comp-button-tonal-disabled-label-text-color);
-  --ds-comp-button-tonal-disabled-icon-opacity: var(--ds-comp-button-tonal-disabled-label-text-opacity);
-  --ds-comp-button-tonal-disabled-label-text-color: var(--ds-sys-color-on-surface);
-  --ds-comp-button-tonal-disabled-label-text-opacity: var(--ds-sys-state-disabled-state-layer-opacity);
-  --ds-comp-button-tonal-focused-focus-indicator-color: var(--ds-sys-color-focus);
-  --ds-comp-button-tonal-focused-focus-indicator-outer-offset: var(--ds-sys-state-focus-indicator-outer-offset);
-  --ds-comp-button-tonal-focused-focus-indicator-thickness: var(--ds-sys-state-focus-indicator-thickness);
-  --ds-comp-button-tonal-hovered-state-layer-color: var(--ds-comp-button-tonal-label-text-color);
-  --ds-comp-button-tonal-hovered-state-layer-opacity: var(--ds-sys-state-hover-state-layer-opacity);
-  --ds-comp-button-tonal-icon-color: var(--ds-comp-button-tonal-label-text-color);
-  --ds-comp-button-tonal-label-text-color: var(--ds-sys-color-on-secondary-container);
-  --ds-comp-button-tonal-pressed-state-layer-color: var(--ds-comp-button-tonal-label-text-color);
-  --ds-comp-button-tonal-pressed-state-layer-opacity: var(--ds-sys-state-pressed-state-layer-opacity);
-  --ds-comp-button-tonal-role-error-container-color: var(--ds-sys-color-error-container);
-  --ds-comp-button-tonal-role-error-label-text-color: var(--ds-sys-color-on-error-container);
-  --ds-comp-button-tonal-role-info-container-color: var(--ds-sys-color-info-container);
-  --ds-comp-button-tonal-role-info-label-text-color: var(--ds-sys-color-on-info-container);
-  --ds-comp-button-tonal-role-primary-container-color: var(--ds-sys-color-primary-container);
-  --ds-comp-button-tonal-role-primary-label-text-color: var(--ds-sys-color-on-primary-container);
-  --ds-comp-button-tonal-role-secondary-container-color: var(--ds-sys-color-secondary-container);
-  --ds-comp-button-tonal-role-secondary-label-text-color: var(--ds-sys-color-on-secondary-container);
-  --ds-comp-button-tonal-role-success-container-color: var(--ds-sys-color-success-container);
-  --ds-comp-button-tonal-role-success-label-text-color: var(--ds-sys-color-on-success-container);
-  --ds-comp-button-tonal-role-tertiary-container-color: var(--ds-sys-color-tertiary-container);
-  --ds-comp-button-tonal-role-tertiary-label-text-color: var(--ds-sys-color-on-tertiary-container);
-  --ds-comp-button-tonal-role-warning-container-color: var(--ds-sys-color-warning-container);
-  --ds-comp-button-tonal-role-warning-label-text-color: var(--ds-sys-color-on-warning-container);
-  --ds-comp-button-xsmall-container-shape: var(--ds-sys-shape-corner-medium);
-  --ds-comp-button-xsmall-icon-size: var(--ds-comp-button-xsmall-label-text-line-height-length);
-  --ds-comp-button-xsmall-icon-label-space: var(--ds-sys-measurement-space50);
-  --ds-comp-button-xsmall-label-text-size: var(--ds-sys-typescale-label-large-size);
-  --ds-comp-button-xsmall-label-text-line-height: var(--ds-sys-typescale-label-large-line-height);
-  --ds-comp-button-xsmall-label-text-line-height-length: var(--ds-sys-typescale-label-large-line-height-length);
-  --ds-comp-button-xsmall-label-text-weight: var(--ds-sys-typescale-label-large-weight);
-  --ds-comp-button-xsmall-label-text-tracking: var(--ds-sys-typescale-label-large-tracking);
-  --ds-comp-button-xsmall-leading-space: var(--ds-sys-measurement-space150);
-  --ds-comp-button-xsmall-pressed-container-shape: var(--ds-sys-shape-corner-small);
-  --ds-comp-button-xsmall-trailing-space: var(--ds-sys-measurement-space150);
-  --ds-comp-button-xsmall-vertical-space: var(--ds-sys-measurement-space75);
-}
-
-[data-comp-button="elevated" i][data-tone="error"] {
-  --ds-comp-button-elevated-label-text-color: var(--ds-comp-button-elevated-role-error-label-text-color);
-}
-
-[data-comp-button="elevated" i][data-tone="info"] {
-  --ds-comp-button-elevated-label-text-color: var(--ds-comp-button-elevated-role-info-label-text-color);
-}
-
-[data-comp-button="elevated" i][data-tone="primary"] {
-  --ds-comp-button-elevated-label-text-color: var(--ds-comp-button-elevated-role-primary-label-text-color);
-}
-
-[data-comp-button="elevated" i][data-tone="secondary"] {
-  --ds-comp-button-elevated-label-text-color: var(--ds-comp-button-elevated-role-secondary-label-text-color);
-}
-
-[data-comp-button="elevated" i][data-tone="success"] {
-  --ds-comp-button-elevated-label-text-color: var(--ds-comp-button-elevated-role-success-label-text-color);
-}
-
-[data-comp-button="elevated" i][data-tone="tertiary"] {
-  --ds-comp-button-elevated-label-text-color: var(--ds-comp-button-elevated-role-tertiary-label-text-color);
-}
-
-[data-comp-button="elevated" i][data-tone="warning"] {
-  --ds-comp-button-elevated-label-text-color: var(--ds-comp-button-elevated-role-warning-label-text-color);
-}
-
-[data-comp-button="filled" i][data-tone="error"] {
-  --ds-comp-button-filled-container-color: var(--ds-comp-button-filled-role-error-container-color);
-  --ds-comp-button-filled-label-text-color: var(--ds-comp-button-filled-role-error-label-text-color);
-}
-
-[data-comp-button="filled" i][data-tone="info"] {
-  --ds-comp-button-filled-container-color: var(--ds-comp-button-filled-role-info-container-color);
-  --ds-comp-button-filled-label-text-color: var(--ds-comp-button-filled-role-info-label-text-color);
-}
-
-[data-comp-button="filled" i][data-tone="primary"] {
-  --ds-comp-button-filled-container-color: var(--ds-comp-button-filled-role-primary-container-color);
-  --ds-comp-button-filled-label-text-color: var(--ds-comp-button-filled-role-primary-label-text-color);
-}
-
-[data-comp-button="filled" i][data-tone="secondary"] {
-  --ds-comp-button-filled-container-color: var(--ds-comp-button-filled-role-secondary-container-color);
-  --ds-comp-button-filled-label-text-color: var(--ds-comp-button-filled-role-secondary-label-text-color);
-}
-
-[data-comp-button="filled" i][data-tone="success"] {
-  --ds-comp-button-filled-container-color: var(--ds-comp-button-filled-role-success-container-color);
-  --ds-comp-button-filled-label-text-color: var(--ds-comp-button-filled-role-success-label-text-color);
-}
-
-[data-comp-button="filled" i][data-tone="tertiary"] {
-  --ds-comp-button-filled-container-color: var(--ds-comp-button-filled-role-tertiary-container-color);
-  --ds-comp-button-filled-label-text-color: var(--ds-comp-button-filled-role-tertiary-label-text-color);
-}
-
-[data-comp-button="filled" i][data-tone="warning"] {
-  --ds-comp-button-filled-container-color: var(--ds-comp-button-filled-role-warning-container-color);
-  --ds-comp-button-filled-label-text-color: var(--ds-comp-button-filled-role-warning-label-text-color);
-}
-
-[data-comp-button="outlined" i][data-tone="error"] {
-  --ds-comp-button-outlined-label-text-color: var(--ds-comp-button-outlined-role-error-label-text-color);
-}
-
-[data-comp-button="outlined" i][data-tone="info"] {
-  --ds-comp-button-outlined-label-text-color: var(--ds-comp-button-outlined-role-info-label-text-color);
-}
-
-[data-comp-button="outlined" i][data-tone="primary"] {
-  --ds-comp-button-outlined-label-text-color: var(--ds-comp-button-outlined-role-primary-label-text-color);
-}
-
-[data-comp-button="outlined" i][data-tone="secondary"] {
-  --ds-comp-button-outlined-label-text-color: var(--ds-comp-button-outlined-role-secondary-label-text-color);
-}
-
-[data-comp-button="outlined" i][data-tone="success"] {
-  --ds-comp-button-outlined-label-text-color: var(--ds-comp-button-outlined-role-success-label-text-color);
-}
-
-[data-comp-button="outlined" i][data-tone="tertiary"] {
-  --ds-comp-button-outlined-label-text-color: var(--ds-comp-button-outlined-role-tertiary-label-text-color);
-}
-
-[data-comp-button="outlined" i][data-tone="warning"] {
-  --ds-comp-button-outlined-label-text-color: var(--ds-comp-button-outlined-role-warning-label-text-color);
-}
-
-[data-comp-button="text" i][data-tone="error"] {
-  --ds-comp-button-text-label-text-color: var(--ds-comp-button-text-role-error-label-text-color);
-}
-
-[data-comp-button="text" i][data-tone="info"] {
-  --ds-comp-button-text-label-text-color: var(--ds-comp-button-text-role-info-label-text-color);
-}
-
-[data-comp-button="text" i][data-tone="primary"] {
-  --ds-comp-button-text-label-text-color: var(--ds-comp-button-text-role-primary-label-text-color);
-}
-
-[data-comp-button="text" i][data-tone="secondary"] {
-  --ds-comp-button-text-label-text-color: var(--ds-comp-button-text-role-secondary-label-text-color);
-}
-
-[data-comp-button="text" i][data-tone="success"] {
-  --ds-comp-button-text-label-text-color: var(--ds-comp-button-text-role-success-label-text-color);
-}
-
-[data-comp-button="text" i][data-tone="tertiary"] {
-  --ds-comp-button-text-label-text-color: var(--ds-comp-button-text-role-tertiary-label-text-color);
-}
-
-[data-comp-button="text" i][data-tone="warning"] {
-  --ds-comp-button-text-label-text-color: var(--ds-comp-button-text-role-warning-label-text-color);
-}
-
-[data-comp-button="tonal" i][data-tone="error"] {
-  --ds-comp-button-tonal-container-color: var(--ds-comp-button-tonal-role-error-container-color);
-  --ds-comp-button-tonal-label-text-color: var(--ds-comp-button-tonal-role-error-label-text-color);
-}
-
-[data-comp-button="tonal" i][data-tone="info"] {
-  --ds-comp-button-tonal-container-color: var(--ds-comp-button-tonal-role-info-container-color);
-  --ds-comp-button-tonal-label-text-color: var(--ds-comp-button-tonal-role-info-label-text-color);
-}
-
-[data-comp-button="tonal" i][data-tone="primary"] {
-  --ds-comp-button-tonal-container-color: var(--ds-comp-button-tonal-role-primary-container-color);
-  --ds-comp-button-tonal-label-text-color: var(--ds-comp-button-tonal-role-primary-label-text-color);
-}
-
-[data-comp-button="tonal" i][data-tone="secondary"] {
-  --ds-comp-button-tonal-container-color: var(--ds-comp-button-tonal-role-secondary-container-color);
-  --ds-comp-button-tonal-label-text-color: var(--ds-comp-button-tonal-role-secondary-label-text-color);
-}
-
-[data-comp-button="tonal" i][data-tone="success"] {
-  --ds-comp-button-tonal-container-color: var(--ds-comp-button-tonal-role-success-container-color);
-  --ds-comp-button-tonal-label-text-color: var(--ds-comp-button-tonal-role-success-label-text-color);
-}
-
-[data-comp-button="tonal" i][data-tone="tertiary"] {
-  --ds-comp-button-tonal-container-color: var(--ds-comp-button-tonal-role-tertiary-container-color);
-  --ds-comp-button-tonal-label-text-color: var(--ds-comp-button-tonal-role-tertiary-label-text-color);
-}
-
-[data-comp-button="tonal" i][data-tone="warning"] {
-  --ds-comp-button-tonal-container-color: var(--ds-comp-button-tonal-role-warning-container-color);
-  --ds-comp-button-tonal-label-text-color: var(--ds-comp-button-tonal-role-warning-label-text-color);
 }

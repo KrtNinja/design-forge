@@ -4,6 +4,7 @@ import { cpSync, copyFileSync, existsSync, mkdtempSync, readFileSync, readdirSyn
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
+import { updatedAt, withoutDate } from './css.js';
 import { contents, project, withBadge } from '../../tests/product.js';
 
 function temporaryDirectory(t) {
@@ -28,10 +29,9 @@ function repository(t) {
   return { path, read, run, build };
 }
 
-test('В чистой копии полная и отдельные команды повторяют оба эталона побайтно', t => {
+test('Повторная сборка сохраняет оба эталона побайтно. При создании с нуля сверяем дату отдельно', t => {
   const { path, read, build, run } = repository(t);
   const reference = [json, styles].map(read);
-  for (const file of [json, styles]) rmSync(path(file));
   function compare() {
     for (const [i, file] of [json, styles].entries()) {
       assert.ok(read(file) === reference[i], `${file} устарел. Выполните npm run build-tokens и включите результат в Git.`);
@@ -50,8 +50,44 @@ test('В чистой копии полная и отдельные команд
     const { status, stderr } = run(...args);
     assert.equal(status, 0, stderr);
   }
-  assert.deepEqual(['repeat.json', 'repeat.css'].map(read), reference);
+  assert.equal(read('repeat.json'), reference[0]);
+  assert.equal(withoutDate(read('repeat.css')), withoutDate(reference[1]));
   compare();
+
+  for (const file of [json, styles]) rmSync(path(file));
+  const result = build();
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(read(json), reference[0]);
+  assert.equal(withoutDate(read(styles)), withoutDate(reference[1]));
+});
+
+test('Дата создания и обновления CSS меняется только при изменении результата', t => {
+  const { path, read, run } = repository(t);
+  const generate = () => {
+    const start = Date.now();
+    const result = run('web/build.js', json, 'fresh.css');
+    assert.equal(result.status, 0, result.stderr);
+    const css = read('fresh.css');
+    const time = Date.parse(updatedAt(css));
+    assert.ok(start <= time && time <= Date.now(), 'При записи нужна текущая дата');
+    return css;
+  };
+  const initial = generate();
+  const old = initial.replace(updatedAt(initial), '2000-01-01T00:00:00.000Z');
+  writeFileSync(path('fresh.css'), old);
+  const tokens = JSON.parse(read(json));
+  writeFileSync(path(json), JSON.stringify(tokens));
+  assert.equal(run('web/build.js', json, 'fresh.css').status, 0);
+  assert.equal(read('fresh.css'), old, 'Изменилось только форматирование JSON');
+  for (const broken of [
+    old.replace('2000-01-01', '2000-02-31'), old.replace('Не менять', 'Изменить'), old + '/* правка */',
+  ]) {
+    writeFileSync(path('fresh.css'), broken);
+    assert.equal(withoutDate(generate()), withoutDate(initial));
+  }
+  tokens.ds.sys.measurement.space150 = 9.75;
+  writeFileSync(path(json), JSON.stringify(tokens));
+  assert.match(generate(), /--ds-sys-measurement-space150: 9.75px;/);
 });
 
 test('Каждый шаг общей сборки сохраняет авторские данные и предыдущую пару при ошибке', t => {
@@ -86,8 +122,11 @@ test('Каждый шаг общей сборки сохраняет автор�
     reject(reason);
   }
   write(file, { signal: { $type: 'keyword', fade: 'ease-out' } });
+  const start = Date.now();
   const result = build();
   assert.equal(result.status, 0, result.stderr);
+  const time = Date.parse(updatedAt(read(styles)));
+  assert.ok(start <= time && time <= Date.now());
   assert.equal(JSON.parse(read(json)).ds.sys.measurement.space150, 9.75);
   assert.match(read(styles), /--ds-sys-measurement-space150: 9.75px;/);
 });
@@ -110,7 +149,7 @@ test('Сбой очистки после записи CSS не меняет ре
   const success = attempt('web/build.js', json, 'new.css');
   assert.equal(success.status, 0, success.stderr);
   assert.match(success.stderr, warning);
-  assert.equal(read('new.css'), read(styles));
+  assert.equal(withoutDate(read('new.css')), withoutDate(read(styles)));
 
   writeFileSync(path(styles), '/* прежние стили */');
   writeFileSync(path('example-design/foundations/spacing.json'), '{"space100":6.5}');
@@ -157,7 +196,6 @@ test('Для сборки CSS достаточно web/build.js и готовы�
     const variables = [...css.matchAll(/^  (--ds-sys-[\w-]+):/gm)].map(match => match[1]);
     assert.equal(new Set(variables).size, variables.length, 'Каждый токен объявлен один раз');
     if (themes.length === 2) {
-      for (const name of themes) assert.ok(css.includes(`[data-scheme="${name}"] { color-scheme: ${name}; }`));
       assert.ok(root.includes('--ds-sys-color-primary: #ABCDEF;'));
       assert.ok(root.includes('--ds-sys-color-shadow: light-dark(#121212, #102030);'));
     } else {
@@ -281,8 +319,8 @@ test('Кнопка только S и своя метка с промежуточ
     run('assemble', '.');
     execFileSync(process.execPath, ['web/build.js', path('tokens.json'), path('tokens.css')]);
     const css = read('tokens.css');
-    initial ??= css;
-    assert.equal(css, initial.replaceAll('--ds-', '--' + prefix + '-'));
+    initial ??= withoutDate(css);
+    assert.equal(withoutDate(css), initial.replaceAll('--ds-', '--' + prefix + '-'));
     assert.doesNotMatch(css, /-button-(?:tonal|text|elevated|xsmall|medium)-/);
     const id = '--' + prefix + '-';
     for (const name of ['filled', 'outlined']) assert.ok(css.includes(id + 'comp-button-' + name + '-icon-color:'));
@@ -301,15 +339,24 @@ test('Кнопка только S и своя метка с промежуточ
   }
 });
 
-test('Компоненты tone и scheme получают собственные селекторы варианта и роли', t => {
+test('Один :root содержит только публичные переменные, включая варианты и роли tone и scheme', t => {
   const { path, run, write, read } = project(t);
   const quiet = { $type: 'color', ink: '#0000FF', role: { risk: { ink: '#FF0000' } } };
   write('tokens/own.json', { comp: { tone: { quiet }, scheme: { quiet } } });
   run('assemble', '.');
   execFileSync(process.execPath, ['web/build.js', path('tokens.json'), path('tokens.css')]);
   const css = read('tokens.css');
-  for (const name of ['tone', 'scheme']) {
-    assert.ok(css.includes(`[data-comp-${name}="quiet" i][data-tone="risk"]`));
+  const names = ['tone', 'scheme'].flatMap(name => [
+    `  --ds-comp-${name}-quiet-ink: #0000FF;`,
+    `  --ds-comp-${name}-quiet-role-risk-ink: #FF0000;`,
+  ]);
+  assert.equal(css.slice(css.indexOf(':root')), `:root {\n${names.sort().join('\n')}\n}\n`);
+  for (const source of [css, readFileSync(styles, 'utf8')]) {
+    updatedAt(source);
+    assert.match(source.slice(source.indexOf(':root')), /^:root \{[^{}]+\}\n$/);
+    const ids = [...source.matchAll(/^  (--[\w-]+):/gm)].map(([, id]) => id);
+    assert.equal(new Set(ids).size, ids.length);
+    assert.ok(ids.every(id => id.startsWith('--ds-')));
   }
 });
 

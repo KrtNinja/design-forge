@@ -676,21 +676,41 @@ test('Иконка и слой следуют за локальной подпи
       assert.deepEqual(await ink(), [expected, expected]);
     }
   }
-  await button.evaluate(el => {
-    el.style.setProperty('--ds-comp-button-outlined-label-text-color', '#204080');
-    el.style.setProperty('--ds-sys-state-hover-state-layer-opacity', '25%');
-    el.style.setProperty('--ds-comp-button-small-container-min-height', '65px');
-  });
-  assert.deepEqual(await ink(), ['rgb(32, 64, 128)', 'rgb(32, 64, 128)']);
-  assert.equal((await button.boundingBox()).height, 65);
-  await button.hover();
-  const pixel = await button.evaluate(el => {
+  const paint = () => button.evaluate(el => {
     const ctx = document.createElement('canvas').getContext('2d');
     ctx.fillStyle = getComputedStyle(el).backgroundColor;
     ctx.fillRect(0, 0, 1, 1);
     return [...ctx.getImageData(0, 0, 1, 1).data];
   });
-  assert.deepEqual(pixel, [32, 64, 128, 64]);
+  await button.hover();
+  const before = [await ink(), await paint(), (await button.boundingBox()).height];
+  await button.evaluate(el => {
+    el.style.setProperty('--label-text-color', '#204080');
+    el.style.setProperty('--hovered-state-layer-opacity', '25%');
+    el.style.setProperty('--ds-comp-button-small-container-min-height', '65px');
+  });
+  assert.deepEqual(await ink(), ['rgb(32, 64, 128)', 'rgb(32, 64, 128)']);
+  assert.equal((await button.boundingBox()).height, 65);
+  assert.deepEqual(await paint(), [32, 64, 128, 64]);
+  await button.evaluate(el => {
+    el.style.removeProperty('--label-text-color');
+    el.style.removeProperty('--hovered-state-layer-opacity');
+    el.style.removeProperty('--ds-comp-button-small-container-min-height');
+  });
+  assert.deepEqual([await ink(), await paint(), (await button.boundingBox()).height], before);
+
+  await page.selectOption('[name=variant]', 'Filled');
+  const filled = rgb(color['on-info'].dark);
+  assert.deepEqual(await ink(), [filled, filled]);
+  await page.emulateMedia({ colorScheme: 'light' });
+  assert.deepEqual(await ink(), [filled, filled], 'Явная тема сохраняется');
+  await page.locator('.button-guide > section').evaluate(el => delete el.dataset.scheme);
+  const light = rgb(color['on-info'].light);
+  assert.deepEqual(await ink(), [light, light]);
+  await page.selectOption('[name=tone]', 'default');
+  await page.selectOption('[name=variant]', 'Outlined');
+  const normal = rgb(color['on-surface'].light);
+  assert.deepEqual(await ink(), [normal, normal]);
 });
 
 test('Замена одной ссылки в копии tokens.json меняет только нужную роль Outlined', async t => {
@@ -702,11 +722,17 @@ test('Замена одной ссылки в копии tokens.json меняе�
   data.ds.comp.button.outlined.role.warning['label-text'].color = '{ds.sys.color.on-info-container}';
   writeFileSync(input, JSON.stringify(data));
   execFileSync(process.execPath, ['web/build.js', input, output]);
-  const page = await openStory(t, story, { colorScheme: 'light', reducedMotion: 'reduce' }, async page => {
-    await page.route('**/tokens.css', route => route.fulfill({ path: output, contentType: 'text/css' }));
-    await page.route('**/tokens.json', route => route.fulfill({ json: data }));
-  });
+  const page = await openStory(t, story, { colorScheme: 'light', reducedMotion: 'reduce' });
   const button = page.getByRole('button', { name: 'Добавить', exact: true });
+  const colors = () => button.evaluate(el => [getComputedStyle(el).color, getComputedStyle(el.querySelector('.icon')).backgroundColor]);
+  await page.route('**/tokens.json', route => route.fulfill({ json: data }));
+  await page.reload();
+  await page.selectOption('[name=variant]', 'Outlined');
+  await page.selectOption('[name=tone]', 'warning');
+  const original = rgb(color['on-warning-container'].light);
+  assert.deepEqual(await colors(), [original, original], 'Замена одного JSON не влияет на образец');
+  await page.route('**/tokens.css', route => route.fulfill({ path: output, contentType: 'text/css' }));
+  await page.reload();
   for (const [variant, role, ink] of [
     ['Outlined', 'warning', 'on-info-container'], ['Outlined', 'primary', 'on-primary-container'],
     ['Text', 'warning', 'on-warning-container'], ['Outlined', 'default', 'on-surface'],
@@ -715,7 +741,6 @@ test('Замена одной ссылки в копии tokens.json меняе�
     await page.selectOption('[name=tone]', role);
     await page.mouse.move(1, 1);
     const expected = rgb(color[ink].light);
-    const colors = () => button.evaluate(el => [getComputedStyle(el).color, getComputedStyle(el.querySelector('.icon')).backgroundColor]);
     assert.deepEqual(await colors(), [expected, expected]);
     await button.hover();
     for (const mode of ['hover', 'pressed']) {

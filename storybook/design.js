@@ -8,7 +8,7 @@ import web from './config/web.json' with { type: 'json' };
 function readColors(name, roles, prefix) {
   const scope = document.createElement('div');
   scope.hidden = true;
-  scope.dataset.scheme = name;
+  scope.style.colorScheme = name;
   scope.style.forcedColorAdjust = 'none';
   const samples = roles.map(role => {
     const sample = document.createElement('span');

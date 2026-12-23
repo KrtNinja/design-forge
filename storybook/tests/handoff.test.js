@@ -4,6 +4,7 @@ import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:f
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import test from 'node:test';
+import { withoutDate } from './css.js';
 import { checkButtonCriteria, checkDocs, checkLinks, checkHandoff } from '../../tests/docs.js';
 import web from '../config/web.json' with { type: 'json' };
 import { drawings } from '../web.js';
@@ -81,7 +82,7 @@ test('В переданной копии доступны все статьи, �
   t.after(() => rmSync(adapter, { recursive: true, force: true }));
   cpSync('web/build.js', join(adapter, 'build.js'));
   execFileSync(process.execPath, ['build.js', join(root, 'tokens.json'), 'tokens.css'], { cwd: adapter });
-  assert.deepEqual(readFileSync(join(adapter, 'tokens.css')), readFileSync('web/tokens.css'));
+  assert.equal(withoutDate(readFileSync(join(adapter, 'tokens.css'), 'utf8')), withoutDate(readFileSync('web/tokens.css', 'utf8')));
 });
 
 for (const theme of ['light', 'dark']) {

@@ -27,7 +27,7 @@
 
 Для реализации интерфейса достаточно `docs/`, `resources/` и `tokens.json` одной версии оформления. Они должны находиться рядом. Ядро, исходные данные и повторная сборка не нужны.
 
-Откройте `docs/README.md` своего продукта. В [базовом примере](example-design/docs/README.md) с этой страницы доступны [справочник токенов](example-design/docs/tokens/README.md), правила применения семи основ, [иконки SVG и шрифт](example-design/docs/README.md#темы-и-ресурсы). Для веба [соберите CSS из готового файла](web/README.md).
+Откройте `docs/README.md` своего продукта. В [базовом примере](example-design/docs/README.md) с этой страницы доступны [справочник токенов](example-design/docs/tokens/README.md), правила применения семи основ, [иконки SVG и шрифт](example-design/docs/README.md#темы-и-ресурсы). Для веба [соберите CSS из готового файла](web/README.md). Все переменные находятся в `:root`. Разметку, селекторы и [выбор роли](web/README.md#переменные-компонентов) задайте в приложении.
 
 В [`tokens.json`](example-design/tokens.json) собраны цвета, стили текста, отступы, скругления, уровни глубины, тени, непрозрачность затемнения, состояния и токены кнопки. Иконки хранятся отдельно в SVG.
 
@@ -105,4 +105,4 @@ node core/scripts/check.js foundations/state.json
 npm run build-tokens
 ```
 
-[Команда](build-tokens.js) заменит `example-design/tokens/generated/` результатами расчёта, затем соберёт `example-design/tokens.json` и `web/tokens.css`. При ошибке любого шага предыдущая пара JSON и CSS сохранится. Не правьте результаты вручную. Включите изменения обоих файлов в тот же PR. [GitHub Actions](.github/workflows/tokens.yml) сравнит каждый файл с результатом сборки побайтно.
+[Команда](build-tokens.js) заменит `example-design/tokens/generated/` результатами расчёта, затем соберёт `example-design/tokens.json` и `web/tokens.css`. При ошибке любого шага предыдущая пара JSON и CSS сохранится. Не правьте результаты вручную. Включите изменения обоих файлов в тот же PR. При повторной сборке [GitHub Actions](.github/workflows/tokens.yml) сверяет оба сохранённых файла побайтно. При создании CSS заново проверяет дату `updatedAt` в UTC отдельно. Все остальные байты должны совпасть.

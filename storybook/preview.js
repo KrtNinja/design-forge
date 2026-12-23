@@ -2,7 +2,7 @@ import common from './preview.css?raw';
 import { loadDesign } from './design.js';
 import { textStyle } from './web.js';
 
-function baseStyles({ web }) {
+function baseStyles({ web, themes }) {
   return `@font-face {
   font-family: ${JSON.stringify(web.font)};
   src: url("./fonts/${web.fontFile}");
@@ -18,6 +18,7 @@ html:has(.guide) { background-color: ${web.guide['guide-background']}; }
 ${Object.entries(web.guide).map(([key, value]) => `  --${key}: ${value};`).join('\n')}
   ${textStyle('body-large')}
 }
+${themes.map(({ name }) => `.guide [data-scheme="${name}"] { color-scheme: ${name}; }`).join('\n')}
 .guide .scale { ${textStyle('body-medium')} }
 .guide h3 { ${textStyle('title-small')} }`;
 }

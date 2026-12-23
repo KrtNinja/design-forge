@@ -134,31 +134,13 @@ function css(tokens) {
   const values = read(tokens);
   resolve(values);
   const names = new Map();
-  const components = new Set();
-  const roles = new Map();
-  const replaced = new Set();
-  const direct = new Map();
-  const shadows = new Map();
-  const references = [];
+  const lines = [];
   let schemes;
   function emit(path, value, source = path) {
     const id = variable(path);
     if (names.has(id)) throw new Error(`Совпали имена CSS ${id} у ${names.get(id)} и ${source}`);
     names.set(id, source);
-    const line = `  ${id}: ${value};`;
-    if (!value.includes('var(')) direct.set(id, value);
-    else if (values.get(source).type === 'shadow') shadows.set(id, line);
-    else references.push(line);
-
-    const [prefix, group, component, variant, role, tone, ...keys] = path.split('.');
-    if (group !== 'comp' || !component) return;
-    components.add(`[data-comp-${component}]`);
-    if (role !== 'role' || !keys.length) return;
-    const selector = `[data-comp-${component}="${variant}" i][data-tone="${tone}"]`;
-    const base = variable([prefix, group, component, variant, ...keys].join('.'));
-    replaced.add(base);
-    if (!roles.has(selector)) roles.set(selector, []);
-    roles.get(selector).push(`  ${base}: var(${id});`);
+    lines.push(`  ${id}: ${value};`);
   }
 
   for (const [path, token] of values) {
@@ -178,49 +160,30 @@ function css(tokens) {
     }
   }
 
-  // var() вычисляется до наследования. На каждом компоненте заново связываем
-  // все ссылки, включая межкомпонентные. Внутренние части наследуют результат.
-  const blocks = [];
-  function block(selectors, lines) {
-    if (lines.length) blocks.push(`${selectors.join(', ')} {\n${lines.join('\n')}\n}`);
-  }
-  const root = [...direct].map(([id, value]) => `  ${id}: ${value};`);
-  if (schemes) root.unshift(`  color-scheme: ${schemes.join(' ')};`);
-  block([':root'], root);
-  const defaults = [];
-  const resets = [];
-  for (const id of replaced) {
-    // Без роли на корне сохраняем и ручную правку исходного значения.
-    // Если корень сам выбрал роль, вложенным компонентам нужна исходная константа.
-    if (!direct.has(id)) continue;
-    const initial = '--_' + id.slice(2);
-    defaults.push(`  ${initial}: var(${id});`);
-    resets.push(`  ${id}: var(${initial}, ${direct.get(id)});`);
-  }
-  block([':root:not([data-tone])'], defaults);
-  block([...components].map(selector => selector + ':not(:root)'), resets);
-  if (schemes?.length === 2) {
-    for (const name of schemes) blocks.push(`[data-scheme="${name}"] { color-scheme: ${name}; }`);
-  }
-  // Образец тени меняет цвет локально на области с собственной темой.
-  // Сама тема не должна сбрасывать тени, которые заменяет активная роль.
-  for (const [id, line] of shadows) {
-    if (replaced.has(id)) {
-      references.push(line);
-      shadows.delete(id);
-    }
-  }
-  block([':root', ...components, ...schemes ? ['[data-scheme]'] : []], [...shadows.values()]);
-  block([':root', ...components], references);
-  for (const [selector, lines] of roles) block([selector], lines);
-  return `/* Файл создан из tokens.json. Для обновления запустите web/build.js. */\n${blocks.join('\n\n')}\n`;
+  if (schemes) lines.unshift(`  color-scheme: ${schemes.join(' ')};`);
+  return `:root {\n${lines.join('\n')}\n}\n`;
+}
+
+function header(date) {
+  return `/*
+Не менять файл вручную. Сгенерирован на основе tokens.json дизайн-системы.
+updatedAt:${date.toISOString()}
+*/
+`;
 }
 
 function build(input, output) {
-  if (existsSync(output) && realpathSync.native(input) === realpathSync.native(output)) {
+  const exists = existsSync(output);
+  if (exists && realpathSync.native(input) === realpathSync.native(output)) {
     throw new Error('Выберите для CSS путь, отличный от исходного файла');
   }
-  const result = css(JSON.parse(readFileSync(input, 'utf8')));
+  const body = css(JSON.parse(readFileSync(input, 'utf8')));
+  if (exists) {
+    const previous = readFileSync(output, 'utf8');
+    const date = new Date(previous.match(/^updatedAt:(.+)$/m)?.[1]);
+    if (Number.isFinite(date.getTime()) && previous === header(date) + body) return;
+  }
+  const result = header(new Date()) + body;
   const temp = mkdtempSync(join(realpathSync.native(dirname(output)), '.tokens-'));
   try {
     const file = join(temp, 'tokens.css');

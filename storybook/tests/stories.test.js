@@ -4,6 +4,7 @@ import { cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writ
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
+import { withoutDate } from './css.js';
 import { createServer } from 'vite';
 import storybook from '../../.storybook/main.js';
 import config from '../config/web.json' with { type: 'json' };
@@ -112,13 +113,13 @@ test('При изменении исходных данных Storybook обно
     assert.equal(JSON.parse(readFileSync(output)).ds.signal?.fade, value ?? undefined);
     const css = readFileSync(styles, 'utf8');
     if (value) assert.ok(css.includes(`--ds-signal-fade: ${value}ms;`));
-    else assert.equal(css, generated);
+    else assert.equal(withoutDate(css), withoutDate(generated));
   }
   const config = join(root, 'example-design/.designconfig.json');
   writeFileSync(config, '{"prefix":"alpha"}');
   change(config);
   assert.deepEqual(messages.pop(), { type: 'full-reload' });
-  assert.equal(readFileSync(styles, 'utf8'), generated.replaceAll('--ds-', '--alpha-'));
+  assert.equal(withoutDate(readFileSync(styles, 'utf8')), withoutDate(generated).replaceAll('--ds-', '--alpha-'));
   assert.equal(messages.length, 2);
 });
 
@@ -170,7 +171,7 @@ test('Storybook читает готовый tokens.json при каждом от
     }
     assert.ok(style.backgroundColor.startsWith(`var(--${prefix}-sys-color-`), style.backgroundColor);
     const [, role] = style.backgroundColor.match(/^var\(--[\w-]+-sys-color-([\w-]+)\)$/);
-    const hex = applied.color[role][parentElement.dataset.scheme];
+    const hex = applied.color[role][parentElement.style.colorScheme];
     if (!hex) return { backgroundColor: 'rgba(0, 0, 0, 0)' };
     const rgb = hex.slice(1).match(/../g).map(channel => parseInt(channel, 16));
     return { backgroundColor: `rgb(${rgb.join(', ')})` };

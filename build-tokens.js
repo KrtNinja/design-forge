@@ -16,6 +16,8 @@ function build() {
   try {
     run('core/scripts/generate.js', project);
     run('core/scripts/assemble.js', project, '--output', join(process.cwd(), next));
+    // Генератор сохраняет дату, если содержимое CSS не изменилось.
+    if (lstatSync(css, { throwIfNoEntry: false })?.isFile()) copyFileSync(css, styles);
     run('web/build.js', next, styles);
 
     // Обе сборки завершены. Если вторую замену выполнить нельзя, возвращаем первый файл.
