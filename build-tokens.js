@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { copyFileSync, lstatSync, mkdtempSync, renameSync, rmSync } from 'node:fs';
+import { copyFileSync, lstatSync, mkdtempSync, renameSync, rmSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
 const project = 'example-design';
@@ -8,6 +8,9 @@ const css = 'web/tokens.css';
 const run = (...args) => execFileSync(process.execPath, args, { stdio: 'inherit' });
 
 function build() {
+  if (statSync(css, { throwIfNoEntry: false })?.isDirectory()) {
+    throw new Error(`Укажите имя файла CSS вместо папки «${css}»`);
+  }
   const temp = mkdtempSync('.tokens-');
   const next = join(temp, 'tokens.json');
   const styles = join(temp, 'tokens.css');

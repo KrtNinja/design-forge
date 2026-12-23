@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { cpSync, copyFileSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  cpSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, readlinkSync, renameSync,
+  rmSync, symlinkSync, writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
@@ -204,13 +207,36 @@ test('Для сборки CSS достаточно web/build.js и готовы�
   }
 });
 
-test('Если вместо файла CSS указана папка, генератор сообщает её путь и сохраняет оба файла', t => {
-  const { run, read } = repository(t);
-  const saved = [json, styles].map(read);
-  const { status, stderr } = run('web/build.js', json, 'web/');
-  assert.equal(status, 1, stderr);
-  assert.ok(stderr.includes('web/'), stderr);
-  assert.deepEqual([json, styles].map(read), saved);
+test('Обе команды отклоняют папку и ссылку на папку вместо файла CSS, сохраняя данные и ссылку', t => {
+  const { path, run, build } = repository(t);
+  function reject(output, command) {
+    const saved = contents(path('.'));
+    const { status, stderr } = command();
+    assert.equal(status, 1, stderr);
+    assert.ok(stderr.includes(output), stderr);
+    assert.match(stderr, /укажите имя файла CSS вместо папки/i);
+    assert.doesNotMatch(stderr, /ENOTDIR/);
+    assert.deepEqual(contents(path('.')), saved);
+  }
+
+  symlinkSync(path('web'), path('web-alias'), 'junction');
+  const alias = readlinkSync(path('web-alias'));
+  for (const output of ['web/', 'web', 'web-alias', 'web-alias/']) {
+    reject(output, () => run('web/build.js', json, output));
+    assert.equal(readlinkSync(path('web-alias')), alias);
+  }
+
+  writeFileSync(path('example-design/foundations/spacing.json'), '{"space100":6.5}');
+  rmSync(path(styles));
+  mkdirSync(path(styles));
+  writeFileSync(path(styles + '/tokens.css'), '/* прежние стили */');
+  reject(styles, build);
+
+  renameSync(path(styles), path('example-destination'));
+  symlinkSync(path('example-destination'), path(styles), 'junction');
+  const destination = readlinkSync(path(styles));
+  reject(styles, build);
+  assert.equal(readlinkSync(path(styles)), destination);
 });
 
 test('Ошибка сборки CSS сохраняет исходные токены и предыдущие стили', t => {

@@ -1,4 +1,4 @@
-import { existsSync, mkdtempSync, readFileSync, realpathSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, realpathSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
 const types = new Set(['dimension', 'duration', 'number', 'opacity', 'radius', 'keyword', 'typography', 'color', 'shadow']);
@@ -165,7 +165,9 @@ function css(tokens) {
 }
 
 function build(input, output) {
-  if (existsSync(output) && realpathSync.native(input) === realpathSync.native(output)) {
+  const target = statSync(output, { throwIfNoEntry: false });
+  if (target?.isDirectory()) throw new Error(`Укажите имя файла CSS вместо папки «${output}»`);
+  if (target && realpathSync.native(input) === realpathSync.native(output)) {
     throw new Error('Выберите для CSS путь, отличный от исходного файла');
   }
   const result = css(JSON.parse(readFileSync(input, 'utf8')));
