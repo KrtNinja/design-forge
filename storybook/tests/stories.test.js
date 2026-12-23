@@ -38,7 +38,10 @@ test('Код ядра и Storybook не содержит копий цветов
 });
 
 test('Storybook подключает готовый CSS и публикует его вместе с JSON, иконками и шрифтами', () => {
-  assert.match(readFileSync('.storybook/preview-head.html', 'utf8'), /<link rel="stylesheet" href="\.\/tokens\.css">/);
+  const head = readFileSync('.storybook/preview-head.html', 'utf8').replace(/<!--[\s\S]*?-->/g, '');
+  const links = head.match(/<link\b[^>]*>/gi) ?? [];
+  assert.ok(links.some(link => /\srel\s*=\s*["']stylesheet["']/i.test(link) &&
+    /\shref\s*=\s*["']\.\/tokens\.css["']/.test(link)), 'Подключите ./tokens.css как таблицу стилей');
   assert.deepEqual(storybook.staticDirs, [
     { from: '../web/tokens.css', to: '/tokens.css' },
     { from: '../example-design/tokens.json', to: '/tokens.json' },
@@ -62,64 +65,66 @@ test('При изменении исходных данных Storybook обно
     config: { root, logger: { error: t.mock.fn() } },
     watcher, ws: { send: message => messages.push(message) },
   });
-  const change = file => watcher.emit('all', 'change', file);
-  change(join(root, 'core/README.md'));
-  assert.equal(messages.length, 0);
+  function emit(event, file, expected = 'full-reload') {
+    watcher.emit('all', event, file);
+    const received = messages.splice(0);
+    assert.deepEqual(received.map(message => message.type), expected ? [expected] : [], event + ' ' + file);
+    return received[0];
+  }
 
   writeFileSync(source, '{"space100":6}');
-  change(source);
-  assert.equal(messages[0].type, 'full-reload');
+  emit('change', source);
   const tokens = readFileSync(output, 'utf8');
   assert.equal(JSON.parse(tokens).ds.sys.measurement.space200, 12);
   const styles = join(root, 'web/tokens.css');
   const generated = readFileSync(styles, 'utf8');
   assert.match(generated, /--ds-sys-measurement-space200: 12px;/);
-  change(styles);
-  change(output);
-  change(join(root, 'example-design/tokens/generated/colors.json'));
-  change(join(root, 'example-design/tokens/generated/nested/own.json'));
-  assert.equal(messages.length, 1, 'Запись tokens.json не должна запускать повторную сборку');
+
+  for (const event of ['add', 'change', 'unlink']) {
+    for (const file of [
+      styles, output, join(root, 'example-design/tokens/generated/colors.json'),
+      join(root, 'example-design/tokens/generated/nested/own.JSON'),
+    ]) emit(event, file, null);
+  }
+  for (const file of [
+    'core/README.md', 'core/components/button.json', 'core/scripts/copy-docs.js', 'core/scripts/check.js',
+    'core/foundations/state/state.json', 'core/foundations/icons/rules/icons.rules.json',
+    'core/foundations/icons/scripts/svg.js', 'core/foundations/colors/scripts/palette.js',
+    'core/foundations/colors/scripts/color-match.js', 'example-design/tokens/notes.txt',
+  ]) emit('change', join(root, file), null);
 
   writeFileSync(source, '{"space100":0}');
-  change(source);
-  assert.equal(messages[1].type, 'error');
-  assert.match(messages[1].err.message, /spacing\.json/);
+  const error = emit('change', source, 'error');
+  assert.match(error.err.message, /spacing\.json/);
   assert.equal(readFileSync(output, 'utf8'), tokens);
   assert.equal(readFileSync(styles, 'utf8'), generated);
 
   writeFileSync(source, '{"space100":6}');
-  const component = join(root, 'example-design/tokens/comp/button.json');
-  const definition = JSON.parse(readFileSync(component));
-  const originalHeight = definition.comp.button.small.container['min-height'].$value;
-  definition.comp.button.small.container['min-height'].$value = 53;
-  writeFileSync(component, JSON.stringify(definition));
-  change(component);
-  assert.equal(messages.pop().type, 'full-reload');
-  assert.match(readFileSync(styles, 'utf8'), /-small-container-min-height: 53px;/);
-  definition.comp.button.small.container['min-height'].$value = originalHeight;
-  writeFileSync(component, JSON.stringify(definition));
-  change(component);
-  assert.equal(messages.pop().type, 'full-reload');
+  for (const file of [
+    'core/scripts/token-links.js', 'core/foundations/colors/scripts/color-contrast.js',
+    'core/foundations/spacing/rules/spacing.rules.json', 'web/build.js', 'build-tokens.js',
+  ]) emit('change', join(root, file));
 
-  const nested = join(root, 'example-design/tokens/extra/generated/deep');
+  const folder = join(root, 'example-design/tokens');
+  const nested = join(folder, 'extra/generated/deep');
   mkdirSync(nested, { recursive: true });
-  const author = join(nested, 'motion.JSON');
-  for (const [event, value] of [['add', 20], ['change', 80], ['unlink', null]]) {
-    if (value) writeFileSync(author, JSON.stringify({ signal: { $type: 'duration', fade: value } }));
-    else rmSync(author);
-    watcher.emit('all', event, author);
-    assert.deepEqual(messages.pop(), { type: 'full-reload' });
-    assert.equal(JSON.parse(readFileSync(output)).ds.signal?.fade, value ?? undefined);
-    const css = readFileSync(styles, 'utf8');
-    if (value) assert.ok(css.includes(`--ds-signal-fade: ${value}ms;`));
-    else assert.equal(css, generated);
+  const authors = [join(folder, '.json'), join(nested, 'motion.JSON')];
+  if (process.platform !== 'win32') authors.push(join(nested, 'на\nстроке.json'));
+  for (const author of authors) {
+    for (const [event, value] of [['add', 20], ['change', 80], ['unlink', null]]) {
+      if (value) writeFileSync(author, JSON.stringify({ comp: { probe: { $type: 'duration', fade: value } } }));
+      else rmSync(author);
+      emit(event, author);
+      assert.equal(JSON.parse(readFileSync(output)).ds.comp.probe?.fade, value ?? undefined);
+      const css = readFileSync(styles, 'utf8');
+      if (value) assert.ok(css.includes(`--ds-comp-probe-fade: ${value}ms;`));
+      else assert.equal(css, generated);
+    }
   }
   const config = join(root, 'example-design/.designconfig.json');
   writeFileSync(config, '{"prefix":"alpha"}');
-  change(config);
-  assert.deepEqual(messages.pop(), { type: 'full-reload' });
+  emit('change', config);
   assert.equal(readFileSync(styles, 'utf8'), generated.replaceAll('--ds-', '--alpha-'));
-  assert.equal(messages.length, 2);
 });
 
 test('Storybook читает готовый tokens.json при каждом открытии страницы', async t => {
