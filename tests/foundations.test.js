@@ -6,15 +6,15 @@ import { scaleRules } from '../core/scripts/design.js';
 import { typeScale } from '../core/foundations/typography/scripts/typography.js';
 import { customScale } from './values.js';
 
-const typeRules = scaleRules('typography', 'ds');
+const typeRules = scaleRules('typography');
 
 test('Для пяти ролей Material есть по три размера в обоих вариантах', () => {
   const type = customScale();
   const scale = typeScale(type, typeRoles, typeRules);
   assert.deepEqual(Object.keys(typeRoles).sort(), ['body', 'display', 'headline', 'label', 'title']);
   assert.deepEqual(typeRules.sizesDescending, ['large', 'medium', 'small']);
-  assert.deepEqual(scale.map(group => group.prefix), ['ds.sys.typescale', 'ds.sys.typescale.emphasized']);
-  assert.equal(Object.keys(type).length, 30);
+  assert.deepEqual(scale.map(group => group.prefix), ['sys.typescale', 'sys.typescale.emphasized']);
+  assert.equal(Object.keys(type).length, 15);
 });
 
 test('Таблица типографики описывает все сочетания ролей и размеров', () => {
@@ -37,7 +37,7 @@ test('В разных ролях кегли могут совпадать, в п
 
 test('Шкала отклоняет пропуски, лишние токены, неверные числа и нарушения порядка размеров', () => {
   const tokens = customScale();
-  const id = 'ds.sys.typescale.body-medium';
+  const id = 'body-medium';
   const { [id]: original, ...rest } = tokens;
   const check = values => typeScale(values, typeRoles, typeRules);
   assert.throws(() => check(rest), /body-medium/);
@@ -54,18 +54,15 @@ test('Шкала отклоняет пропуски, лишние токены,
 
 test('Усиление сохраняет кегль и высоту строки и увеличивает насыщенность', () => {
   const tokens = customScale();
-  const id = 'ds.sys.typescale.emphasized.body-medium';
+  const id = 'body-medium';
   for (const [field, value] of [['size', 16], ['line-height', 23], ['weight', 400], ['weight', 300]]) {
-    const changed = { ...tokens, [id]: { ...tokens[id], [field]: value } };
-    assert.throws(() => typeScale(changed, typeRoles, typeRules), new RegExp(`emphasized.body-medium.*${field}`));
+    const changed = { ...tokens, [id]: { ...tokens[id], emphasized: { [field]: value } } };
+    assert.throws(() => typeScale(changed, typeRoles, typeRules), new RegExp(`body-medium.emphasized.*${field}`));
   }
 });
 
 test('Высота строки определяется типографикой без сведений об иконках', () => {
   const tokens = customScale();
-  for (const { prefix } of Object.values(typeRules.variants)) {
-    const style = tokens[`${prefix}.body-small`];
-    style['line-height'] = style.size;
-  }
+  tokens['body-small']['line-height'] = tokens['body-small'].size;
   assert.doesNotThrow(() => typeScale(tokens, typeRoles, typeRules));
 });

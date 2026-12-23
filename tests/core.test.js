@@ -8,7 +8,7 @@ import { scaleRules } from '../core/scripts/design.js';
 import { checkDocs, checkLinks, foundations } from './docs.js';
 import { customPalette, customScale } from './values.js';
 
-const spacing = scaleRules('spacing', 'ds');
+const spacing = scaleRules('spacing');
 
 test('Код, данные и документация ядра не ссылаются на REQUIREMENTS.md, example-design/, web/ и Storybook', () => {
   const violations = [];
@@ -31,11 +31,7 @@ test('Токены из руководств по типографике и от
   const examples = [...typography.matchAll(/```json\s+([\s\S]+?)```/g)].map(match => JSON.parse(match[1]));
   const short = examples.find(pair => pair['body-medium']);
   assert.ok(short?.['body-medium'].emphasized, 'Короткий ключ и усиление для generate.js');
-  const full = examples.find(pair => pair['ds.sys.typescale.body-medium']);
-  assert.ok(full, 'Полные имена для build.js');
-  assert.equal(Object.keys(full).length, 2);
-  for (const id of Object.keys(full)) assert.ok(type[id], id);
-  for (const [, id] of typography.matchAll(/`(?:ds\.)?(sys\.typescale\.[^`]+)`/g)) assert.ok(type['ds.' + id], id);
+  for (const [, id] of typography.matchAll(/`sys\.typescale\.(?:emphasized\.)?([\w-]+)`/g)) assert.ok(type[id], id);
 
   const spaces = new Set(spacing.percentages.flatMap(n => [spacing.prefix + n, 'sys.measurement.space' + n, 'space' + n]));
   for (const root of ['core', 'core/docs']) {
@@ -71,16 +67,16 @@ test('Для проверки JSON продукта достаточно одн�
   rmSync(join(cwd, 'core/foundations/icons'), { recursive: true });
 
   function check(topic, value, error) {
-    writeFileSync(join(cwd, 'product.json'), JSON.stringify(value));
-    const args = ['core/scripts/check.js', topic, 'product.json'];
+    writeFileSync(join(cwd, topic + '.json'), JSON.stringify(value));
+    const args = ['core/scripts/check.js', topic + '.json'];
     const { status, stderr } = spawnSync(process.execPath, args, { cwd, encoding: 'utf8' });
     assert.equal(status, error ? 1 : 0, stderr);
     if (error) assert.match(stderr, error);
   }
 
-  const shape = { 'ds.sys.shape.corner.small': 3, 'ds.sys.shape.corner.medium': 5, 'ds.sys.shape.corner.large': 9 };
+  const shape = { 'small': 3, 'medium': 5, 'large': 9 };
   check('shape', shape);
-  check('shape', { ...shape, 'ds.sys.shape.corner.small': 5 }, /medium должен быть больше .*small/);
+  check('shape', { ...shape, 'small': 5 }, /medium должен быть больше .*small/);
   const depth = { shadowScale: 0.9, keyOpacity: 26, ambientOpacity: 14, scrimOpacity: 38 };
   check('elevation', depth);
   check('elevation', { ...depth, scrimOpacity: 100 }, /scrimOpacity/);
@@ -90,10 +86,10 @@ test('Для проверки JSON продукта достаточно одн�
   check('colors', { palette }, /dark · on-primary на primary/);
   const scale = customScale();
   check('typography', scale);
-  delete scale['ds.sys.typescale.emphasized.label-large'];
-  check('typography', scale, /emphasized.label-large/);
-  check('spacing', { 'ds.sys.measurement.space100': 6.5 });
-  check('spacing', { 'ds.sys.measurement.space100': 0 }, /space100/);
+  delete scale['label-large'].emphasized;
+  check('typography', scale, /label-large.emphasized/);
+  check('spacing', { 'space100': 6.5 });
+  check('spacing', { 'space100': 0 }, /space100/);
 });
 
 test('Проверка отклоняет ссылки на скрипты ядра и существующие файлы за пределами передачи', t => {

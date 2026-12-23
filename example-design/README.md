@@ -4,14 +4,15 @@
 
 Сравните [спецификацию кнопки](docs/components/button/README.md) с [образцом в Storybook](https://krtninja.github.io/design-forge/?path=/story/компоненты-кнопка--button).
 
-[Значения кнопки](components/button.json) и [общие состояния](foundations/state.json) меняйте в исходных JSON. В спецификации описаны выбор и поведение. Сборка проверяет связи и сохраняет их в `tokens.json`.
+[Значения кнопки](tokens/comp/button.json) и [общие состояния](foundations/state.json) меняйте в исходных JSON. В спецификации описаны выбор и поведение. Сборка проверяет связи и сохраняет их в `tokens.json`.
 
 ## Как воспроизвести пример
 
-Для этого примера возьмите [`core/`](../core/README.md) из того же коммита, что и исходные данные. Из корня репозитория с Node.js 24 после `npm ci` выполните команды по порядку.
+Для этого примера возьмите [`core/`](../core/README.md) из того же коммита, что и исходные данные. Из корня репозитория с Node.js 24 после `npm ci` выполните команды по порядку. Первая заменяет `example-design/tokens/generated/` целиком. Если команда завершилась ошибкой, исправьте данные до следующего шага.
 
 ```sh
-node core/scripts/build.js example-design/foundations/ repeat.json
+node core/scripts/generate.js example-design
+node core/scripts/assemble.js example-design --output ../repeat.json
 ```
 
 Только после успешной сборки сравните результат с эталоном. При ошибке в `repeat.json` может остаться прежний результат.
@@ -26,12 +27,12 @@ node -p "const fs = require('node:fs'); fs.readFileSync('repeat.json').equals(fs
 node core/scripts/check.js svg example-design/resources/icons/*.svg
 ```
 
-Для обновления эталона и CSS после изменения [основ](foundations/) или [кнопки](components/button.json) выполните [`npm run build-tokens`](../README.md#обновление-базового-примера).
+Для обновления эталона и CSS после изменения [основ](foundations/) или [кнопки](tokens/comp/button.json) выполните [`npm run build-tokens`](../README.md#обновление-базового-примера).
 
 В примере используется [Manrope 4.505 из Google Fonts](https://github.com/google/fonts/tree/main/ofl/manrope). Файл `Manrope[wght].ttf` сохранён как [`Manrope.ttf`](resources/fonts/Manrope.ttf) вместе с [лицензией](resources/fonts/OFL.txt). [Проверьте отображение](../storybook/README.md#как-проверить-своё-оформление) во всех темах.
 
 ## Как обновить документацию
 
-Общие статьи примера храним в Git. До перехода используйте [справочник примера](docs/tokens/README.md) и обновляйте [темы и ресурсы](docs/README.md#темы-и-ресурсы) вместе с данными. [Шаблоны ядра](../core/docs/) уже рассчитаны на новый формат. В своих проектах дизайнеры редактируют копии независимо.
+Общие статьи примера храним в Git. Используйте [справочник примера](docs/tokens/README.md) и обновляйте [темы и ресурсы](docs/README.md#темы-и-ресурсы) вместе с данными. [Шаблоны ядра](../core/docs/) можно [скопировать в пустую папку](../core/README.md#как-скопировать-шаблоны). В своих проектах дизайнеры редактируют копии независимо.
 
 Из корня репозитория с Node.js 24 после `npm ci` выполните `node --test storybook/tests/*.test.js`. В отдельной папке с `docs/`, `resources/` и `tokens.json` тесты проверяют ссылки, имена токенов, темы, наличие иконок и диапазон насыщенности шрифта. Структуру SVG они проверяют в исходном наборе.

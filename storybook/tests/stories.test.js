@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { EventEmitter } from 'node:events';
-import { cpSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
@@ -50,7 +50,7 @@ test('Storybook подключает готовый CSS и публикует е
 test('При изменении исходных данных Storybook обновляет токены только после успешной проверки', t => {
   const root = mkdtempSync(join(tmpdir(), 'storybook-'));
   t.after(() => rmSync(root, { recursive: true, force: true }));
-  for (const path of ['package.json', 'core', 'example-design', 'web']) {
+  for (const path of ['package.json', 'build-tokens.js', 'core', 'example-design', 'web']) {
     cpSync(path, join(root, path), { recursive: true, filter: file => !/\.(md|markdown)$/.test(file) });
   }
   const source = join(root, 'example-design/foundations/spacing.json');
@@ -66,7 +66,7 @@ test('При изменении исходных данных Storybook обно
   change(join(root, 'core/README.md'));
   assert.equal(messages.length, 0);
 
-  writeFileSync(source, '{"ds.sys.measurement.space100":6}');
+  writeFileSync(source, '{"space100":6}');
   change(source);
   assert.equal(messages[0].type, 'full-reload');
   const tokens = readFileSync(output, 'utf8');
@@ -76,36 +76,50 @@ test('При изменении исходных данных Storybook обно
   assert.match(generated, /--ds-sys-measurement-space200: 12px;/);
   change(styles);
   change(output);
+  change(join(root, 'example-design/tokens/generated/colors.json'));
+  change(join(root, 'example-design/tokens/generated/nested/own.json'));
   assert.equal(messages.length, 1, 'Запись tokens.json не должна запускать повторную сборку');
 
-  writeFileSync(source, '{"ds.sys.measurement.space100":0}');
+  writeFileSync(source, '{"space100":0}');
   change(source);
   assert.equal(messages[1].type, 'error');
   assert.match(messages[1].err.message, /spacing\.json/);
   assert.equal(readFileSync(output, 'utf8'), tokens);
   assert.equal(readFileSync(styles, 'utf8'), generated);
 
-  writeFileSync(source, '{"ds.sys.measurement.space100":6}');
-  const component = join(root, 'example-design/components/button.json');
+  writeFileSync(source, '{"space100":6}');
+  const component = join(root, 'example-design/tokens/comp/button.json');
   const definition = JSON.parse(readFileSync(component));
-  const originalHeight = definition.button.small.container['min-height'];
-  definition.button.small.container['min-height'] = 53;
+  const originalHeight = definition.comp.button.small.container['min-height'].$value;
+  definition.comp.button.small.container['min-height'].$value = 53;
   writeFileSync(component, JSON.stringify(definition));
   change(component);
   assert.equal(messages.pop().type, 'full-reload');
   assert.match(readFileSync(styles, 'utf8'), /-small-container-min-height: 53px;/);
-  definition.button.small.container['min-height'] = originalHeight;
+  definition.comp.button.small.container['min-height'].$value = originalHeight;
   writeFileSync(component, JSON.stringify(definition));
   change(component);
   assert.equal(messages.pop().type, 'full-reload');
 
+  const nested = join(root, 'example-design/tokens/extra/generated/deep');
+  mkdirSync(nested, { recursive: true });
+  const author = join(nested, 'motion.JSON');
+  for (const [event, value] of [['add', 20], ['change', 80], ['unlink', null]]) {
+    if (value) writeFileSync(author, JSON.stringify({ signal: { $type: 'duration', fade: value } }));
+    else rmSync(author);
+    watcher.emit('all', event, author);
+    assert.deepEqual(messages.pop(), { type: 'full-reload' });
+    assert.equal(JSON.parse(readFileSync(output)).ds.signal?.fade, value ?? undefined);
+    const css = readFileSync(styles, 'utf8');
+    if (value) assert.ok(css.includes(`--ds-signal-fade: ${value}ms;`));
+    else assert.equal(css, generated);
+  }
   const config = join(root, 'example-design/.designconfig.json');
   writeFileSync(config, '{"prefix":"alpha"}');
   change(config);
-  assert.equal(messages[2].type, 'error');
-  assert.match(messages[2].err.message, /alpha\.sys/);
-  assert.equal(readFileSync(output, 'utf8'), tokens);
-  assert.equal(readFileSync(styles, 'utf8'), generated);
+  assert.deepEqual(messages.pop(), { type: 'full-reload' });
+  assert.equal(readFileSync(styles, 'utf8'), generated.replaceAll('--ds-', '--alpha-'));
+  assert.equal(messages.length, 2);
 });
 
 test('Storybook читает готовый tokens.json при каждом открытии страницы', async t => {
@@ -117,19 +131,23 @@ test('Storybook читает готовый tokens.json при каждом от
     assert.equal(query, '(prefers-color-scheme: dark)');
     return preference;
   };
+  function sourcePalette(sys) {
+    const { $type, ...colors } = sys.color;
+    return Object.fromEntries(Object.entries(colors).map(([role, token]) => [role, token.$value]));
+  }
   function reset() {
     preference.matches = false;
     data = JSON.parse(original);
-    applied = structuredClone(data.ds.sys);
+    applied = structuredClone({ ...data.ds.sys, color: sourcePalette(data.ds.sys) });
     return data.ds.sys;
   }
   function twoThemes() {
     const sys = reset();
-    for (const pair of Object.values(sys.color)) {
+    for (const pair of Object.values(sourcePalette(sys))) {
       pair.light ??= pair.dark;
       pair.dark ??= pair.light;
     }
-    applied.color = structuredClone(sys.color);
+    applied.color = structuredClone(sourcePalette(sys));
     return sys;
   }
   reset();
@@ -239,7 +257,12 @@ test('Storybook читает готовый tokens.json при каждом от
 
   await t.test('Типографика, включая усиленные стили и межбуквенный интервал', async () => {
     const sys = reset();
-    const tokens = JSON.parse(readFileSync('example-design/foundations/typography.json'));
+    const pairs = JSON.parse(readFileSync('example-design/foundations/typography.json'));
+    const tokens = {};
+    for (const [name, { emphasized, ...base }] of Object.entries(pairs)) {
+      tokens['ds.sys.typescale.' + name] = base;
+      tokens['ds.sys.typescale.emphasized.' + name] = { ...base, ...emphasized };
+    }
     const screen = await render(stories.Screen);
     const face = screen.match(/@font-face\s*\{[^}]+\}/)?.[0];
     assert.ok(face?.includes(`font-family: ${JSON.stringify(config.font)}`));
@@ -255,7 +278,7 @@ test('Storybook читает готовый tokens.json при каждом от
     for (const [, id] of screen.matchAll(/ data-type="([^"]+)"/g)) assert.ok(tokens[id], id);
     const id = 'ds.sys.typescale.body-medium';
     const updated = { ...tokens[id], tracking: 0.1255 };
-    sys.typescale['body-medium'] = updated;
+    sys.typescale['body-medium'].$value = updated;
     const changed = await render(stories.Screen);
     assert.equal(changed.split('</style>')[0], screen.split('</style>')[0]);
     assert.match(changed, /Данные таблицы[\s\S]*?<td>0,1255<\/td>/);
@@ -282,16 +305,16 @@ test('Storybook читает готовый tokens.json при каждом от
       }
     }
     // Две темы с разными значениями, включая специально нарушенный контраст.
-    for (const pair of Object.values(sys.color)) {
+    for (const pair of Object.values(sourcePalette(sys))) {
       const value = pair.light ?? pair.dark;
       Object.assign(pair, { light: value, dark: value });
     }
     function applyTheme(name, values) {
-      for (const [role, hex] of Object.entries(values)) sys.color[role][name] = hex;
+      for (const [role, hex] of Object.entries(values)) sys.color[role].$value[name] = hex;
     }
     applyTheme('light', { primary: '#AABBCC', 'on-primary': '#AABBCC', success: '#BBDDCC', 'on-error': '#123456', 'on-warning': '#102030' });
     applyTheme('dark', { primary: '#FFCCBB', focus: '#BBDDCC', 'inverse-primary': '#335577', shadow: '#123456', scrim: '#234567' });
-    applied.color = structuredClone(sys.color);
+    applied.color = structuredClone(sourcePalette(sys));
     const color = await render(stories.Color);
     assert.doesNotMatch(color, /--ds-sys-color-[\w-]+\s*:/);
     assert.ok(color.includes('background: var(--ds-sys-color-primary); color: var(--ds-sys-color-on-primary)'));
@@ -341,13 +364,13 @@ test('Storybook читает готовый tokens.json при каждом от
         assert.ok(color.includes(`data-background="${background}" data-foreground="${role}"`));
       }
     }
-    sys.color['on-primary-fixed-variant'] = { light: '#143014', dark: '#143014' };
-    applied.color = structuredClone(sys.color);
+    sys.color['on-primary-fixed-variant'].$value = { light: '#143014', dark: '#143014' };
+    applied.color = structuredClone(sourcePalette(sys));
     const fixed = await render(stories.Color);
     assert.equal(fixed.match(/name="on-primary-fixed-variant" value="#143014"/g).length, 1);
     assert.ok(fixed.includes('Пояснение <code>on-primary-fixed-variant</code></span> <code>#143014</code>'));
-    sys.color['primary-fixed'] = { light: '#ABCDEF', dark: '#ACDEFF' };
-    applied.color = structuredClone(sys.color);
+    sys.color['primary-fixed'].$value = { light: '#ABCDEF', dark: '#ACDEFF' };
+    applied.color = structuredClone(sourcePalette(sys));
     for (const story of [stories.Baseline, stories.CustomBrand]) {
       assert.match(await render(story), /primary-fixed — укажите один цвет во всех темах .*#ABCDEF.*#ACDEFF/);
     }
@@ -367,8 +390,8 @@ test('Storybook читает готовый tokens.json при каждом от
     const before = sample(await render(stories.CustomBrand));
     assert.match(before, /<strong>21:1<\/strong>/);
     for (const name of ['light', 'dark']) {
-      sys.color.primary[name] = '#FFEEDD';
-      sys.color['on-primary'][name] = '#000000';
+      sys.color.primary.$value[name] = '#FFEEDD';
+      sys.color['on-primary'].$value[name] = '#000000';
     }
     const palette = await render(stories.Baseline);
     assert.match(label(palette), /color: black/);
@@ -381,7 +404,7 @@ test('Storybook читает готовый tokens.json при каждом от
 
   await t.test('Доступные темы и тема по умолчанию определяются по CSS', async () => {
     const sys = twoThemes();
-    for (const pair of Object.values(sys.color)) delete pair.light;
+    for (const pair of Object.values(sourcePalette(sys))) delete pair.light;
     const overview = await render(stories.Overview);
     assert.match(overview, /name="color-scheme" value="light" checked/);
     assert.doesNotMatch(overview, /<section data-scheme=/);
@@ -425,12 +448,12 @@ test('Storybook читает готовый tokens.json при каждом от
   await t.test('Продукт с одной темой', async () => {
     const sys = reset();
     for (const name of ['light', 'dark']) {
-      for (const [role, values] of Object.entries(sys.color)) {
-        sys.color[role] = { [name]: values.light ?? values.dark };
+      for (const [role, values] of Object.entries(sourcePalette(sys))) {
+        sys.color[role].$value = { [name]: values.light ?? values.dark };
       }
-      sys.color.primary[name] = '#123456';
-      sys.color['on-primary'][name] = '#FEDCBA';
-      applied.color = structuredClone(sys.color);
+      sys.color.primary.$value[name] = '#123456';
+      sys.color['on-primary'].$value[name] = '#FEDCBA';
+      applied.color = structuredClone(sourcePalette(sys));
       const custom = await render(stories.CustomBrand);
       const color = await render(stories.Color);
       const palette = await render(stories.Baseline);
@@ -453,12 +476,12 @@ test('Storybook читает готовый tokens.json при каждом от
     const sys = reset();
     sys.opacity.scrim = 37.5;
     sys.elevation.level2 = 4;
-    sys.shadow.level2 = [
+    sys.shadow.level2.$value = [
       { offsetX: 0, offsetY: 1.25, blur: 2.5, spread: 0, opacity: 19.5 },
       { offsetX: 0, offsetY: 2.5, blur: 8.75, spread: 2.5, opacity: 12 },
     ];
-    sys.shadow.level3[0].opacity = 19.5;
-    Object.assign(sys.shadow.level3[1], { spread: 5, opacity: 12 });
+    sys.shadow.level3.$value[0].opacity = 19.5;
+    Object.assign(sys.shadow.level3.$value[1], { spread: 5, opacity: 12 });
     const panel = 'var(--ds-sys-shadow-level2)';
     const depth = await render(stories.Elevation);
     assert.ok(depth.includes('level2</code></th><td>4</td>'));
@@ -511,8 +534,9 @@ test('Storybook читает готовый tokens.json при каждом от
     const sys = reset();
     const originalSpacing = await render(stories.Spacing);
     const rows = originalSpacing.match(/<tr>[\s\S]*?<\/tr>/g);
-    assert.equal(rows.filter(row => row.includes('spacing-value')).length, Object.keys(sys.measurement).length);
+    assert.equal(rows.filter(row => row.includes('spacing-value')).length, Object.keys(sys.measurement).length - 1);
     for (const [name, size] of Object.entries(sys.measurement)) {
+      if (name === '$type') continue;
       const id = 'ds.sys.measurement.' + name;
       const row = rows.find(html => html.includes('<code>' + name + '</code>'));
       const displayed = row?.match(/<span class="spacing-value">([^<]+)<\/span>/)?.[1];
@@ -555,8 +579,8 @@ test('Storybook читает готовый tokens.json при каждом от
     assert.ok(customIcons.includes('--size: calc(1.21875rem * var(--scale, 1))'));
     assert.ok(customIcons.includes('--inline-size: calc(1.21875rem * var(--scale, 1) * var(--text-scale, 1))'));
     await assert.rejects(render(stories.Icons, { iconPreviewSizes: [0] }), /iconPreviewSizes/);
-    sys.typescale['body-large']['line-height'] = 18;
-    sys.typescale.emphasized['body-large']['line-height'] = 18;
+    sys.typescale['body-large'].$value['line-height'] = 18;
+    sys.typescale.emphasized['body-large'].$value['line-height'] = 18;
     const shortLine = await render(stories.Icons, { iconPreviewSizes: [16, 18, 20] });
     assert.equal(shortLine.match(/Иконка выше строки \(18\)/g).length, 1);
     await render(stories.Screen);

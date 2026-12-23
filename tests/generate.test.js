@@ -8,7 +8,7 @@ import { join } from 'node:path';
 import test from 'node:test';
 import spacing from '../core/foundations/spacing/rules/spacing.rules.json' with { type: 'json' };
 import { foundations } from '../core/scripts/design.js';
-import { customScale, parameters } from './values.js';
+import { parameters } from './values.js';
 
 function project(t) {
   const cwd = mkdtempSync(join(tmpdir(), 'foundations-'));
@@ -246,7 +246,7 @@ test('Перестановки файлов и вложенных ключей �
   }
 });
 
-test('Общая проверка отклоняет старые ключи, ошибки пар, диапазонов и контраста', () => {
+test('Общая проверка отклоняет ключи с префиксом, ошибки пар, диапазонов и контраста', () => {
   const data = parameters();
   const parse = (name, values) => foundations[name](JSON.stringify(values));
   const { typography, colors, elevation, state } = data;
@@ -305,12 +305,6 @@ test('При неверном числе в стиле указано тольк
       message: `body-medium.${field} — укажите число`,
     });
   }
-  const styles = customScale();
-  const key = 'ds.sys.typescale.emphasized.body-medium';
-  styles[key].weight = '550';
-  assert.throws(() => foundations.typography(JSON.stringify(styles), 'ds'), {
-    message: `${key}.weight — укажите число`,
-  });
 });
 
 test('Замена удаляет только устаревшие результаты. Пустой и ошибочный ввод требуют явного исправления', t => {
@@ -501,4 +495,75 @@ test('При невозможности возврата прошлый набо
   const backup = join(path(temp), 'previous');
   assert.ok(message.includes(backup), message);
   assert.deepEqual(contents(backup), original);
+});
+
+test('Смена шага и масштаба тени обновляет только связанные группы', t => {
+  const { output, write, generate, read } = project(t);
+  const data = parameters();
+  for (const [name, values] of Object.entries(data)) write(name, values);
+  success(generate());
+  const before = contents(output);
+  write('spacing', { space100: 7.25 });
+  write('elevation', { ...data.elevation, shadowScale: 0.625 });
+  success(generate());
+  const after = contents(output);
+  assert.equal(read('spacing').sys.measurement.space150, 10.875);
+  assert.equal(read('elevation').sys.shadow.level2.$value[1].blur, 3.75);
+  for (const name of Object.keys(before)) {
+    if (!['spacing.json', 'elevation.json'].includes(name)) assert.deepEqual(before[name], after[name]);
+  }
+});
+
+test('Дубликаты в палитре и стилях сохраняют исходные файлы и результаты генерации', t => {
+  const { input, output, write, generate, check } = project(t);
+  const { colors, typography } = parameters();
+  write('colors', colors);
+  write('typography', typography);
+  success(generate());
+  const before = contents(output);
+  for (const [name, data, key] of [
+    ['colors', colors, 'primary'], ['typography', typography, 'body-medium'], ['typography', typography, 'weight'],
+  ]) {
+    write(name, JSON.stringify(data).replace(`"${key}":`, `"${key}":0,"${key}":`));
+    const source = contents(input);
+    for (const result of [check('foundations/'), generate()]) {
+      failure(result, new RegExp(key + ' повторяется'));
+      assert.deepEqual(contents(input), source);
+      assert.deepEqual(contents(output), before);
+    }
+    write(name, data);
+  }
+});
+
+test('Проверка и сборка сообщают об ошибках в каждой теме и сохраняют палитру и токены', t => {
+  const { path, write, generate, output, check } = project(t);
+  const data = parameters();
+  const { palette } = data.colors;
+  const { light, dark } = palette.themes;
+  const file = 'foundations/colors.json';
+  for (const themes of [{ light }, { dark }, { light, dark }]) {
+    palette.themes = structuredClone(themes);
+    write('colors', { palette });
+    const valid = check(file);
+    assert.equal(valid.status, 0, valid.stderr);
+    success(generate());
+    const previous = contents(output);
+    const errors = [];
+    for (const [theme, colors] of Object.entries(palette.themes)) {
+      colors['surface-bright'] = '#F0F0F0';
+      colors.caption = '#767676';
+      colors.focus = '#949494';
+      errors.push(`${theme} · caption на surface-bright — 3,99:1, минимум 4,5:1`,
+        `${theme} · focus на surface-bright — 2,66:1, минимум 3:1`);
+    }
+    write('colors', { palette });
+    const source = readFileSync(path(file));
+    for (const command of [() => check(file), generate]) {
+      const { status, stderr } = command();
+      assert.equal(status, 1, stderr);
+      for (const error of errors) assert.ok(stderr.includes(error), stderr);
+      assert.deepEqual(readFileSync(path(file)), source);
+      assert.deepEqual(contents(output), previous);
+    }
+  }
 });

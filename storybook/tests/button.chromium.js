@@ -5,15 +5,18 @@ import { join } from 'node:path';
 import { mkdtempSync, rmSync, writeFileSync, readFileSync } from 'node:fs';
 import test from 'node:test';
 import { PNG } from 'pngjs';
+import { readToken } from '../../tests/docs.js';
 import { contrast } from '../../core/foundations/colors/scripts/color-contrast.js';
 import { checkBorder, focusStart, focusEnd, focusDimensions } from './button-border.js';
 import { openStory, pixel, rgb } from './browser.js';
 
 const story = 'компоненты-кнопка--button';
 const tokens = JSON.parse(readFileSync('storybook-static/tokens.json'));
-const { color, state } = tokens.ds.sys;
-const spec = tokens.ds.comp.button;
-const read = ref => ref.slice(1, -1).split('.').reduce((data, key) => data[key], tokens);
+const values = JSON.parse(readFileSync('storybook-static/tokens.json'),
+  (key, node) => key === '$type' ? undefined : node?.$value ?? node);
+const { color, state } = values.ds.sys;
+const spec = values.ds.comp.button;
+const read = ref => readToken(tokens, ref.slice('{ds.'.length, -1));
 const sizes = { XS: spec.xsmall, S: spec.small, M: spec.medium };
 const opacity = key => state[key]['state-layer-opacity'] / 100;
 
@@ -128,7 +131,7 @@ test('Радиус меняется в обе стороны без сдвига
   assert.deepEqual(await add.evaluate(el => {
     const s = getComputedStyle(el);
     return [s.transitionProperty, s.transitionDuration, s.transitionTimingFunction];
-  }), ['border-radius', spec.motion.shape['duration-ms'] / 1000 + 's', spec.motion.shape.easing]);
+  }), ['border-radius', spec.motion.shape.duration / 1000 + 's', spec.motion.shape.easing]);
   await add.focus();
   for (const reducedMotion of ['no-preference', 'reduce']) {
     await page.emulateMedia({ reducedMotion });
@@ -757,6 +760,38 @@ test('07 · у нажатой кнопки сохраняется чистый �
         }
       }
       await page.keyboard.up('Space');
+    }
+  }
+});
+
+test('Кнопка S · кегль, строка и иконка меняются вместе, промежуток постоянен', async t => {
+  const page = await openStory(t, story);
+  const add = page.getByRole('button', { name: 'Добавить', exact: true });
+  for (const [style, size, line] of [['label-large', 14, 20], ['title-medium', 16, 24]]) {
+    if (style !== 'label-large') {
+      const folder = mkdtempSync(join(tmpdir(), 'button-style-'));
+      t.after(() => rmSync(folder, { recursive: true, force: true }));
+      const data = structuredClone(tokens);
+      data.ds.comp.button.small['label-text'] = `{ds.sys.typescale.${style}}`;
+      const input = join(folder, 'tokens.json');
+      const output = join(folder, 'tokens.css');
+      writeFileSync(input, JSON.stringify(data));
+      execFileSync(process.execPath, ['web/build.js', input, output]);
+      await page.route('**/tokens.css', route => route.fulfill({ path: output, contentType: 'text/css' }));
+      await page.route('**/tokens.json', route => route.fulfill({ json: data }));
+      await page.reload();
+    }
+    for (const [root, local] of [[1, 1], [0.75, 1], [2, 1], [1, 0.75], [1, 2], [0.75, 2]]) {
+      const actual = await add.evaluate((el, [root, local]) => {
+        document.documentElement.style.fontSize = root * 100 + '%';
+        el.style.setProperty('--text-scale', local);
+        const text = getComputedStyle(el);
+        const icon = getComputedStyle(el.querySelector('.icon'));
+        const gap = getComputedStyle(el.querySelector('.content')).columnGap;
+        return [text.fontSize, text.lineHeight, icon.width, icon.height, gap].map(parseFloat);
+      }, [root, local]);
+      const factor = root * local;
+      assert.deepEqual(actual, [size * factor, line * factor, line * factor, line * factor, 8], `${style} · ${root} × ${local}`);
     }
   }
 });

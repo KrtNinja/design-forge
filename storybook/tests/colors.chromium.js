@@ -5,7 +5,8 @@ import { PNG } from 'pngjs';
 import { openStory, pixel, rgb } from './browser.js';
 import { contrast, formatContrast } from '../../core/foundations/colors/scripts/color-contrast.js';
 
-const { color } = JSON.parse(readFileSync('storybook-static/tokens.json')).ds.sys;
+const { $type, ...palette } = JSON.parse(readFileSync('storybook-static/tokens.json')).ds.sys.color;
+const color = Object.fromEntries(Object.entries(palette).map(([role, token]) => [role, token.$value]));
 const surfaces = ['surface', 'surface-dim', 'surface-bright', 'surface-container-lowest',
   'surface-container-low', 'surface-container', 'surface-container-high', 'surface-container-highest'];
 const roles = ['on-surface', 'on-surface-variant', 'link', 'caption', 'outline', 'focus'];
@@ -76,7 +77,7 @@ test('Образцы и контраст следуют CSS, подписи — 
 
   await page.unroute('**/tokens.css');
   const tokens = JSON.parse(readFileSync('storybook-static/tokens.json'));
-  tokens.ds.sys.color = changed;
+  tokens.ds.sys.color.link.$value = changed.link;
   await page.route('**/tokens.json', route => route.fulfill({ json: tokens }));
   await page.reload();
   await checkSurface(page, 'light', 'surface-dim', color, changed);
@@ -144,4 +145,15 @@ test('Три новых контейнера статусов показываю
       assert.equal(await card.locator('output').innerText(), 'Контраст ' + formatContrast(contrast(fg, bg), { minimum: 4.5 }));
     }
   }
+});
+
+test('Локальная правка цвета тени меняет тень диалога, сброс возвращает исходную', async t => {
+  const page = await openStory(t, 'стили-цвет--color');
+  const panel = page.locator('.effect-editor:visible');
+  const shadow = () => panel.locator('.effect-window').evaluate(el => getComputedStyle(el).boxShadow);
+  const before = await shadow();
+  await panel.locator('[name=shadow]').fill('#2468ac');
+  assert.notEqual(await shadow(), before);
+  await panel.getByRole('button', { name: 'Сбросить' }).click();
+  assert.equal(await shadow(), before);
 });

@@ -3,12 +3,13 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build-tokens": "node core/scripts/build.js example-design/foundations/ example-design/tokens.json && node web/build.js example-design/tokens.json web/tokens.css",
+    "build-tokens": "node build-tokens.js",
     "storybook": "storybook dev -p 6006",
     "prebuild-storybook": "node --test storybook/tests/*.test.js",
     "build-storybook": "storybook build",
     "test:button": "node --test --test-concurrency=1 storybook/tests/button.chromium.js storybook/tests/button-sensitivity.chromium.js",
-    "test:colors": "node --test storybook/tests/colors.chromium.js"
+    "test:colors": "node --test storybook/tests/colors.chromium.js",
+    "test:tokens": "node --test storybook/tests/tokens.chromium.js"
   },
   "devDependencies": {
     "@storybook/addon-docs": "11.0.3",

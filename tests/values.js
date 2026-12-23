@@ -2,7 +2,7 @@ import colors from '../core/foundations/colors/rules/colors.rules.json' with { t
 import typeRoles from '../core/foundations/typography/rules/typography-roles.json' with { type: 'json' };
 import { scaleRules } from '../core/scripts/design.js';
 
-const typeRules = scaleRules('typography', 'ds');
+const typeRules = scaleRules('typography');
 
 export function customPalette() {
   const light = {};
@@ -20,15 +20,13 @@ export function customScale() {
     display: [52, 42, 34], headline: [31, 27, 24], title: [21, 18, 15],
     body: [17, 15, 13], label: [15, 13, 12],
   };
-  const { base, emphasized } = typeRules.variants;
   const tokens = {};
   for (const role of Object.keys(typeRoles)) {
     for (const [i, level] of typeRules.sizesDescending.entries()) {
       const size = sizes[role][i];
-      const key = `${role}-${level}`;
-      const metrics = { size, 'line-height': size + 7 };
-      tokens[`${base.prefix}.${key}`] = { ...metrics, weight: 400, tracking: -0.1 };
-      tokens[`${emphasized.prefix}.${key}`] = { ...metrics, weight: 700, tracking: 0.1255 };
+      tokens[`${role}-${level}`] = {
+        size, 'line-height': size + 7, weight: 400, tracking: -0.1, emphasized: { weight: 700, tracking: 0.1255 },
+      };
     }
   }
   return tokens;

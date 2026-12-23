@@ -42,8 +42,19 @@ function readScheme(prefix) {
   return scheme;
 }
 
-function named(group, prefix) {
-  return Object.fromEntries(Object.entries(group).map(([name, value]) => [prefix + name, value]));
+// Для подписей берём только готовые значения. Путь может проходить
+// через несколько ссылок и оканчиваться полем стиля.
+function value(tokens, node) {
+  while (true) {
+    node = node?.$value ?? node;
+    if (typeof node !== 'string' || !node.startsWith('{')) return node;
+    node = node.slice(1, -1).split('.').reduce((data, key) => value(tokens, data)[key], tokens);
+  }
+}
+
+function labels(tokens, group, prefix = '') {
+  return Object.fromEntries(Object.entries(group).filter(([name]) => name !== '$type')
+    .map(([name, node]) => [prefix + name, value(tokens, node)]));
 }
 
 export async function loadDesign() {
@@ -57,11 +68,16 @@ export async function loadDesign() {
   if (!sys) throw new Error(`В tokens.json нет ${prefix}.sys`);
   const scheme = readScheme(prefix);
   const { emphasized, ...base } = sys.typescale;
+  const bySize = group => Object.fromEntries(Object.entries(labels(tokens, group))
+    .sort(([, a], [, b]) => (a === 'full' ? Infinity : a) - (b === 'full' ? Infinity : b)));
   return {
-    tokens, prefix, web, scheme, themes: colorThemes(scheme), sourceColors: sys.color,
-    type: { ...named(base, `${prefix}.sys.typescale.`), ...named(emphasized, `${prefix}.sys.typescale.emphasized.`) },
-    spacing: sys.measurement,
-    radii: sys.shape.corner,
-    depth: { elevation: sys.elevation, shadow: sys.shadow, opacity: sys.opacity },
+    prefix, web, scheme, themes: colorThemes(scheme), sourceColors: labels(tokens, sys.color),
+    button: tokens[prefix].comp?.button, read: node => value(tokens, node),
+    type: { ...labels(tokens, base, `${prefix}.sys.typescale.`), ...labels(tokens, emphasized, `${prefix}.sys.typescale.emphasized.`) },
+    spacing: bySize(sys.measurement),
+    radii: bySize(sys.shape.corner),
+    depth: {
+      elevation: labels(tokens, sys.elevation), shadow: labels(tokens, sys.shadow), opacity: labels(tokens, sys.opacity),
+    },
   };
 }

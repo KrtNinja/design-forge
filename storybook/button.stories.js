@@ -119,9 +119,8 @@ function wireButton(button, count) {
   button.onclick = count;
 }
 
-function details(size, { tokens, prefix }) {
-  const data = tokens[prefix].comp.button[sizes[size]];
-  const read = ref => ref.slice(1, -1).split('.').reduce((node, key) => node[key], tokens);
+function details(size, { button, read }) {
+  const data = button[sizes[size]];
   const normal = read(data.container.shape);
   const pressed = read(data.pressed.container.shape);
   const start = read(data['leading-space']);

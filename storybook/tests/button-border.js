@@ -7,7 +7,7 @@ const focus = ds.sys.state['focus-indicator'];
 export const focusDimensions = [focus.thickness + 'px', focus['outer-offset'] + 'px'];
 export const focusStart = Math.round(focus['outer-offset']);
 export const focusEnd = focusStart + Math.max(1, Math.floor(focus.thickness));
-const border = Math.max(1, Math.floor(ds.comp.button.small.outlined.outline.width));
+const border = Math.max(1, Math.floor(ds.comp.button.small.outlined.outline.width.$value));
 
 // Нулевая точка каждой шкалы — первый пиксель снаружи кнопки.
 export function checkBorder(image, box, focused, reason) {
