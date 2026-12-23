@@ -1,4 +1,4 @@
-name: Токены базового примера
+name: Токены базового примера и отдельного проекта
 
 on:
   pull_request:
@@ -19,4 +19,8 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: 24
+      - name: Проверить исключение результатов генерации из Git
+        run: |
+          git check-ignore --no-index example-design/tokens/generated/spacing.json
+          test -z "$(git ls-files -- example-design/tokens/generated/)"
       - run: node --test storybook/tests/tokens.test.js

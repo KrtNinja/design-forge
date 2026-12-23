@@ -1,7 +1,7 @@
 function checkStyle(id, style, rules) {
-  const { size, 'line-height': line, weight, tracking } = style;
-  if (![size, line, weight, tracking].every(Number.isFinite)) {
-    throw new Error(`${id} — укажите числа для size, line-height, weight и tracking`);
+  const { size, 'line-height': line, weight } = style;
+  for (const key of ['size', 'line-height', 'weight', 'tracking']) {
+    if (!Number.isFinite(style[key])) throw new Error(`${id}.${key} — укажите число`);
   }
   for (const key of rules.positive) {
     if (style[key] <= 0) throw new Error(`${id} — ${key} должен быть больше нуля`);
@@ -21,8 +21,14 @@ function checkEmphasis(id, style, baseId, original, { sameAsBase, greaterThanBas
   }
 }
 
-export function typeScale(tokens, roles, rules) {
+export function typeScale(data, roles, rules) {
   const { base, emphasized } = rules.variants;
+  const tokens = expandStyles(data, rules);
+  function sourceName(id) {
+    const key = id.split('.').at(-1);
+    return id.startsWith(emphasized.prefix + '.') ? key + '.emphasized' : key;
+  }
+
   const unused = new Set(Object.keys(tokens));
   const groups = [];
 
@@ -35,15 +41,16 @@ export function typeScale(tokens, roles, rules) {
         const id = `${prefix}.${key}`;
         const name = descriptions[size];
         if (typeof name !== 'string' || !name.trim()) throw new Error(`Укажите назначение ${id} в typography-roles.json`);
-        if (!unused.delete(id)) throw new Error(`Проверьте наличие и уникальность ${id} в шкале`);
+        const field = sourceName(id);
+        if (!unused.delete(id)) throw new Error(`Проверьте наличие и уникальность ${field} в шкале`);
         const style = tokens[id] ?? {};
-        checkStyle(id, style, rules);
+        checkStyle(field, style, rules);
         if (previous && style.size >= previous.style.size) {
-          throw new Error(`${id} — кегль должен быть меньше, чем у ${previous.id}`);
+          throw new Error(`${field} — кегль должен быть меньше, чем у ${sourceName(previous.id)}`);
         }
         if (prefix === emphasized.prefix) {
           const baseId = `${base.prefix}.${key}`;
-          checkEmphasis(id, style, baseId, tokens[baseId], emphasized);
+          checkEmphasis(field, style, sourceName(baseId), tokens[baseId], emphasized);
         }
         previous = { id, name, style };
         styles.push(previous);
@@ -51,6 +58,42 @@ export function typeScale(tokens, roles, rules) {
     }
     groups.push({ prefix, label, styles });
   }
-  if (unused.size) throw new Error(`Нет роли для ${[...unused].join(', ')}`);
+  if (unused.size) throw new Error(`Нет роли для ${[...unused].map(sourceName).join(', ')}`);
   return groups;
+}
+
+function checkFields(id, style, allowed) {
+  if (!style || typeof style !== 'object' || Array.isArray(style)) throw new Error(`${id} — нужен объект`);
+  for (const key of Object.keys(style)) {
+    if (!allowed.includes(key)) {
+      throw new Error(`${id}.${key} — проверьте написание. Допустимые поля — ${allowed.join(', ')}`);
+    }
+  }
+}
+
+function expandStyles(pairs, { variants }) {
+  const styles = {};
+  for (const [key, style] of Object.entries(pairs)) {
+    if (key.includes('.')) throw new Error(`${key} — используйте короткое имя пары, например body-medium`);
+    checkFields(key, style, ['size', 'line-height', 'weight', 'tracking', 'emphasized', 'comment']);
+    const { emphasized, ...base } = style;
+    checkFields(`${key}.emphasized`, emphasized, ['weight', 'tracking', 'comment']);
+    if (!Object.hasOwn(emphasized, 'weight')) throw new Error(`Добавьте ${key}.emphasized.weight`);
+    styles[`${variants.base.prefix}.${key}`] = base;
+    styles[`${variants.emphasized.prefix}.${key}`] = { ...base, ...emphasized };
+  }
+  return styles;
+}
+
+function textStyles({ styles }) {
+  const tokens = {};
+  for (const { id, style } of styles) {
+    const { size, 'line-height': line, weight, tracking } = style;
+    tokens[id.split('.').at(-1)] = { $value: { size, 'line-height': line, weight, tracking } };
+  }
+  return tokens;
+}
+
+export function typographyTokens([base, emphasized]) {
+  return { typescale: { $type: 'typography', ...textStyles(base), emphasized: textStyles(emphasized) } };
 }

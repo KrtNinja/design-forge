@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { cpSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import test from 'node:test';
-import { checkDocs, checkHandoff, checkLinks, markdownLinks } from '../../tests/docs.js';
+import { checkButtonCriteria, checkDocs, checkLinks, checkHandoff } from '../../tests/docs.js';
 import web from '../config/web.json' with { type: 'json' };
 import { drawings } from '../web.js';
 
@@ -16,21 +16,6 @@ const projectDocs = [
 test('Ссылки, команды и названия в документах проекта, примера и демонстрации', () => {
   checkDocs(projectDocs);
   checkLinks(resolve('.'), projectDocs);
-});
-
-function commonArticle(folder, path) {
-  const text = readFileSync(join(folder, path), 'utf8').replaceAll('\r\n', '\n');
-  if (path !== 'README.md') return text;
-  const product = /^## Темы и ресурсы\n[\s\S]*?(?=^## )/m;
-  assert.match(text, product, folder);
-  return text.replace(product, '');
-}
-
-test('Общие статьи примера совпадают с шаблонами ядра', () => {
-  for (const path of readdirSync('core/docs', { recursive: true })) {
-    if (!path.endsWith('.md')) continue;
-    assert.equal(commonArticle('example-design/docs', path), commonArticle('core/docs', path), path);
-  }
 });
 
 function handoff(t) {
@@ -72,27 +57,19 @@ function fontWeightRange(font) {
 }
 
 function checkExample(root) {
-  const tokens = checkHandoff(root);
-  const index = readFileSync(join(root, 'docs/README.md'), 'utf8');
-  const { color, typescale } = tokens.ds.sys;
-  const themes = Object.keys(color.primary).sort();
-  const listed = [...index.matchAll(/`(light|dark)`/g)].map(match => match[1]);
-  assert.deepEqual([...new Set(listed)].sort(), themes);
-
-  const links = markdownLinks(index);
-  const button = 'components/button/README.md';
-  assert.ok(links.has(button), button);
   const resources = [...drawings.map(name => `icons/${name}.svg`), `fonts/${web.fontFile}`, 'fonts/OFL.txt'];
-  for (const path of resources) {
-    assert.ok(links.has(`../resources/${path}`), path);
-    assert.ok(readFileSync(join(root, 'resources', path)).length > 0, path);
-  }
+  const tokens = checkHandoff(root, { resources });
+  const product = tokens[Object.keys(tokens)[0]];
+  assert.ok(product.comp?.button, 'comp.button');
+  checkButtonCriteria(root);
+  const { typescale } = product.sys;
+  const index = readFileSync(join(root, 'docs/README.md'), 'utf8');
   assert.ok(index.includes(web.font));
   const range = fontWeightRange(readFileSync(join(root, 'resources/fonts', web.fontFile)));
   assert.deepEqual(range, web.fontWeightRange, web.fontFile);
   const [min, max] = range;
-  const { emphasized, ...base } = typescale;
-  const weights = new Set([...Object.values(base), ...Object.values(emphasized)].map(style => style.weight));
+  const { $type, emphasized, ...base } = typescale;
+  const weights = new Set([...Object.values(base), ...Object.values(emphasized)].map(style => style.$value.weight));
   for (const weight of weights) {
     assert.ok(index.includes(`(${weight})`), `${web.font} ${weight}`);
     assert.ok(weight >= min && weight <= max, `${web.font} ${weight}`);
@@ -110,22 +87,25 @@ test('В переданной копии доступны все статьи, �
 });
 
 for (const theme of ['light', 'dark']) {
-  test(`Передача с одной темой ${theme} допускает обе иллюстрации путей в справочнике`, t => {
+  test(`Передача с темой ${theme} отклоняет неверное оглавление и пути с именем темы`, t => {
     const root = handoff(t);
     const json = join(root, 'tokens.json');
     const tokens = JSON.parse(readFileSync(json));
-    const { color } = tokens.ds.sys;
-    for (const [role, pair] of Object.entries(color)) {
-      color[role] = { [theme]: pair[theme] ?? pair.light ?? pair.dark };
-    }
-    writeFileSync(json, JSON.stringify(tokens));
+    writeFileSync(json, JSON.stringify(tokens, (key, value) => {
+      if (key !== '$value' || typeof value !== 'object' || !('light' in value || 'dark' in value)) return value;
+      return { [theme]: value[theme] ?? value.light ?? value.dark };
+    }));
     const file = join(root, 'docs/README.md');
-    const index = readFileSync(file, 'utf8').replace(/`(light|dark)`/g, '`' + theme + '`');
+    const index = readFileSync(file, 'utf8').replace(/`(light|dark)`/g, '`' + theme + '`') + '\n`OFL.txt`';
     writeFileSync(file, index);
     checkExample(root);
 
     const other = theme === 'light' ? 'dark' : 'light';
-    writeFileSync(file, index + '\n`ds.sys.color.primary.' + other + '`');
+    for (const wrong of [index.replaceAll('`' + theme + '`', ''), index + '\n`' + other + '`']) {
+      writeFileSync(file, wrong);
+      assert.throws(() => checkExample(root), /Темы в оглавлении/);
+    }
+    writeFileSync(file, index + '\n`sys.color.primary.' + other + '`');
     assert.throws(() => checkExample(root), /color\.primary\./);
   });
 }
@@ -138,6 +118,22 @@ test('Повреждённый файл шрифта не проходит пр�
     writeFileSync(path, broken);
     assert.throws(() => checkExample(root), error => error.message.includes(web.fontFile));
   }
+});
+
+test('Для добавленного компонента нужны статья и ссылка в оглавлении', t => {
+  const root = handoff(t);
+  const json = join(root, 'tokens.json');
+  const tokens = JSON.parse(readFileSync(json));
+  Object.values(tokens)[0].comp.notice = { $type: 'duration', fade: 150 };
+  writeFileSync(json, JSON.stringify(tokens));
+  assert.throws(() => checkExample(root), /components\/notice/);
+  const folder = join(root, 'docs/components/notice');
+  mkdirSync(folder);
+  writeFileSync(join(folder, 'README.md'), 'В [токенах](../../../tokens.json) найдите `comp.notice.fade`.');
+  assert.throws(() => checkExample(root), /components\/notice/);
+  const index = join(root, 'docs/README.md');
+  writeFileSync(index, readFileSync(index, 'utf8') + '\n[Метка](components/notice/README.md)');
+  checkExample(root);
 });
 
 for (const file of ['icons/clock.svg', `fonts/${web.fontFile}`]) {
@@ -161,11 +157,11 @@ test('Проверка замечает выход за пределы пере�
     [text.replace(clock, '<!--' + clock + '-->'), /clock\.svg/],
     [text.replace(guide, guide.slice(1)), /tokens\/README\.md/],
     [text + '\n`ds.ssy.measurement.space100`', /ds\.ssy/],
-    [text + '\n`ds.sys.typescale.unknown`', /typescale\.unknown/],
-    [text + '\n`ds.sys.shadow..level2`', /shadow\.\.level2/],
-    [text + '\n`ds.sys.shadow`', /ds\.sys\.shadow/],
-    [text + '\n`ds.sys.color.prímary`', /prímary/],
-    [text + '\n`ds.sys.color.constructor`', /color\.constructor/],
+    [text + '\n`sys.typescale.unknown`', /typescale\.unknown/],
+    [text + '\n`sys.shadow..level2`', /shadow\.\.level2/],
+    [text + '\n`sys.shadow`', /sys\.shadow/],
+    [text + '\n`sys.color.prímary`', /prímary/],
+    [text + '\n`sys.color.constructor`', /color\.constructor/],
   ]) {
     writeFileSync(path, changed);
     assert.throws(() => checkExample(root), error);
@@ -182,7 +178,7 @@ test('Кнопка доступна из оглавления, имена в с�
   writeFileSync(index, original);
   const file = join(root, 'docs', spec);
   const text = readFileSync(file, 'utf8');
-  for (const name of ['ds.sys.color.primary.light', 'ds.sys.shadow.level1.0', 'ds.sys.measurement.space999']) {
+  for (const name of ['sys.color.primary.light', 'sys.shadow.level1.0', 'sys.measurement.space999']) {
     writeFileSync(file, text + '\n`' + name + '`');
     assert.throws(() => checkExample(root), error => error.message.includes(name));
   }

@@ -11,7 +11,7 @@ const number = new Intl.NumberFormat('ru-RU', { maximumSignificantDigits: 21, us
 
 function showScale({ type, web, prefix }) {
   const variants = Object.values(typeVariants).map(({ prefix: path, label }, index) => {
-    const group = path.replace(/^ds\./, prefix + '.');
+    const group = `${prefix}.${path}`;
     const rows = Object.entries(roles).flatMap(([role, sizes]) => Object.entries(sizes).map(([size, name]) => {
       const id = `${group}.${role}-${size}`;
       const style = type[id];

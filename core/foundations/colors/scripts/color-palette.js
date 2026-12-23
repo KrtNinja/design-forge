@@ -46,3 +46,11 @@ export function paletteIssues(themes, scheme) {
   });
   return issues.concat(themes.flatMap(theme => contrastIssues(theme, scheme)));
 }
+
+export function colorTokens({ roles, themes }) {
+  const color = { $type: 'color' };
+  for (const role of roles) {
+    color[role] = { $value: Object.fromEntries(themes.map(({ name, colors }) => [name, colors[role]])) };
+  }
+  return { color };
+}

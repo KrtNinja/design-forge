@@ -2,13 +2,19 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { execFileSync } from 'node:child_process';
 import { readFileSync, readdirSync } from 'node:fs';
-import type from '../../example-design/foundations/typography.json' with { type: 'json' };
+import pairs from '../../example-design/foundations/typography.json' with { type: 'json' };
 import web from '../config/web.json' with { type: 'json' };
 import { primaryTextRoles } from '../color-palette.js';
 
-for (const topic of ['colors', 'typography', 'spacing', 'shape', 'elevation']) {
+const type = {};
+for (const [name, { emphasized, ...base }] of Object.entries(pairs)) {
+  type['ds.sys.typescale.' + name] = base;
+  type['ds.sys.typescale.emphasized.' + name] = { ...base, ...emphasized };
+}
+
+for (const topic of ['colors', 'typography', 'spacing', 'shape', 'elevation', 'state']) {
   test(`Ядро проверяет файл оформления ${topic}.json`, () => {
-    execFileSync(process.execPath, ['core/scripts/check.js', topic, `example-design/foundations/${topic}.json`]);
+    execFileSync(process.execPath, ['core/scripts/check.js', `example-design/foundations/${topic}.json`]);
   });
 }
 
@@ -19,16 +25,17 @@ test('Команда svg проверяет все рисунки набора',
 
 test('Токены базового примера содержат цвета всех тем и оба варианта каждого стиля', () => {
   const tokens = JSON.parse(readFileSync('example-design/tokens.json', 'utf8'));
-  const { color } = tokens.ds.sys;
+  const { $type, ...color } = tokens.ds.sys.color;
+  assert.equal($type, 'color');
   const { palette } = JSON.parse(readFileSync('example-design/foundations/colors.json', 'utf8'));
   for (const [theme, colors] of Object.entries(palette.themes)) {
     assert.deepEqual(Object.keys(color).sort(), Object.keys(colors).sort());
-    for (const [role, hex] of Object.entries(colors)) assert.equal(color[role][theme], hex);
+    for (const [role, hex] of Object.entries(colors)) assert.equal(color[role].$value[theme], hex);
   }
   for (const [id, style] of Object.entries(type)) {
     const value = id.split('.').reduce((group, key) => group[key], tokens);
     const { size, 'line-height': line, weight, tracking } = style;
-    assert.deepEqual(value, { size, 'line-height': line, weight, tracking }, id);
+    assert.deepEqual(value.$value, { size, 'line-height': line, weight, tracking }, id);
   }
 });
 
@@ -52,6 +59,7 @@ test('Все параметры текста из шкалы передаютс�
     const prefix = '--' + id.replaceAll('.', '-');
     assert.ok(css.includes(`${prefix}-size: ${size / 16}rem;`), id);
     assert.ok(css.includes(`${prefix}-line-height: calc(${line} / ${size});`), id);
+    assert.ok(css.includes(`${prefix}-line-height-length: ${line / 16}rem;`), id);
     assert.ok(css.includes(`${prefix}-weight: ${weight};`), id);
     assert.ok(css.includes(`${prefix}-tracking: calc(${tracking}em / ${size});`), id);
   }

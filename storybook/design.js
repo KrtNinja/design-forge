@@ -8,7 +8,7 @@ import web from './config/web.json' with { type: 'json' };
 function readColors(name, roles, prefix) {
   const scope = document.createElement('div');
   scope.hidden = true;
-  scope.dataset.scheme = name;
+  scope.style.colorScheme = name;
   scope.style.forcedColorAdjust = 'none';
   const samples = roles.map(role => {
     const sample = document.createElement('span');
@@ -42,8 +42,19 @@ function readScheme(prefix) {
   return scheme;
 }
 
-function named(group, prefix) {
-  return Object.fromEntries(Object.entries(group).map(([name, value]) => [prefix + name, value]));
+// Для подписей берём только готовые значения. Путь может проходить
+// через несколько ссылок и оканчиваться полем стиля.
+function value(tokens, node) {
+  while (true) {
+    node = node?.$value ?? node;
+    if (typeof node !== 'string' || !node.startsWith('{')) return node;
+    node = node.slice(1, -1).split('.').reduce((data, key) => value(tokens, data)[key], tokens);
+  }
+}
+
+function labels(tokens, group, prefix = '') {
+  return Object.fromEntries(Object.entries(group).filter(([name]) => name !== '$type')
+    .map(([name, node]) => [prefix + name, value(tokens, node)]));
 }
 
 export async function loadDesign() {
@@ -56,12 +67,21 @@ export async function loadDesign() {
   const sys = tokens[prefix]?.sys;
   if (!sys) throw new Error(`В tokens.json нет ${prefix}.sys`);
   const scheme = readScheme(prefix);
+  const sourceColors = labels(tokens, sys.color);
+  for (const [role, color] of Object.entries(sourceColors)) {
+    sourceColors[role] = typeof color === 'string' ? { light: color, dark: color } : labels(tokens, color ?? {});
+  }
   const { emphasized, ...base } = sys.typescale;
+  const bySize = group => Object.fromEntries(Object.entries(labels(tokens, group))
+    .sort(([, a], [, b]) => (a === 'full' ? Infinity : a) - (b === 'full' ? Infinity : b)));
   return {
-    prefix, web, scheme, themes: colorThemes(scheme), sourceColors: sys.color,
-    type: { ...named(base, `${prefix}.sys.typescale.`), ...named(emphasized, `${prefix}.sys.typescale.emphasized.`) },
-    spacing: sys.measurement,
-    radii: sys.shape.corner,
-    depth: { elevation: sys.elevation, shadow: sys.shadow, opacity: sys.opacity },
+    prefix, web, scheme, themes: colorThemes(scheme), sourceColors,
+    button: tokens[prefix].comp?.button, read: node => value(tokens, node),
+    type: { ...labels(tokens, base, `${prefix}.sys.typescale.`), ...labels(tokens, emphasized, `${prefix}.sys.typescale.emphasized.`) },
+    spacing: bySize(sys.measurement),
+    radii: bySize(sys.shape.corner),
+    depth: {
+      elevation: labels(tokens, sys.elevation), shadow: labels(tokens, sys.shadow), opacity: labels(tokens, sys.opacity),
+    },
   };
 }

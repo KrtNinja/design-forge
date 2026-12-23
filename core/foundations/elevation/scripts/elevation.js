@@ -68,3 +68,15 @@ export function elevationScale(settings, { levels }) {
   }
   return { elevation, shadow, opacity: { scrim: scrimOpacity } };
 }
+
+export function elevationTokens({ elevation, shadow, opacity }) {
+  const shadows = { $type: 'shadow' };
+  for (const [level, layers] of Object.entries(shadow)) {
+    shadows[level] = { $value: layers.map(layer => ({ ...layer, color: '{sys.color.shadow}' })) };
+  }
+  return {
+    elevation: { $type: 'dimension', ...elevation },
+    shadow: shadows,
+    opacity: { $type: 'opacity', ...opacity },
+  };
+}

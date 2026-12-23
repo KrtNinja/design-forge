@@ -26,3 +26,7 @@ export function spacingScale(settings, { prefix, percentages }) {
   }
   return tokens;
 }
+
+export function spacingTokens(scale) {
+  return { measurement: { $type: 'dimension', ...scale } };
+}
