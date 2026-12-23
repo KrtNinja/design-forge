@@ -257,6 +257,7 @@ test('Общая проверка отклоняет ключи с префик�
     [{ emphasized: undefined }, /emphasized/], [{ emphasized: {} }, /weight/],
     [{ emphasized: { weight: 400 } }, /weight/], [{ emphasized: { weight: 1001 } }, /weight/],
     [{ emphasized: { weight: 500, tracking: null } }, /tracking/],
+    [{ emphasized: { weight: 500, trackng: 0 } }, /body-medium\.emphasized\.trackng.*weight.*tracking.*comment/],
     [{ emphasized: { weight: 500, size: 14 } }, /size/],
     [{ emphasized: { weight: 500, 'line-height': 20 } }, /line-height/],
     [{ emphasized: { weight: 500, unknown: 1 } }, /unknown/],

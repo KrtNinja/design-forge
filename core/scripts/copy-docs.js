@@ -1,9 +1,14 @@
 import { lstatSync, mkdirSync, readdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, sep } from 'node:path';
-import { isPrefix } from './parse-tokens.js';
+import { isPrefix, parseTokens } from './parse-tokens.js';
 
 const core = join(import.meta.dirname, '..');
 const exists = file => lstatSync(file, { throwIfNoEntry: false });
+
+function usesState(value) {
+  if (typeof value === 'string') return value.startsWith('{sys.state.') && value.endsWith('}');
+  return value !== null && typeof value === 'object' && Object.values(value).some(usesState);
+}
 
 function copyDocs(directory, names) {
   // Убираем только конечные точки. Переход через ссылку и «..» разрешаем на диске.
@@ -23,7 +28,7 @@ function copyDocs(directory, names) {
     }
     const data = readFileSync(file, 'utf8');
     files.set(`tokens/comp/${name}.json`, data);
-    if (data.includes('{sys.state.')) {
+    if (usesState(parseTokens(data, file))) {
       files.set('foundations/state.json', readFileSync(join(core, 'foundations/state/state.json'), 'utf8'));
     }
   }

@@ -70,6 +70,20 @@ test('Копирование в новую и пустую папки не чи�
   assert.deepEqual(contents(cwd), outside);
 });
 
+test('Ссылки на состояния учитываются по значению, запись шаблона сохраняется', t => {
+  const { path, read, write, run } = project(t);
+  const source = 'core/components/button.json';
+  const escaped = read(source).replaceAll('{sys.state.', '\\u007bsys.state.');
+  write(source, escaped);
+  run('copy-docs', 'escaped', 'button');
+  assert.equal(read('escaped/' + buttonFile), escaped);
+  assert.equal(read('escaped/foundations/state.json'), read('core/foundations/state/state.json'));
+
+  write(source, { comp: { button: { delay: { $type: 'duration', $value: 50 } } } });
+  run('copy-docs', 'plain', 'button');
+  assert.ok(!existsSync(path('plain/foundations/state.json')));
+});
+
 test('Копирование отклоняет ссылку вместо папки и проверяет фактический путь при переходе через ..', {
   skip: process.platform === 'win32',
 }, t => {

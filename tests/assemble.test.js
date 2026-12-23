@@ -274,6 +274,27 @@ test('При другом входе в базовый цикл роль не с
   assert.equal(messages.trim().split('\n').length, 1, messages);
 });
 
+test('Ключ role за пределами comp не меняет смысл произвольной группы', t => {
+  const { input, build } = project(t);
+  const brand = { ui: { text: { role: { link: { ink: typed('color', '#123456') } } } } };
+  input({ brand });
+  assert.deepEqual(build(), { ds: { brand } });
+});
+
+test('Общие участки двух базовых циклов не делают роль источником ошибки', t => {
+  const { input, assemble, build, read } = project(t);
+  input({ g: { a: typed('color', '#123456') } });
+  build();
+  const previous = read();
+  input({
+    comp: { tag: { big: { value: '{g.a}', role: { blue: { value: typed('color', '#0000FF') } } } } },
+    g: { $type: 'color', c: '{g.a}', b: '{g.c}', a: { $value: { light: '{g.b}', dark: '{g.c}' } } },
+  });
+  const messages = failure(assemble(), /g\.a → g\.b → g\.c → g\.a/, /g\.a → g\.c → g\.a/);
+  assert.doesNotMatch(messages, /при выборе/);
+  assert.equal(read(), previous);
+});
+
 test('Роль меняет стиль целиком. Прямая ссылка на роль сохраняется, ссылка на поле следует за стилем', t => {
   const { input, build, assemble } = project(t);
   const typography = { $type: 'typography', body: { $value: style }, bold: { $value: { ...style, weight: 700 } } };
@@ -301,7 +322,7 @@ test('Применяются все замены одной роли вмест�
   success(assemble('--check'));
   first.role.warn.y = '{comp.a.first.x}';
   input({ comp: { a: { first }, b: { second } } });
-  failure(assemble(), /цикл.*role.warn.x.*role.warn.y/);
+  failure(assemble(), /цикл.*role.warn.x.*role.warn.y.*при выборе comp\.a\.first\.role\.warn/);
 });
 
 test('Роль не может превратить постоянный цвет внутри темы в тематический', t => {
