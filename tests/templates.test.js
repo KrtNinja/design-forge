@@ -186,6 +186,11 @@ test('Кнопка сохраняет 18 значений, 164 ссылки и 1
     assert.equal(style.container.color, `{sys.color.${background}}`, variant + '.container.color');
     assert.equal(style['label-text'].color, `{sys.color.${label}}`, variant + '.label-text.color');
     assert.deepEqual(style.disabled.container.opacity, typed('opacity', 12), variant + '.disabled.container.opacity');
+    for (const [name, role] of Object.entries(style.role)) {
+      if (!role.container) continue;
+      assert.notEqual(role.container.color, role['label-text'].color,
+        `${variant}.role.${name} — фон и подпись ссылаются на один цвет`);
+    }
   }
   for (const variant of ['outlined', 'text']) {
     const style = button[variant];
