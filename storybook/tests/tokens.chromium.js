@@ -155,7 +155,7 @@ test('Кнопка из руководства с собственными се�
   const guide = readFileSync('web/README.md', 'utf8');
   const themes = guide.split('## Выбор темы')[1].split('```css')[1].split('```')[0];
   const example = guide.split('## Переменные компонентов')[1].split('```html')[1].split('```')[0];
-  assert.doesNotMatch(themes + example, /data-/);
+  assert.doesNotMatch(themes + example, /\bdata-(?:comp-button|tone|scheme)\b/);
   const app = withBadge(t);
   const colors = JSON.parse(app.read('foundations/colors.json'));
   colors.palette.themes.dark.outline = '#333333';

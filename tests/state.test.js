@@ -15,7 +15,7 @@ test('Состояния проверяются отдельно и входят
   }
   const state = {
     hover: { 'state-layer-opacity': 6.5 }, pressed: { 'state-layer-opacity': 14 },
-    disabled: { 'state-layer-opacity': 41 }, 'focus-indicator': { thickness: 3, 'outer-offset': 0 },
+    disabled: { 'state-layer-opacity': 41 }, 'focus-indicator': { thickness: 1.5, 'outer-offset': 0 },
   };
   const file = path('foundations/state.json');
   const write = data => writeFileSync(file, JSON.stringify({ state: data }));

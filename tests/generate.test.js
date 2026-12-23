@@ -257,6 +257,7 @@ test('Общая проверка отклоняет ключи с префик�
     [{ emphasized: undefined }, /emphasized/], [{ emphasized: {} }, /weight/],
     [{ emphasized: { weight: 400 } }, /weight/], [{ emphasized: { weight: 1001 } }, /weight/],
     [{ emphasized: { weight: 500, tracking: null } }, /tracking/],
+    [{ emphasized: { weight: 500, trackng: 0 } }, /body-medium\.emphasized\.trackng.*weight.*tracking.*comment/],
     [{ emphasized: { weight: 500, size: 14 } }, /size/],
     [{ emphasized: { weight: 500, 'line-height': 20 } }, /line-height/],
     [{ emphasized: { weight: 500, unknown: 1 } }, /unknown/],
@@ -460,8 +461,12 @@ test('Ошибка удаления временной папки сохраня
   const cleanup = "fs.rmSync = () => { throw new Error('Сбой уборки'); };";
   const failed = simulate(cleanup + `
     const rename = fs.renameSync;
+    let fail = true;
     fs.renameSync = (from, to) => {
-      if (basename(from) === 'next') throw new Error('Сбой замены');
+      if (basename(to) === 'generated' && fail) {
+        fail = false;
+        throw new Error('Сбой замены');
+      }
       return rename(from, to);
     };
   `);
@@ -492,8 +497,8 @@ test('При невозможности возврата прошлый набо
   `);
   const message = failure(result, /Сбой замены/);
   const temp = readdirSync(path('.')).find(name => name.startsWith('.generated-'));
-  const backup = join(path(temp), 'previous');
-  assert.ok(message.includes(backup), message);
+  const backup = readdirSync(path(temp)).map(name => join(path(temp), name)).find(path => message.includes(path));
+  assert.ok(backup, message);
   assert.deepEqual(contents(backup), original);
 });
 

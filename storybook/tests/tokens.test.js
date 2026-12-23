@@ -7,7 +7,7 @@ import {
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
-import { contents, project, withBadge } from '../../tests/product.js';
+import { checkButton, contents, project, withBadge } from '../../tests/product.js';
 
 function temporaryDirectory(t) {
   const dir = mkdtempSync(join(tmpdir(), 'tokens-'));
@@ -22,7 +22,7 @@ function repository(t) {
   const cwd = temporaryDirectory(t);
   const path = file => join(cwd, file);
   for (const dir of ['package.json', 'build-tokens.js', 'core', 'example-design', 'web']) {
-    cpSync(dir, path(dir), { recursive: true, filter: file => !file.endsWith(join('tokens', 'generated')) });
+    cpSync(dir, path(dir), { recursive: true, filter: file => file !== join('example-design', 'tokens', 'generated') });
   }
   assert.ok(!existsSync(path('example-design/tokens/generated')));
   const run = (...args) => spawnSync(process.execPath, args, { cwd, encoding: 'utf8' });
@@ -117,6 +117,21 @@ test('Каждый шаг общей сборки сохраняет автор�
   assert.equal(result.status, 0, result.stderr);
   assert.equal(JSON.parse(read(json)).ds.sys.measurement.space150, 9.75);
   assert.match(read(styles), /--ds-sys-measurement-space150: 9.75px;/);
+});
+
+test('Сборка сохраняет ссылку вместо выходного JSON, её цель и предыдущий CSS', {
+  skip: process.platform === 'win32',
+}, t => {
+  const { path, read, build } = repository(t);
+  const saved = [json, styles].map(read);
+  renameSync(path(json), path('reference.json'));
+  symlinkSync('../reference.json', path(json));
+  writeFileSync(path('example-design/foundations/spacing.json'), '{"space100":6.5}');
+  const { status, stderr } = build();
+  assert.equal(status, 1, stderr);
+  assert.match(stderr, /tokens\.json.*обычный файл/);
+  assert.equal(readlinkSync(path(json)), '../reference.json');
+  assert.deepEqual(['reference.json', styles].map(read), saved);
 });
 
 test('Сбой очистки после записи CSS не меняет результат замены и не скрывает её ошибку', t => {
@@ -255,6 +270,9 @@ test('Ошибка сборки CSS сохраняет исходные токе
   reject('{}', /префикс/);
   reject('{"alpha":{}}', /alpha.*нет токенов/);
   reject(readFileSync(json, 'utf8'), /путь, отличный от исходного/, input);
+  const alias = join(dir, 'alias');
+  symlinkSync(dir, alias, 'junction');
+  reject(readFileSync(json, 'utf8'), /путь, отличный от исходного/, join(alias, 'tokens.json'));
   const tokens = JSON.parse(readFileSync(json));
   reject(JSON.stringify({ ...tokens, alpha: tokens.ds }), /префикс/);
   for (const bad of ['', 'Alpha', '1a', 'a.b', 'a--b', 'a-', 'a b', 'а']) {
@@ -280,6 +298,9 @@ test('Ошибка сборки CSS сохраняет исходные токе
   for (const size of [0, -1, '12', null]) {
     invalid({ $type: 'typography', body: { $value: { ...style, size } } }, /alpha.signal.body.size/);
   }
+  for (const weight of [0, 1001]) {
+    invalid({ $type: 'typography', body: { $value: { ...style, weight } } }, /alpha.signal.body.weight/);
+  }
   for (const word of ['Initial', 'INHERIT', 'Unset', 'revert', 'REVERT-LAYER', 'revert-rule', 'red; color:blue']) {
     invalid({ $type: 'keyword', value: word }, /alpha.signal.value.*слово CSS/);
   }
@@ -296,37 +317,14 @@ test('Ошибка сборки CSS сохраняет исходные токе
 });
 
 test('Кнопка сохраняет связи с основами и с подписью для всех оформлений', () => {
-  const { ds: { sys, comp } } = JSON.parse(readFileSync(json));
-  const source = JSON.parse(readFileSync('example-design/tokens/comp/button.json'));
-  assert.deepEqual(source, JSON.parse(readFileSync('core/components/button.json')));
-  assert.deepEqual(comp, JSON.parse(JSON.stringify(source.comp).replaceAll('"{', '"{ds.')));
-  assert.deepEqual(comp.button.motion.shape, {
-    duration: { $type: 'duration', $value: 100 }, easing: { $type: 'keyword', $value: 'ease-out' },
-  });
-  for (const [size, height] of [['xsmall', 32], ['small', 40], ['medium', 56]]) {
-    const group = comp.button[size];
-    const label = size === 'medium' ? 'title-medium' : 'label-large';
-    assert.equal(group.container['min-height'].$value, height);
-    assert.equal(group['label-text'], `{ds.sys.typescale.${label}}`);
-    assert.equal(group.icon.size, `{ds.comp.button.${size}.label-text.line-height}`);
-  }
+  const tokens = JSON.parse(readFileSync(json));
+  checkButton(tokens);
+  const { sys, comp } = tokens.ds;
   const { state } = JSON.parse(readFileSync('example-design/foundations/state.json'));
-  assert.deepEqual(state, JSON.parse(readFileSync('core/foundations/state/state.json')).state);
   assert.partialDeepStrictEqual(sys.state, state);
-  for (const variant of ['filled', 'tonal', 'elevated', 'outlined', 'text']) {
-    const style = comp.button[variant];
-    assert.equal(style.icon.color, `{ds.comp.button.${variant}.label-text.color}`);
-    assert.equal(style.disabled.icon.opacity, `{ds.comp.button.${variant}.disabled.label-text.opacity}`);
-    assert.equal(style.hovered['state-layer'].opacity, '{ds.sys.state.hover.state-layer-opacity}');
-    assert.equal(style.pressed['state-layer'].opacity, '{ds.sys.state.pressed.state-layer-opacity}');
-    for (const [role, override] of Object.entries(style.role)) {
-      const container = variant === 'filled' ? '' : '-container';
-      assert.equal(override['label-text'].color, `{ds.sys.color.on-${role}${container}}`);
-      if (['filled', 'tonal'].includes(variant)) assert.equal(override.container.color, `{ds.sys.color.${role}${container}}`);
-      else assert.deepEqual(Object.keys(override), ['label-text']);
-    }
-  }
-  const css = readFileSync('web/tokens.css', 'utf8');
+  const css = readFileSync(styles, 'utf8');
+  assert.ok(css.includes(`--ds-comp-button-motion-shape-duration: ${comp.button.motion.shape.duration.$value}ms;`));
+  assert.ok(css.includes(`--ds-sys-state-hover-state-layer-opacity: ${state.hover['state-layer-opacity']}%;`));
   assert.ok(css.includes('--ds-comp-button-outlined-icon-color: var(--ds-comp-button-outlined-label-text-color);'));
   assert.ok(css.includes('--ds-comp-button-small-icon-size: var(--ds-comp-button-small-label-text-line-height-length);'));
 });

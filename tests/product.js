@@ -1,3 +1,4 @@
+import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import {
   cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync,
@@ -67,6 +68,72 @@ export function design(t, { themes = both, button = true } = {}) {
   write('resources/fonts/text.ttf', 'Контрольный файл шрифта');
   run('generate', '.');
   return app;
+}
+
+// Общие проверки двух эталонных кнопок после сборки. У каждой свой источник данных.
+export function checkButton(tokens) {
+  const [prefix] = Object.keys(tokens);
+  const { button } = tokens[prefix].comp;
+  const text = JSON.stringify(button);
+  assert.equal(text.match(/"\$value"/g).length, 18);
+  assert.equal(text.match(/"\{[^}]+\}"/g).length, 164);
+  const typed = ($type, $value) => ({ $type, $value });
+  const { duration, easing } = button.motion.shape;
+  assert.equal(duration.$type, 'duration');
+  assert.ok(Number.isFinite(duration.$value) && duration.$value >= 0);
+  assert.deepEqual(easing, typed('keyword', 'ease-out'));
+  for (const [variant, background, label] of [
+    ['filled', 'primary', 'on-primary'],
+    ['tonal', 'secondary-container', 'on-secondary-container'],
+    ['elevated', 'surface-container-low', 'on-surface'],
+  ]) {
+    const style = button[variant];
+    assert.equal(style.container.color, `{${prefix}.sys.color.${background}}`, variant + '.container.color');
+    assert.equal(style['label-text'].color, `{${prefix}.sys.color.${label}}`, variant + '.label-text.color');
+    assert.deepEqual(style.disabled.container.opacity, typed('opacity', 12), variant + '.disabled.container.opacity');
+  }
+  for (const variant of ['outlined', 'text']) {
+    const style = button[variant];
+    assert.equal(style['label-text'].color, `{${prefix}.sys.color.on-surface}`);
+    assert.deepEqual(style.container.color, typed('color', 'transparent'));
+    assert.deepEqual(style.disabled.container.color, typed('color', 'transparent'));
+  }
+  assert.deepEqual(button.outlined.disabled.outline.opacity, typed('opacity', 12));
+  for (const state of ['hovered', 'pressed']) {
+    assert.deepEqual(button.filled[state]['state-layer'].color, typed('color', '#000000'));
+  }
+  for (const [size, height] of [['xsmall', 32], ['small', 40], ['medium', 56]]) {
+    const group = button[size];
+    const label = size === 'medium' ? 'title-medium' : 'label-large';
+    assert.deepEqual(group.container['min-height'], typed('dimension', height), size + '.container.min-height');
+    assert.deepEqual(group.outlined.outline.width, typed('dimension', 1), size + '.outlined.outline.width');
+    assert.equal(group['label-text'], `{${prefix}.sys.typescale.${label}}`);
+    assert.equal(group.icon.size, `{${prefix}.comp.button.${size}.label-text.line-height}`);
+  }
+  for (const variant of ['filled', 'tonal', 'elevated', 'outlined', 'text']) {
+    const style = button[variant];
+    assert.equal(style.icon.color, `{${prefix}.comp.button.${variant}.label-text.color}`);
+    assert.equal(style.disabled.icon.color, `{${prefix}.comp.button.${variant}.disabled.label-text.color}`);
+    assert.equal(style.disabled.icon.opacity, `{${prefix}.comp.button.${variant}.disabled.label-text.opacity}`);
+    const focus = style.focused['focus-indicator'];
+    assert.equal(focus.color, `{${prefix}.sys.color.focus}`, variant + '.focused.focus-indicator.color');
+    for (const field of ['thickness', 'outer-offset']) {
+      assert.equal(focus[field], `{${prefix}.sys.state.focus-indicator.${field}}`, `${variant}.focused.focus-indicator.${field}`);
+    }
+    for (const [state, source] of [['hovered', 'hover'], ['pressed', 'pressed']]) {
+      const layer = style[state]['state-layer'];
+      assert.equal(layer.opacity, `{${prefix}.sys.state.${source}.state-layer-opacity}`);
+      if (variant !== 'filled') assert.equal(layer.color, style.icon.color);
+    }
+    for (const [role, override] of Object.entries(style.role)) {
+      const container = variant === 'filled' ? '' : '-container';
+      assert.equal(override['label-text'].color, `{${prefix}.sys.color.on-${role}${container}}`);
+      if (['filled', 'tonal'].includes(variant)) assert.equal(override.container.color, `{${prefix}.sys.color.${role}${container}}`);
+      else assert.deepEqual(Object.keys(override), ['label-text']);
+    }
+  }
+  assert.ok(button.outlined.role.warning);
+  assert.equal(button.outlined.outline.color, `{${prefix}.sys.color.outline}`);
 }
 
 export function withBadge(t) {

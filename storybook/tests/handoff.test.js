@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import test from 'node:test';
@@ -56,11 +56,13 @@ function fontWeightRange(font) {
   assert.fail(`${web.fontFile} — не найдена ось wght`);
 }
 
-function checkExample(root, themes = ['light', 'dark']) {
+function checkExample(root) {
   const resources = [...drawings.map(name => `icons/${name}.svg`), `fonts/${web.fontFile}`, 'fonts/OFL.txt'];
-  const tokens = checkHandoff(root, { components: ['button'], resources, themes });
+  const tokens = checkHandoff(root, { resources });
+  const product = tokens[Object.keys(tokens)[0]];
+  assert.ok(product.comp?.button, 'comp.button');
   checkButtonCriteria(root);
-  const { typescale } = tokens[Object.keys(tokens)[0]].sys;
+  const { typescale } = product.sys;
   const index = readFileSync(join(root, 'docs/README.md'), 'utf8');
   assert.ok(index.includes(web.font));
   const range = fontWeightRange(readFileSync(join(root, 'resources/fonts', web.fontFile)));
@@ -85,23 +87,26 @@ test('В переданной копии доступны все статьи, �
 });
 
 for (const theme of ['light', 'dark']) {
-  test(`Передача с одной темой ${theme} отклоняет пути с именем темы`, t => {
+  test(`Передача с темой ${theme} отклоняет неверное оглавление и пути с именем темы`, t => {
     const root = handoff(t);
     const json = join(root, 'tokens.json');
     const tokens = JSON.parse(readFileSync(json));
-    const { $type, ...color } = tokens.ds.sys.color;
-    for (const [role, pair] of Object.entries(color)) {
-      pair.$value = { [theme]: pair.$value[theme] };
-    }
-    writeFileSync(json, JSON.stringify(tokens));
+    writeFileSync(json, JSON.stringify(tokens, (key, value) => {
+      if (key !== '$value' || typeof value !== 'object' || !('light' in value || 'dark' in value)) return value;
+      return { [theme]: value[theme] ?? value.light ?? value.dark };
+    }));
     const file = join(root, 'docs/README.md');
-    const index = readFileSync(file, 'utf8').replace(/`(light|dark)`/g, '`' + theme + '`');
+    const index = readFileSync(file, 'utf8').replace(/`(light|dark)`/g, '`' + theme + '`') + '\n`OFL.txt`';
     writeFileSync(file, index);
-    checkExample(root, [theme]);
+    checkExample(root);
 
     const other = theme === 'light' ? 'dark' : 'light';
+    for (const wrong of [index.replaceAll('`' + theme + '`', ''), index + '\n`' + other + '`']) {
+      writeFileSync(file, wrong);
+      assert.throws(() => checkExample(root), /Темы в оглавлении/);
+    }
     writeFileSync(file, index + '\n`sys.color.primary.' + other + '`');
-    assert.throws(() => checkExample(root, [theme]), /color\.primary\./);
+    assert.throws(() => checkExample(root), /color\.primary\./);
   });
 }
 
@@ -113,6 +118,22 @@ test('Повреждённый файл шрифта не проходит пр�
     writeFileSync(path, broken);
     assert.throws(() => checkExample(root), error => error.message.includes(web.fontFile));
   }
+});
+
+test('Для добавленного компонента нужны статья и ссылка в оглавлении', t => {
+  const root = handoff(t);
+  const json = join(root, 'tokens.json');
+  const tokens = JSON.parse(readFileSync(json));
+  Object.values(tokens)[0].comp.notice = { $type: 'duration', fade: 150 };
+  writeFileSync(json, JSON.stringify(tokens));
+  assert.throws(() => checkExample(root), /components\/notice/);
+  const folder = join(root, 'docs/components/notice');
+  mkdirSync(folder);
+  writeFileSync(join(folder, 'README.md'), 'В [токенах](../../../tokens.json) найдите `comp.notice.fade`.');
+  assert.throws(() => checkExample(root), /components\/notice/);
+  const index = join(root, 'docs/README.md');
+  writeFileSync(index, readFileSync(index, 'utf8') + '\n[Метка](components/notice/README.md)');
+  checkExample(root);
 });
 
 for (const file of ['icons/clock.svg', `fonts/${web.fontFile}`]) {

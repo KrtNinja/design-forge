@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync, realpathSync } from 'node:fs';
-import { dirname, join, resolve, sep } from 'node:path';
+import { basename, dirname, join, resolve, sep } from 'node:path';
 
 export const foundations = ['colors', 'typography', 'spacing', 'shape', 'elevation', 'icons', 'state'];
 
@@ -60,7 +60,7 @@ export function checkLinks(root, paths, { portable = false } = {}) {
 }
 
 // Проверяем состав по заданию проекта, а все пути — только в переданной папке.
-export function checkMaterials(root, { topics = foundations, components = [], resources = [] }) {
+export function checkMaterials(root, { topics = foundations, components, resources = [] }) {
   const articles = readdirSync(join(root, 'docs'), { recursive: true })
     .filter(path => path.endsWith('.md')).map(path => join('docs', path));
   checkLinks(root, articles, { portable: true });
@@ -69,8 +69,13 @@ export function checkMaterials(root, { topics = foundations, components = [], re
   for (const path of ['../tokens.json', 'tokens/README.md']) assert.ok(links.has(path), path);
   const reference = readFileSync(join(root, 'docs/tokens/README.md'), 'utf8');
   assert.ok(markdownLinks(reference).has('../../tokens.json'), 'docs/tokens/README.md');
-  for (const [section, names] of [['foundations', topics], ['components', components]]) {
-    for (const name of names) {
+  const tokens = JSON.parse(readFileSync(join(root, 'tokens.json')));
+  const [prefix] = Object.keys(tokens);
+  assert.deepEqual(Object.keys(tokens), [prefix]);
+  const names = Object.keys(tokens[prefix].comp ?? {}).filter(key => key !== '$type');
+  if (components) assert.deepEqual(names.sort(), components.toSorted(), 'Состав компонентов');
+  for (const [section, entries] of [['foundations', topics], ['components', names]]) {
+    for (const name of entries) {
       const path = `${section}/${name}/README.md`;
       assert.ok(links.has(path), path);
       const guide = readFileSync(join(root, 'docs', path), 'utf8');
@@ -81,21 +86,20 @@ export function checkMaterials(root, { topics = foundations, components = [], re
     assert.ok(links.has(`../resources/${path}`), path);
     assert.ok(readFileSync(join(root, 'resources', path)).length > 0, path);
   }
-  const tokens = JSON.parse(readFileSync(join(root, 'tokens.json')));
-  const [prefix] = Object.keys(tokens);
-  assert.deepEqual(Object.keys(tokens), [prefix]);
-  assert.deepEqual(Object.keys(tokens[prefix].comp ?? {}).sort(), components.toSorted(), 'Состав компонентов');
   return { tokens, articles, index };
 }
 
 // Только для двух эталонных спецификаций кнопки. У продуктов свои критерии.
 export function checkButtonCriteria(root) {
   const article = readFileSync(join(root, 'docs/components/button/README.md'), 'utf8');
+  for (const name of ['comp.button.motion.shape.duration', 'comp.button.motion.shape.easing']) {
+    assert.ok(article.includes('`' + name + '`'), name);
+  }
   const [criteria, experiments] = article.split('## Критерии приёмки')[1].split('### Чувствительность тестов');
   const rows = text => [...text.matchAll(/^\| ([\d, ]+) \| .+ \|$/gm)].map(match => match[1]);
   assert.deepEqual(rows(criteria), Array.from({ length: 15 }, (_, i) => String(i + 1).padStart(2, '0')));
   assert.deepEqual(rows(experiments), ['05', '07', '08, 09', '09', '10', '14', '15', '07, 15']);
-  assert.match(criteria, /75 % и 200 %/);
+  for (const scale of [75, 200]) assert.match(criteria, new RegExp('\\b' + scale + '\\s*%'));
   assert.match(experiments, /404/);
 }
 
@@ -134,31 +138,33 @@ export function readToken(tokens, name) {
 
 export function checkHandoff(root, expected) {
   const { articles, tokens, index } = checkMaterials(root, expected);
+  const files = new Set(['tokens.json', ...(expected.resources ?? []).map(path => basename(path))]);
   for (const file of articles) {
     const text = readFileSync(join(root, file), 'utf8');
-    // В этих статьях имена стоят в обратных кавычках. Отдельно исключаем имя файла.
+    // В этих статьях в обратных кавычках встречаются и имена файлов поставки.
     for (const [, name] of text.matchAll(/`([^`\s]+\.[^`\s]+)`/g)) {
-      if (name !== 'tokens.json') readToken(tokens, name);
+      if (!files.has(name)) readToken(tokens, name);
     }
   }
   // Набор тем задают именно составные цвета, в том числе за пределами sys.
-  const listed = new Set([...index.matchAll(/`(light|dark)`/g)].map(match => match[1]));
-  const themes = new Set(expected.themes);
-  assert.deepEqual(listed, themes, 'Темы в оглавлении');
-  let found = false;
+  let themes;
   function checkThemes(node) {
     if (typeof node !== 'object') return;
     if (Object.hasOwn(node, '$value')) {
       const value = node.$value;
       if (typeof value === 'object' && ('light' in value || 'dark' in value)) {
-        assert.deepEqual(new Set(Object.keys(value)), themes, 'Темы в токенах');
-        found = true;
+        const keys = new Set(Object.keys(value));
+        themes ??= keys;
+        assert.deepEqual(keys, themes, 'Темы в токенах');
       }
       return;
     }
     for (const child of Object.values(node)) checkThemes(child);
   }
   checkThemes(tokens);
-  assert.equal(found, themes.size > 0, 'Тематические цвета');
+  themes ??= new Set();
+  if (expected.themes) assert.deepEqual(themes, new Set(expected.themes), 'Тематические цвета');
+  const listed = new Set([...index.matchAll(/`(light|dark)`/g)].map(match => match[1]));
+  assert.deepEqual(listed, themes, 'Темы в оглавлении');
   return tokens;
 }

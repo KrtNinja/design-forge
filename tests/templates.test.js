@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import test from 'node:test';
 import { checkButtonCriteria, checkHandoff, foundations, markdownLinks, readToken } from './docs.js';
 import { parameters } from './values.js';
-import { contents, design, project, withBadge } from './product.js';
+import { checkButton, contents, design, project, withBadge } from './product.js';
 
 const buttonFile = 'tokens/comp/button.json';
 const buttonArticle = 'docs/components/button/README.md';
@@ -70,6 +70,20 @@ test('Копирование в новую и пустую папки не чи�
   assert.deepEqual(contents(cwd), outside);
 });
 
+test('Ссылки на состояния учитываются по значению, запись шаблона сохраняется', t => {
+  const { path, read, write, run } = project(t);
+  const source = 'core/components/button.json';
+  const escaped = read(source).replaceAll('{sys.state.', '\\u007bsys.state.');
+  write(source, escaped);
+  run('copy-docs', 'escaped', 'button');
+  assert.equal(read('escaped/' + buttonFile), escaped);
+  assert.equal(read('escaped/foundations/state.json'), read('core/foundations/state/state.json'));
+
+  write(source, { comp: { button: { delay: { $type: 'duration', $value: 50 } } } });
+  run('copy-docs', 'plain', 'button');
+  assert.ok(!existsSync(path('plain/foundations/state.json')));
+});
+
 test('Копирование отклоняет ссылку вместо папки и проверяет фактический путь при переходе через ..', {
   skip: process.platform === 'win32',
 }, t => {
@@ -92,7 +106,7 @@ for (const themes of [['light'], ['dark'], both]) {
     const { handoff, run, read } = design(t, { themes, button: false });
     run('assemble', '.');
     const root = handoff();
-    const tokens = checkHandoff(root, { topics: foundations.filter(name => name !== 'state'), themes, resources });
+    const tokens = checkHandoff(root, { topics: foundations.filter(name => name !== 'state'), components: [], themes, resources });
     assert.equal(tokens.ds.sys.state, undefined);
     assert.match(read('docs/foundations/spacing/README.md'), /`sys.measurement.space150`/);
     assert.equal(readToken(tokens, 'sys.measurement.space150'), 9.75);
@@ -115,52 +129,14 @@ test('Кнопка сохраняет 18 значений, 164 ссылки и 1
   const text = read(buttonFile);
   const source = JSON.parse(text);
   const { button } = source.comp;
-  assert.equal(text.match(/"\$value"/g).length, 18);
-  assert.equal(text.match(/"\{[^}]+\}"/g).length, 164);
-  const typed = ($type, $value) => ({ $type, $value });
-  assert.deepEqual(button.motion.shape, { duration: typed('duration', 100), easing: typed('keyword', 'ease-out') });
-  for (const [variant, background, label] of [
-    ['filled', 'primary', 'on-primary'],
-    ['tonal', 'secondary-container', 'on-secondary-container'],
-    ['elevated', 'surface-container-low', 'on-surface'],
-  ]) {
-    const style = button[variant];
-    assert.equal(style.container.color, `{sys.color.${background}}`, variant + '.container.color');
-    assert.equal(style['label-text'].color, `{sys.color.${label}}`, variant + '.label-text.color');
-    assert.deepEqual(style.disabled.container.opacity, typed('opacity', 12), variant + '.disabled.container.opacity');
-    for (const [name, role] of Object.entries(style.role)) {
-      if (!role.container) continue;
-      assert.notEqual(role.container.color, role['label-text'].color,
-        `${variant}.role.${name} — фон и подпись ссылаются на один цвет`);
-    }
-  }
-  for (const variant of ['outlined', 'text']) {
-    const style = button[variant];
-    assert.equal(style['label-text'].color, '{sys.color.on-surface}');
-    assert.deepEqual(style.container.color, typed('color', 'transparent'));
-    assert.deepEqual(style.disabled.container.color, typed('color', 'transparent'));
-  }
-  assert.deepEqual(button.outlined.disabled.outline.opacity, typed('opacity', 12));
-  for (const state of ['hovered', 'pressed']) {
-    assert.deepEqual(button.filled[state]['state-layer'].color, typed('color', '#000000'));
-  }
   run('assemble', '.');
   const root = handoff();
   const expected = { components: ['button'], resources, themes: both };
   const tokens = checkHandoff(root, expected);
   checkButtonCriteria(root);
   assert.deepEqual(tokens.ds.comp, JSON.parse(JSON.stringify(source.comp).replaceAll('"{', '"{ds.')));
-  const { outlined } = tokens.ds.comp.button;
-  assert.equal(outlined.role.warning['label-text'].color, '{ds.sys.color.on-warning-container}');
-  assert.equal(outlined.outline.color, '{ds.sys.color.outline}');
-  assert.deepEqual(Object.keys(outlined.role.warning), ['label-text']);
-  for (const part of [outlined.icon, outlined.hovered['state-layer'], outlined.pressed['state-layer']]) {
-    assert.equal(part.color, '{ds.comp.button.outlined.label-text.color}');
-  }
-  for (const [size, height] of [['xsmall', 32], ['small', 40], ['medium', 56]]) {
-    assert.deepEqual(button[size].container['min-height'], typed('dimension', height), size + '.container.min-height');
-    assert.deepEqual(button[size].outlined.outline.width, typed('dimension', 1), size + '.outlined.outline.width');
-    assert.equal(button[size].icon.size, `{comp.button.${size}.label-text.line-height}`);
+  checkButton(tokens);
+  for (const size of ['xsmall', 'small', 'medium']) {
     assert.notEqual(readToken(tokens, `comp.button.${size}.icon.size`), 18);
     button[size]['label-text'] = '{sys.typescale.body-small}';
   }
@@ -266,7 +242,7 @@ ${themes.length ? 'Доступна тёмная тема (`dark`).' : 'Токе
 При масштабировании цвет сохраняется.
 `);
     run('assemble', '.');
-    const tokens = checkHandoff(handoff(), { topics: [], themes });
+    const tokens = checkHandoff(handoff(), { topics: [], components: [], themes });
     assert.deepEqual(Object.keys(tokens.ds), ['signal']);
     assert.deepEqual(readToken(tokens, 'signal.ink'), ink.$value ?? ink);
   });

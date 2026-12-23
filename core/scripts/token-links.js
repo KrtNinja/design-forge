@@ -44,7 +44,7 @@ function destinations(tokens, invalid, errors, incomplete) {
 
 // В каждом варианте проверяем всю цепочку, включая промежуточные ссылки
 // и вложенные цвета. Выбранные замены действуют одновременно.
-function resolve(tokens, errors, overrides) {
+function resolve(tokens, errors, overrides, baseErrors = errors) {
   const resolved = new Map();
   const active = new Map();
   const stack = [];
@@ -70,7 +70,10 @@ function resolve(tokens, errors, overrides) {
           const start = names.reduce((first, name, i) => name < names[first] ? i : first, 0);
           const cycle = [...names.slice(start), ...names.slice(0, start)];
           const files = new Set(cycle.map(path => tokens.get(path).file));
-          errors.add(`${[...files].join(', ')} — цикл ссылок: ${cycle.join(' → ')} → ${cycle[0]}`);
+          // При другом входе обход может впервые найти пересекающийся
+          // базовый цикл. Роль влияет лишь на цикл с заменой внутри него.
+          const issues = overrides && cycle.some(name => overrides.has(name)) ? errors : baseErrors;
+          issues.add(`${[...files].join(', ')} — цикл ссылок: ${cycle.join(' → ')} → ${cycle[0]}`);
         } else {
           enter(id);
         }
@@ -133,7 +136,7 @@ export function checkReferences(tokens, invalid, errors, incomplete) {
       }
     }
     const issues = new Set();
-    resolve(tokens, issues, changes);
+    resolve(tokens, issues, changes, errors);
     for (const issue of issues) {
       if (!errors.has(issue)) errors.add(`${issue} при выборе ${role}`);
     }

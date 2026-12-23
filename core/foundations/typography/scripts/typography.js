@@ -65,7 +65,9 @@ export function typeScale(data, roles, rules) {
 function checkFields(id, style, allowed) {
   if (!style || typeof style !== 'object' || Array.isArray(style)) throw new Error(`${id} — нужен объект`);
   for (const key of Object.keys(style)) {
-    if (!allowed.includes(key)) throw new Error(`Уберите лишнее поле ${id}.${key}`);
+    if (!allowed.includes(key)) {
+      throw new Error(`${id}.${key} — проверьте написание. Допустимые поля — ${allowed.join(', ')}`);
+    }
   }
 }
 
