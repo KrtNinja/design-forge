@@ -227,7 +227,11 @@ function build(input, output) {
     writeFileSync(file, result);
     renameSync(file, output);
   } finally {
-    rmSync(temp, { recursive: true, force: true });
+    try {
+      rmSync(temp, { recursive: true, force: true });
+    } catch (error) {
+      console.warn(`Предупреждение. Не удалось удалить временную папку ${temp}. ${error.message}`);
+    }
   }
 }
 

@@ -18,6 +18,8 @@ node web/build.js tokens.json tokens.css
 
 Подключите файл один раз. Чтобы получить имя переменной, замените точки в имени токена дефисами и добавьте в начале `--`. Например, `ds.sys.color.surface` станет `--ds-sys-color-surface`. Для стиля текста выберите [суффикс поля](#высота-строки-и-размер-иконки). Для префикса `alpha` во всех примерах ниже замените `--ds-` на `--alpha-`.
 
+Для блока `.note` возьмём токены из [базового примера](../example-design/tokens.json).
+
 ```html
 <link rel="stylesheet" href="./tokens.css">
 <style>
@@ -52,9 +54,12 @@ node web/build.js tokens.json tokens.css
 
 ```css
 :root {
-  --alpha-sys-motion-duration-short: 100ms;
-  --alpha-comp-badge-fade: var(--alpha-sys-motion-duration-short);
   --alpha-comp-badge-gap: 8px;
+  --alpha-sys-motion-duration-short: 100ms;
+}
+
+:root, [data-comp-badge] {
+  --alpha-comp-badge-fade: var(--alpha-sys-motion-duration-short);
 }
 ```
 
@@ -93,6 +98,9 @@ node web/build.js tokens.json tokens.css
 ```css
 :root {
   --alpha-sys-typescale-label-large-line-height-length: 1.25rem;
+}
+
+:root, [data-comp-button] {
   --alpha-comp-button-small-label-text-line-height-length:
     var(--alpha-sys-typescale-label-large-line-height-length);
   --alpha-comp-button-small-icon-size:

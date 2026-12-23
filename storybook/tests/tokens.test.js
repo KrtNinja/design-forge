@@ -92,6 +92,38 @@ test('Каждый шаг общей сборки сохраняет автор�
   assert.match(read(styles), /--ds-sys-measurement-space150: 9.75px;/);
 });
 
+test('Сбой очистки после записи CSS не меняет результат замены и не скрывает её ошибку', t => {
+  const { path, read, run } = repository(t);
+  writeFileSync(path('fail.mjs'), `
+    import fs from 'node:fs';
+    import { syncBuiltinESMExports } from 'node:module';
+    const rename = fs.renameSync;
+    fs.renameSync = (from, to) => {
+      if (to === '${styles}') throw new Error('EIO при замене CSS');
+      rename(from, to);
+    };
+    fs.rmSync = () => { throw new Error('EACCES при очистке'); };
+    syncBuiltinESMExports();
+  `);
+  const attempt = (...args) => run('--import', './fail.mjs', ...args);
+  const warning = /временную папку .*\.tokens-.*EACCES/;
+  const success = attempt('web/build.js', json, 'new.css');
+  assert.equal(success.status, 0, success.stderr);
+  assert.match(success.stderr, warning);
+  assert.equal(read('new.css'), read(styles));
+
+  writeFileSync(path(styles), '/* прежние стили */');
+  writeFileSync(path('example-design/foundations/spacing.json'), '{"space100":6.5}');
+  const previous = [json, styles].map(read);
+  for (const args of [['web/build.js', json, styles], ['build-tokens.js']]) {
+    const { status, stderr } = attempt(...args);
+    assert.equal(status, 1, stderr);
+    assert.match(stderr, /EIO при замене CSS/);
+    assert.match(stderr, warning);
+    assert.deepEqual([json, styles].map(read), previous);
+  }
+});
+
 test('Для сборки CSS достаточно web/build.js и готовых токенов продукта', t => {
   const dir = temporaryDirectory(t);
   copyFileSync('web/build.js', join(dir, 'build.js'));
@@ -266,6 +298,18 @@ test('Кнопка только S и своя метка с промежуточ
       }
     }
     for (const [, ref] of css.matchAll(/var\((--[\w-]+)\)/g)) assert.ok(css.includes(ref + ':'), ref);
+  }
+});
+
+test('Компоненты tone и scheme получают собственные селекторы варианта и роли', t => {
+  const { path, run, write, read } = project(t);
+  const quiet = { $type: 'color', ink: '#0000FF', role: { risk: { ink: '#FF0000' } } };
+  write('tokens/own.json', { comp: { tone: { quiet }, scheme: { quiet } } });
+  run('assemble', '.');
+  execFileSync(process.execPath, ['web/build.js', path('tokens.json'), path('tokens.css')]);
+  const css = read('tokens.css');
+  for (const name of ['tone', 'scheme']) {
+    assert.ok(css.includes(`[data-comp-${name}="quiet" i][data-tone="risk"]`));
   }
 });
 

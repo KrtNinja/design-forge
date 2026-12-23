@@ -402,6 +402,20 @@ test('Storybook читает готовый tokens.json при каждом от
     assert.match(sample(await render(stories.CustomBrand)), /<strong>1:1<\/strong> · Недостаточно для обычного текста/);
   });
 
+  await t.test('Подписи палитры раскрывают ссылки каждой темы и постоянные цвета из JSON', async () => {
+    const { color } = twoThemes();
+    data.ds.signal = { $type: 'color', base: '#123456', name: '{ds.signal.base}', dark: '#654321' };
+    color.primary.$value = { light: '{ds.signal.name}', dark: '{ds.signal.dark}' };
+    color.secondary = '#ABCDEF';
+    color.tertiary = { $value: '{ds.signal.name}' };
+    const palette = await render(stories.Baseline);
+    const labels = [...palette.matchAll(/data-role="([^"]+)"[^>]*>\s*<span>[^<]+<\/span><code>([^<]+)<\/code>/g)];
+    const values = role => labels.filter(([, name]) => name === role).map(([,, hex]) => hex);
+    assert.deepEqual(values('primary'), ['#123456', '#654321']);
+    assert.deepEqual(values('secondary'), ['#ABCDEF', '#ABCDEF']);
+    assert.deepEqual(values('tertiary'), ['#123456', '#123456']);
+  });
+
   await t.test('Доступные темы и тема по умолчанию определяются по CSS', async () => {
     const sys = twoThemes();
     for (const pair of Object.values(sourcePalette(sys))) delete pair.light;
