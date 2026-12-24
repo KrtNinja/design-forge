@@ -138,3 +138,7 @@ npm run build-tokens
 ```
 
 [Команда](build-tokens.js) заменит `example-design/tokens/generated/` результатами расчёта, затем соберёт `example-design/tokens.json` и `web/tokens.css`. При ошибке любого шага предыдущая пара JSON и CSS сохранится. Не правьте результаты вручную. Включите изменения обоих файлов в тот же PR. При повторной сборке [GitHub Actions](.github/workflows/tokens.yml) сверяет оба сохранённых файла побайтно.
+
+## Лицензия
+
+При копировании ядра или шаблонов сохраните [файл лицензии MIT](LICENSE). Для шрифта Manrope из примера действует [SIL Open Font License 1.1](example-design/resources/fonts/OFL.txt).
