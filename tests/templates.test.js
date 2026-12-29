@@ -124,7 +124,7 @@ for (const themes of [['light'], ['dark'], both]) {
   });
 }
 
-test('Кнопка сохраняет 18 значений, 164 ссылки и 15 критериев. У всех трёх размеров иконка следует за стилем', t => {
+test('Кнопка сохраняет 18 значений, 164 ссылки и 18 критериев. У всех трёх размеров иконка следует за стилем', t => {
   const { handoff, path, read, run, write } = design(t);
   const text = read(buttonFile);
   const source = JSON.parse(text);

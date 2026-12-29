@@ -31,14 +31,21 @@ function settings(themes) {
       <label><input type="radio" name="text" value="1.25">125 %</label>
       <label><input type="radio" name="text" value="2">200 %</label>
     </fieldset>
+    <fieldset class="loading-picker"><legend>Загрузка</legend>
+      <label><input type="radio" name="loading" value="off" checked>Выключена</label>
+      <label><input type="radio" name="loading" value="click">По нажатию (2 с)</label>
+      <label><input type="radio" name="loading" value="always">Постоянно</label>
+    </fieldset>
     <label><input type="checkbox" name="icon-bounds">Показать границы иконок</label>
   </div>`;
 }
 
 function states() {
-  const names = { rest: 'Покой', hover: 'Наведение', focus: 'Фокус', pressed: 'Нажатие', disabled: 'Недоступна' };
+  const names = {
+    rest: 'Покой', hover: 'Наведение', focus: 'Фокус', pressed: 'Нажатие', loading: 'Загрузка', disabled: 'Недоступна',
+  };
   return Object.entries(names).map(([state, name]) => `<li>
-    <span class="action" data-comp-button="Filled" data-size="S" data-state="${state}" aria-hidden="true">Сохранить</span>
+    <span class="action" data-comp-button="Filled" data-size="S" data-state="${state}" aria-hidden="true"><span class="content">Сохранить</span></span>
     <span>${name}</span>
   </li>`).join('');
 }
@@ -82,7 +89,7 @@ function comparison(bySize) {
   </div>`;
 }
 
-function wireButton(button, count) {
+function wireButton(button, activate) {
   // При касании :active может запаздывать, а :hover оставаться после отпускания.
   const outside = event => !button.contains(document.elementFromPoint(event.clientX, event.clientY));
   let cancelClick = false;
@@ -90,7 +97,7 @@ function wireButton(button, count) {
     if (event.pointerType !== 'touch') button.removeAttribute('data-touch');
   };
   button.onpointerdown = event => {
-    if (!event.isPrimary) return;
+    if (!event.isPrimary || button.disabled) return;
     const touch = event.pointerType === 'touch';
     // Браузер может выбрать ближайшую кнопку при касании её внешнего контура.
     cancelClick = touch && outside(event);
@@ -116,7 +123,12 @@ function wireButton(button, count) {
       event.stopImmediatePropagation();
     }
   }, { capture: true });
-  button.onclick = count;
+  button.onclick = activate;
+}
+
+function setLoading(button, active) {
+  button.disabled = active;
+  button.ariaBusy = String(active);
 }
 
 function details(size, { button, read }) {
@@ -189,9 +201,36 @@ export const Button = {
     }
     for (const select of guide.querySelectorAll('select')) select.onchange = update;
     update();
+    const buttons = guide.querySelectorAll('button.action:enabled');
+    const timers = new Map();
+    let mode = 'off';
     let count = 0;
-    for (const button of guide.querySelectorAll('button.action:enabled')) {
-      wireButton(button, () => { output.value = `Нажатий: ${++count}`; });
+    function report(status = '') {
+      output.value = `Нажатий: ${count}` + (status ? ' · ' + status : '');
+    }
+    guide.querySelector('.loading-picker').onchange = event => {
+      for (const timer of timers.values()) clearTimeout(timer);
+      timers.clear();
+      mode = event.target.value;
+      const active = mode === 'always';
+      for (const button of buttons) setLoading(button, active);
+      for (const sample of guide.querySelectorAll('.comparison .action')) sample.ariaBusy = String(active);
+      report(active ? 'Загрузка' : '');
+    };
+    for (const button of buttons) {
+      wireButton(button, () => {
+        count++;
+        if (mode !== 'click') return report();
+        const keyboard = button.matches(':focus-visible');
+        setLoading(button, true);
+        report('Загрузка');
+        timers.set(button, setTimeout(() => {
+          timers.delete(button);
+          setLoading(button, false);
+          report(timers.size ? 'Загрузка' : 'Готово');
+          if (keyboard && document.activeElement === document.body) button.focus({ preventScroll: true });
+        }, 2000));
+      });
     }
   },
 };

@@ -127,7 +127,7 @@ test('Радиус меняется в обе стороны без сдвига
   const small = read(spec.small.pressed.container.shape) + 'px';
   const samples = await page.locator('.snapshots .action').evaluateAll(elements =>
     Object.fromEntries(elements.map(el => [el.dataset.state, getComputedStyle(el).borderRadius])));
-  assert.deepEqual(samples, { rest: normal, hover: normal, focus: normal, pressed: small, disabled: normal });
+  assert.deepEqual(samples, { rest: normal, hover: normal, focus: normal, pressed: small, loading: normal, disabled: normal });
   assert.deepEqual(await add.evaluate(el => {
     const s = getComputedStyle(el);
     return [s.transitionProperty, s.transitionDuration, s.transitionTimingFunction];
@@ -349,6 +349,70 @@ test('Радиус образца берётся из CSS, подпись из J
 const variants = ['Filled', 'Tonal', 'Elevated', 'Outlined', 'Text'];
 const roles = ['default', 'primary', 'secondary', 'tertiary', 'success', 'warning', 'error', 'info'];
 
+test('Загрузка сохраняет размеры, подпись, роль и оформление в покое', async t => {
+  const page = await openStory(t, story, { reducedMotion: 'reduce' });
+  const samples = page.locator('.live .action, .narrow .action, .comparison .action');
+  const appearance = () => samples.evaluateAll(nodes => nodes.map(el => {
+    const s = getComputedStyle(el);
+    const { x, y, width, height } = el.getBoundingClientRect();
+    return [x, y + scrollY, width, height, s.backgroundColor, s.border, s.borderRadius, s.boxShadow, s.color];
+  }));
+  for (const [theme, width, scale] of [['light', 'content', 1], ['dark', 'wide', 2]]) {
+    await page.locator(`[name=color-scheme][value="${theme}"]`).check();
+    await page.selectOption('[name=width]', width);
+    await page.locator(`[name=text][value="${scale}"]`).check();
+    await page.selectOption('[name=tone]', 'warning');
+    const rest = await appearance();
+    await page.locator('[name=loading][value=always]').check();
+    assert.deepEqual(await appearance(), rest);
+    assert.ok(await page.getByRole('button', { name: 'Добавить' }).isDisabled());
+    const indicators = await samples.evaluateAll(nodes => nodes.filter(el => el.querySelector('.content')).map(el => {
+      const ring = getComputedStyle(el, '::after');
+      return [el.dataset.size, ring.width, ring.height, ring.borderLeftColor, getComputedStyle(el).color,
+        ring.animationName, getComputedStyle(el.querySelector('.content')).opacity];
+    }));
+    assert.equal(indicators.length, 6 + variants.length * (roles.length + Object.keys(sizes).length));
+    for (const [size, w, h, ink, expected, animation, opacity] of indicators) {
+      const side = read(sizes[size].icon.size) * scale + 'px';
+      assert.deepEqual([w, h, ink, animation, opacity], [side, side, expected, 'none', '0']);
+    }
+    await page.locator('[name=loading][value=off]').check();
+    assert.deepEqual(await appearance(), rest);
+    assert.equal(await page.locator('button.action:disabled').innerText(), 'Недоступно');
+  }
+});
+
+test('Загрузка по нажатию блокирует повтор, завершается и не перехватывает фокус', async t => {
+  const page = await openStory(t, story, { hasTouch: true, reducedMotion: 'no-preference' });
+  await page.clock.install();
+  await page.locator('[name=loading][value=click]').check();
+  const button = page.getByRole('button', { name: 'Сохранить', exact: true });
+  const output = page.locator('.action-info output');
+  await button.press('Enter');
+  assert.ok(await button.isDisabled());
+  assert.equal(await button.getAttribute('aria-busy'), 'true');
+  assert.notEqual(await button.evaluate(el => getComputedStyle(el, '::after').animationName), 'none');
+  await button.click({ force: true });
+  await button.tap({ force: true });
+  await page.keyboard.press('Space');
+  await page.keyboard.press('Enter');
+  assert.equal(await output.innerText(), 'Нажатий: 1 · Загрузка');
+  await page.clock.fastForward(2000);
+  assert.ok(await button.isEnabled());
+  assert.equal(await button.getAttribute('aria-busy'), 'false');
+  assert.equal(await output.innerText(), 'Нажатий: 1 · Готово');
+  await button.press('Space');
+  const next = page.getByRole('button', { name: 'Добавить' });
+  await next.focus();
+  await page.clock.fastForward(2000);
+  assert.ok(await next.evaluate(el => el === document.activeElement));
+  assert.equal(await output.innerText(), 'Нажатий: 2 · Готово');
+  await next.click();
+  await page.locator('[name=loading][value=always]').check();
+  await page.clock.fastForward(2000);
+  assert.ok(await next.isDisabled());
+});
+
 test('Все оформления, размеры и ширины, включая очень короткую подпись', async t => {
   const page = await openStory(t, story, { reducedMotion: 'reduce' });
   const control = name => page.locator(`[name="${name}"]`);
@@ -427,7 +491,7 @@ test('Цвета и тени всех вариантов в обеих тема�
           return { state: el.dataset.state, ink: s.color, fill: [r, g, b],
             border: s.borderWidth === '0px' ? null : s.borderColor, shadow: s.boxShadow, focus: s.outlineStyle };
         }));
-        assert.deepEqual(states.map(s => s.state), ['rest', 'hover', 'focus', 'pressed', 'disabled']);
+        assert.deepEqual(states.map(s => s.state), ['rest', 'hover', 'focus', 'pressed', 'loading', 'disabled']);
         for (const s of states) {
           const disabled = s.state === 'disabled';
           const alpha = { hover: opacity('hover'), pressed: opacity('pressed') }[s.state] || 0;
