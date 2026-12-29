@@ -99,8 +99,8 @@ export function checkButtonCriteria(root) {
   }
   const [criteria, experiments] = article.split('## Критерии приёмки')[1].split('### Чувствительность тестов');
   const rows = text => [...text.matchAll(/^\| ([\d, ]+) \| .+ \|$/gm)].map(match => match[1]);
-  assert.deepEqual(rows(criteria), Array.from({ length: 15 }, (_, i) => String(i + 1).padStart(2, '0')));
-  assert.deepEqual(rows(experiments), ['05', '07', '08, 09', '09', '10', '14', '15', '07, 15']);
+  assert.deepEqual(rows(criteria), Array.from({ length: 18 }, (_, i) => String(i + 1).padStart(2, '0')));
+  assert.deepEqual(rows(experiments), ['05', '07', '08, 09', '09', '10', '14', '15', '07, 15', '17']);
   for (const scale of [75, 200]) assert.match(criteria, new RegExp('\\b' + scale + '\\s*%'));
   assert.match(experiments, /404/);
 }

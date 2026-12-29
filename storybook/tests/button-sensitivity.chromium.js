@@ -188,6 +188,22 @@ sensitivity('15 · в принудительных цветах виден ри�
   assert.ok(colors.size > 1, reason);
 });
 
+sensitivity('17 · индикатор загрузки виден в принудительных цветах', el => {
+  const style = document.createElement('style');
+  style.textContent = '.button-guide .live .action::after { visibility: hidden; }';
+  el.append(style);
+}, async (page, button, reason) => {
+  await page.emulateMedia({ forcedColors: 'active' });
+  const { width } = await button.locator('.icon').boundingBox();
+  await page.locator('[name=loading][value=always]').check();
+  const box = await button.boundingBox();
+  const image = PNG.sync.read(await page.screenshot());
+  const x = box.x + box.width / 2;
+  const y = box.y + box.height / 2;
+  // При ограничении движения разрыв кольца вверху. Сравниваем нижнюю дугу с центром.
+  assert.ok(contrast(pixel(image, x, y + width / 2 - 1), pixel(image, x, y)) >= 3, reason);
+});
+
 // Перекрываем одну сторону, сохраняя настоящую рамку, рисунок и контур.
 function coverEdge(el) {
   el.addEventListener('focus', () => {

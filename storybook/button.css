@@ -1,3 +1,7 @@
+@keyframes button-loading {
+  to { transform: rotate(1turn); }
+}
+
 .button-guide {
   & .button-settings, & .action-info {
     display: flex;
@@ -38,7 +42,13 @@
     margin-block-start: 1.5rem;
     font-variant-numeric: tabular-nums;
   }
-  & output { font-weight: var(--emphasis); color: var(--accent); }
+  & output {
+    /* Строка счётчика не должна сдвигать кнопки при сообщении о загрузке. */
+    min-inline-size: min(100%, 13em);
+    text-align: end;
+    font-weight: var(--emphasis);
+    color: var(--accent);
+  }
   &:has([name="text"][value="1.25"]:checked) :is(.action-stage, .comparison) { --text-scale: 1.25; }
   &:has([name="text"][value="2"]:checked) :is(.action-stage, .comparison) { --text-scale: 2; }
 
@@ -72,6 +82,18 @@
   }
   &[data-width="wide"] .action-stage .action { inline-size: 100%; }
   &[data-width="wide"] .snapshots li { inline-size: 100%; }
+  &:not([data-width="wide"]) .snapshots {
+    display: block;
+    text-align: center;
+    text-wrap: balance;
+    padding: 1.5rem .5rem;
+    & li {
+      display: inline-grid;
+      vertical-align: top;
+      margin: .5rem;
+      max-inline-size: calc(100% - 1rem);
+    }
+  }
   & .narrow { align-items: flex-start; }
   & .narrow .action { max-inline-size: min(100%, 200px); }
   & .snapshots li {
@@ -199,7 +221,32 @@
         box-shadow: var(--focus-mask), var(--pressed-container-shadow);
       }
     }
-    &:is(:disabled, [data-state="disabled"]) {
+    &:is([aria-busy="true"], [data-state="loading"]) {
+      position: relative;
+      opacity: 1;
+      & .content { opacity: 0; }
+      &::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        margin: auto;
+        box-sizing: border-box;
+        inline-size: var(--icon-side);
+        block-size: var(--icon-side);
+        border: 2px solid var(--icon-color);
+        border-top-color: transparent;
+        border-radius: 50%;
+        pointer-events: none;
+        @media (forced-colors: active) {
+          forced-color-adjust: none;
+          border-color: transparent ButtonText ButtonText;
+        }
+      }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      &[aria-busy="true"]::after { animation: button-loading .8s linear infinite; }
+    }
+    &:is(:disabled:not([aria-busy="true"]), [data-state="disabled"]) {
       background-color: color-mix(in srgb, var(--disabled-container-color) var(--disabled-container-opacity, 100%), transparent);
       color: color-mix(in srgb, var(--disabled-label-text-color) var(--disabled-label-text-opacity), transparent);
       & .icon { background: color-mix(in srgb, var(--disabled-icon-color) var(--disabled-icon-opacity), transparent); }
@@ -212,7 +259,7 @@
     @media (forced-colors: active) {
       --stroke: var(--outlined-outline-width);
       border-color: ButtonText;
-      &:is(:disabled, [data-state="disabled"]) { border-color: GrayText; }
+      &:is(:disabled:not([aria-busy="true"]), [data-state="disabled"]) { border-color: GrayText; }
       &:is(:focus-visible, [data-state="focus"]) { outline-color: Highlight; }
       & .icon { forced-color-adjust: none; background-color: ButtonText; }
       &:is(:disabled, [data-state="disabled"]) .icon { background-color: GrayText; }
